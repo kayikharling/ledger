@@ -1,0 +1,3461 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>電話記賬 Pro v36（GitHub永久網址綁定版）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #0b1120;
+      --bg-card: #ffffff;
+      --bg-soft: #f1f5f9;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-rose: #f43f5e;
+      --accent-amber: #f59e0b;
+      --accent-purple: #8b5cf6;
+      --accent-teal: #0d9488;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-outer);
+      color: var(--text-main);
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      background: #f8fafc;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .top-panel {
+      background: linear-gradient(180deg, #0f172a 0%, #172033 100%);
+      color: #ffffff;
+      padding: 12px 12px 14px;
+      border-bottom-left-radius: 22px;
+      border-bottom-right-radius: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.25);
+      position: relative;
+      z-index: 20;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+    }
+
+    .toolbar-scroll {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .toolbar-scroll::-webkit-scrollbar { display: none; }
+
+    .pill-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .pill-btn:active { transform: scale(0.95); }
+    .btn-green { background: #16a34a; }
+    .btn-blue { background: #2563eb; }
+    .btn-teal { background: #0d9488; }
+    .btn-amber { background: #d97706; }
+    .btn-purple { background: #7c3aed; }
+    .btn-rose { background: #e11d48; }
+    .btn-slate { background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.16); }
+
+    .status-banner {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 11px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+      margin-right: 4px;
+      box-shadow: 0 0 6px #22c55e;
+      flex-shrink: 0;
+    }
+
+    .accounts-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .acc-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid transparent;
+      border-radius: 999px;
+      padding: 4px 6px;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-width: 0;
+    }
+
+    .acc-chip.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #38bdf8;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .acc-cute-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+    }
+
+    .acc-cute-avatar img,
+    .acc-cute-avatar svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .acc-name-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .kpi-label {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 3px;
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .val-expense { color: #fb7185; }
+    .val-income { color: #4ade80; }
+    .val-wallet { color: #fbbf24; }
+    .val-pending { color: #38bdf8; }
+
+    .main-content {
+      padding: 12px 12px 92px;
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header-bar {
+      background: #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .inline-editable {
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(100, 116, 139, 0.6);
+      padding-bottom: 1px;
+      transition: background 0.15s;
+    }
+    .inline-editable:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-radius: 4px;
+    }
+    .inline-editable::after {
+      content: ' ✎';
+      font-size: 10px;
+      opacity: 0.65;
+    }
+
+    .cat-filter-scroll {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cat-filter-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-pill {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cat-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .bill-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bill-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .bill-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .bill-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+    }
+
+    .bill-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .bill-meta {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    .bill-amount-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .bill-hkd {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .bill-hkd.income { color: #16a34a; }
+
+    .bill-orig {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #d97706;
+      background: #fef3c7;
+      padding: 1px 6px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-top: 2px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+    .badge-acc { background: #e0f2fe; color: #0369a1; }
+    .badge-cat { background: #f3e8ff; color: #6d28d9; }
+    .badge-wallet { background: #fef3c7; color: #92400e; }
+    .badge-src { background: #f1f5f9; color: #475569; }
+    .badge-img { background: #dcfce7; color: #15803d; }
+
+    .receipt-preview-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 6px 8px;
+    }
+
+    .receipt-thumb {
+      max-height: 76px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      object-fit: contain;
+      cursor: pointer;
+      background: #ffffff;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 2px;
+    }
+
+    .confirm-btn {
+      flex: 1;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .edit-btn {
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .remove-btn {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inline-edit-panel {
+      background: #f8fafc;
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .edit-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 3px;
+    }
+
+    .edit-input {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 13px;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .edit-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .list-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list-row-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .cal-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-weekday {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748b;
+      padding-bottom: 4px;
+    }
+
+    .cal-day {
+      aspect-ratio: 1 / 1.05;
+      border-radius: 10px;
+      border: 1px solid #f1f5f9;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      padding: 2px;
+    }
+
+    .cal-day.has-bill {
+      background: #eff6ff;
+      border-color: #93c5fd;
+    }
+
+    .cal-day.selected {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .cal-dot-amt {
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #e11d48;
+      margin-top: 1px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .cal-day.selected .cal-dot-amt { color: #38bdf8; }
+
+    .floating-bar {
+      position: absolute;
+      bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+      left: 0;
+      right: 0;
+      width: 100%;
+      padding: 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 15px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fab-test { background: #0f172a; border: 1px solid #334155; }
+    .fab-save { background: #16a34a; }
+
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      flex-shrink: 0;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 50;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      cursor: pointer;
+      padding: 3px 0;
+    }
+
+    .nav-item.active { color: #2563eb; }
+    .nav-icon { font-size: 16px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 470px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      gap: 8px;
+    }
+
+    .modal-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+
+    .close-modal {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 999px;
+      width: 28px;
+      height: 28px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .gallery-thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .gallery-thumb-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 6px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .gallery-thumb-card.locked-card {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .copy-mini-btn {
+      background: #e2e8f0;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    .cropper-stage {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      background: #1e293b;
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cropper-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      pointer-events: none;
+      transform-origin: center center;
+    }
+
+    .cropper-box {
+      position: absolute;
+      border: 2px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.52);
+      cursor: move;
+      touch-action: none;
+    }
+
+    .crop-resize-handle {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      right: -11px;
+      bottom: -11px;
+      background: #38bdf8;
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: nwse-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #38bdf8;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      z-index: 200;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    .empty-box {
+      background: #ffffff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 24px 16px;
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+    }
+
+    .wizard-step-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .wizard-pill {
+      padding: 6px 4px;
+      border-radius: 9px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #475569;
+      text-align: center;
+      cursor: pointer;
+    }
+    .wizard-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .shortcut-copy-card {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .shortcut-code-box {
+      background: #0f172a;
+      color: #38bdf8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 8px;
+      border-radius: 8px;
+      word-break: break-all;
+      margin: 6px 0;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-panel">
+      <div class="header-row">
+        <div class="brand-title">
+          <span>📱</span>
+          <span id="appMainTitle" class="inline-editable" data-edit-title="appMainTitle">電話記賬 Pro v36</span>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <button class="pill-btn btn-rose" id="openOnboardingWizardTopBtn">📖 iPhone自動教學</button>
+          <button class="pill-btn btn-slate" id="openImageVaultTopBtn">🖼️ 圖片庫</button>
+        </div>
+      </div>
+
+      <div class="toolbar-scroll">
+        <button class="pill-btn btn-green" id="topConfirmSaveBtn">✅ 確定儲存</button>
+        <button class="pill-btn btn-blue" id="downloadStandaloneBtn">📥 下載版</button>
+        <button class="pill-btn btn-teal" id="previewReportBtn">📊 預覽</button>
+        <button class="pill-btn btn-amber" id="backupDataBtn">☁️ 備份</button>
+        <button class="pill-btn btn-purple" id="restoreDataBtn">📂 還原</button>
+      </div>
+
+      <div class="status-banner">
+        <div style="display:flex;align-items:center;min-width:0;">
+          <span class="status-dot"></span>
+          <span id="saveStatusText" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">已自動儲存 · 已綁定 GitHub 永久固定網址</span>
+        </div>
+        <button class="pill-btn btn-slate" style="padding:3px 8px;font-size:10px;" id="manualSyncBtn">🔄 同步</button>
+      </div>
+
+      <div class="accounts-row" id="accountsRow"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card" id="kpiExpenseCard">
+          <div class="kpi-label">🔴 <span id="kpiExpenseLabel">Kayi 總支出</span></div>
+          <div class="kpi-val val-expense" id="kpiExpenseVal">HK$0.00</div>
+        </div>
+        <div class="kpi-card" id="kpiIncomeCard">
+          <div class="kpi-label">🟢 <span id="kpiIncomeLabel">Kayi 總收入</span></div>
+          <div class="kpi-val val-income" id="kpiIncomeVal">HK$0.00</div>
+        </div>
+        <div class="kpi-card" id="kpiWalletCard">
+          <div class="kpi-label">💳 <span id="kpiWalletLabel">AlipayHK 錢包</span></div>
+          <div class="kpi-val val-wallet" id="kpiWalletVal">HK$0.00</div>
+        </div>
+        <div class="kpi-card" id="kpiPendingCard">
+          <div class="kpi-label">📥 <span id="kpiPendingLabel">自動記賬待確認</span></div>
+          <div class="kpi-val val-pending" id="kpiPendingVal">0 筆</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" id="mainContent"></main>
+
+    <div class="floating-bar">
+      <button class="fab-btn fab-test" id="openTestBenchBtn">🪄 測試台</button>
+      <button class="fab-btn fab-save" id="bottomConfirmSaveBtn">✅ 確定儲存</button>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="staging">
+        <span class="nav-icon">📥</span>
+        <span>待確認</span>
+      </button>
+      <button class="nav-item" data-tab="records">
+        <span class="nav-icon">📁</span>
+        <span>正式賬目</span>
+      </button>
+      <button class="nav-item" data-tab="calendar">
+        <span class="nav-icon">📅</span>
+        <span>日曆查詢</span>
+      </button>
+      <button class="nav-item" data-tab="categories">
+        <span class="nav-icon">🏷️</span>
+        <span>類別列表</span>
+      </button>
+      <button class="nav-item" data-tab="wallets">
+        <span class="nav-icon">💳</span>
+        <span>錢包戶口</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="modal-title" id="modalTitle">標題</div>
+        <button class="close-modal" id="closeModalBtn">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastEl">已儲存</div>
+  <input type="file" id="hiddenImageInput" accept="image/*" multiple style="display:none;" />
+  <input type="file" id="hiddenJsonInput" accept=".json,application/json" style="display:none;" />
+
+  <script>
+    const STORAGE_KEY = 'PHONE_LEDGER_PRO_V36_STATE_CLEAN';
+    const RMB_TO_HKD_RATE = 1.09;
+
+    const DEFAULT_ACCOUNTS = [
+      { id: 'acc-kayi', name: 'Kayi', icon: 'snoopy', note: 'Snoopy · 可在圖片庫換相簿原圖' },
+      { id: 'acc-company', name: '公司', icon: 'buildking', note: 'BuildKing · 公司採購與報銷' },
+      { id: 'acc-dad', name: '阿爸', icon: 'hktaxi', note: '香港紅色的士 · 醫療、Call車及家人開支' },
+      { id: 'acc-uncle', name: '阿伯', icon: 'doraemon', note: '叮噹隨意門 · 電話儲值及日常開支' }
+    ];
+
+    const BUILTIN_PRESET_ICONS = [
+      { key: 'hktaxi', label: '🚕 阿爸 · 香港紅色的士' },
+      { key: 'snoopy', label: '🐶 Kayi · Snoopy' },
+      { key: 'buildking', label: '🏗️ 公司 · BuildKing' },
+      { key: 'doraemon', label: '🔔 阿伯 · 叮噹隨意門' }
+    ];
+
+    const DEFAULT_ACCOUNT_CATEGORIES = {
+      'Kayi': ['餐飲美食', '交通出行', '日常購物', '家庭開支', '電子錢包', '銀行儲蓄', '信用卡還款', '貸款供款', '保險保費', '投資理財', '電話通訊', '薪金收入'],
+      '公司': ['五金物料', '工程運輸', '辦公文具', '客戶餐飲', '公司報銷', '銀行往來'],
+      '阿爸': ['醫療保健', '的士交通', '飲茶餐飲', '日常雜費', '家用收入'],
+      '阿伯': ['電話儲值', '日常買餸', '交通出行', '醫療保健', '生活津貼']
+    };
+
+    const DEFAULT_ACCOUNT_WALLETS = {
+      'Kayi': [
+        {
+          name: '📱 電子錢包',
+          category: '電子錢包',
+          balance: 0,
+          subAccounts: [
+            { name: 'AlipayHK 支付寶', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: 'PayMe 錢包', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: 'WeChat Pay HK', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '轉數快 FPS 戶口', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        },
+        {
+          name: '🚇 八達通 Octopus',
+          category: '交通出行',
+          balance: 0,
+          subAccounts: [
+            { name: '八達通實體卡', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '手機八達通錢包', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        },
+        {
+          name: '🏦 銀行戶口',
+          category: '銀行儲蓄',
+          balance: 0,
+          subAccounts: [
+            { name: '匯豐銀行 HSBC', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '中銀香港 BOCHK', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '恒生銀行 Hang Seng', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '渣打銀行 Standard Chartered', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: 'MOX / ZA Bank 虛擬銀行', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        },
+        {
+          name: '💳 信用卡',
+          category: '信用卡還款',
+          balance: 0,
+          subAccounts: [
+            { name: 'HSBC Red / Visa Signature', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '恒生 MMPOWER / enJoy 卡', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '中銀 Chill / SOGO 信用卡', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '渣打 Smart / Simply Cash', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: 'AE 美國運通信用卡', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        },
+        {
+          name: '🧾 貸款戶口',
+          category: '貸款供款',
+          balance: 0,
+          subAccounts: [
+            { name: 'HSBC 信用卡分期結欠', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: 'HSBC Red 信用卡分期結欠', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '安信信用卡分期結欠', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        },
+        {
+          name: '🛡️ 保險戶口',
+          category: '保險保費',
+          balance: 0,
+          subAccounts: [
+            { name: '自願醫保 / 醫療保險', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '危疾 / 人壽儲蓄保單', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '家居保 / 旅遊保 / 車保', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        },
+        {
+          name: '📈 投資戶口',
+          category: '投資理財',
+          balance: 0,
+          subAccounts: [
+            { name: '富途牛牛 / 耀才證券（港美股）', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '銀行定期存款 / 貨幣基金', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+            { name: '強積金 MPF 賬戶', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        },
+        {
+          name: '💵 現金 Cash',
+          category: '家庭開支',
+          balance: 0,
+          subAccounts: [
+            { name: '隨身銀包現金', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+          ]
+        }
+      ],
+      '公司': [
+        { name: '🏦 公司銀行戶口', category: '銀行往來', balance: 0, subAccounts: [{ name: '公司主戶口', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] },
+        { name: '💳 公司採購卡', category: '五金物料', balance: 0, subAccounts: [{ name: '公司信用卡', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] },
+        { name: '💵 公司零用現金', category: '公司報銷', balance: 0, subAccounts: [{ name: '零用錢箱', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] }
+      ],
+      '阿爸': [
+        { name: '🚇 阿爸八達通', category: '的士交通', balance: 0, subAccounts: [{ name: '八達通卡', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] },
+        { name: '💵 阿爸現金', category: '日常雜費', balance: 0, subAccounts: [{ name: '銀包現金', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] }
+      ],
+      '阿伯': [
+        { name: '🚇 阿伯八達通', category: '交通出行', balance: 0, subAccounts: [{ name: '八達通卡', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] },
+        { name: '💵 阿伯現金', category: '日常買餸', balance: 0, subAccounts: [{ name: '銀包現金', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] }
+      ]
+    };
+
+    let state = {
+      currentAccount: 'Kayi',
+      activeTab: 'staging',
+      selectedCategoryFilter: 'ALL',
+      editingBillId: null,
+      calYear: 2026,
+      calMonth: 11,
+      calSelectedDay: '2026-12-08',
+      officialConfirmedAt: '',
+      hiddenBuiltInIcons: [],
+      lockedBuiltInIcons: {},
+      fourAvatarsLocked: false,
+      onboardingDismissed: false,
+      onboardingStep: 1,
+      shortcutTargetUrl: 'https://kayikharling.github.io/ledger/',
+      expandedCatAccount: 'Kayi',
+      expandedCatName: '',
+      expandedWalletAccount: 'Kayi',
+      expandedWalletCards: {},
+      customTitles: {
+        appMainTitle: '電話記賬 Pro v36',
+        stagingHeader: '自動識別待確認清單',
+        recordsHeader: '正式賬目明細（按確定儲存同步更新）',
+        calendarHeader: '日曆按日查詢賬目',
+        categoriesHeader: '消費分類（由帳戶開始）',
+        walletsHeader: '錢包戶口管理（按帳戶分組）'
+      },
+      accounts: JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS)),
+      accountCategories: JSON.parse(JSON.stringify(DEFAULT_ACCOUNT_CATEGORIES)),
+      accountWallets: JSON.parse(JSON.stringify(DEFAULT_ACCOUNT_WALLETS)),
+      savedMediaVault: [],
+      staging: [],
+      records: []
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function computeWalletBalance(w) {
+      if (Array.isArray(w.subAccounts) && w.subAccounts.length > 0) {
+        return w.subAccounts.reduce((sum, s) => sum + (parseFloat(s.balance) || 0), 0);
+      }
+      return parseFloat(w.balance) || 0;
+    }
+
+    function ensureAccountDataStructure() {
+      if (!state.accountCategories || typeof state.accountCategories !== 'object') {
+        state.accountCategories = JSON.parse(JSON.stringify(DEFAULT_ACCOUNT_CATEGORIES));
+      }
+      if (!state.accountWallets || typeof state.accountWallets !== 'object') {
+        state.accountWallets = JSON.parse(JSON.stringify(DEFAULT_ACCOUNT_WALLETS));
+      }
+      if (!state.expandedWalletCards || typeof state.expandedWalletCards !== 'object') {
+        state.expandedWalletCards = {};
+      }
+      state.accounts.forEach(acc => {
+        if (!Array.isArray(state.accountCategories[acc.name])) {
+          state.accountCategories[acc.name] = [...(DEFAULT_ACCOUNT_CATEGORIES[acc.name] || ['餐飲美食', '交通出行', '日常購物'])];
+        }
+        if (!Array.isArray(state.accountWallets[acc.name])) {
+          state.accountWallets[acc.name] = JSON.parse(JSON.stringify(DEFAULT_ACCOUNT_WALLETS[acc.name] || [
+            { name: '現金 Cash', category: '日常購物', balance: 0, subAccounts: [{ name: '現金 Cash', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }] }
+          ]));
+        }
+        state.accountWallets[acc.name].forEach(w => {
+          if (!w.category) w.category = (state.accountCategories[acc.name] && state.accountCategories[acc.name][0]) || '日常購物';
+          if (!Array.isArray(w.subAccounts) || w.subAccounts.length === 0) {
+            w.subAccounts = [{ name: w.name, balance: parseFloat(w.balance) || 0, monthlyAmt: 0, termNote: '', remark: '' }];
+          } else {
+            w.subAccounts = w.subAccounts.map(s => ({
+              name: s.name || w.name,
+              balance: parseFloat(s.balance) || 0,
+              monthlyAmt: parseFloat(s.monthlyAmt) || 0,
+              termNote: s.termNote || '',
+              remark: s.remark || ''
+            }));
+          }
+          w.balance = computeWalletBalance(w);
+        });
+      });
+    }
+
+    function getWalletsForAccount(accName) {
+      ensureAccountDataStructure();
+      return state.accountWallets[accName] || [];
+    }
+
+    function getAllCategoriesForAccount(accName) {
+      ensureAccountDataStructure();
+      const base = [...(state.accountCategories[accName] || [])];
+      const wallets = getWalletsForAccount(accName);
+      wallets.forEach(w => {
+        if (w.category && !base.includes(w.category)) base.push(w.category);
+      });
+      return base;
+    }
+
+    function getAllCategoriesOptionsHtml(accName, selectedCat) {
+      const cats = getAllCategoriesForAccount(accName);
+      const list = selectedCat && !cats.includes(selectedCat) ? [selectedCat, ...cats] : cats;
+      return list.map(c => `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('') +
+        `<option value="__ADD_NEW_CAT__">➕ 自訂新項目分類...</option>`;
+    }
+
+    function getDefaultTestBills() {
+      return [
+        {
+          id: 'bill-' + Date.now() + '-1',
+          account: 'Kayi',
+          type: 'expense',
+          merchant: '大家樂 Café de Coral',
+          category: '餐飲美食',
+          wallet: '📱 電子錢包',
+          currency: 'HKD',
+          origAmount: 58.00,
+          rate: 1,
+          hkdAmount: 58.00,
+          datetime: '2026-12-08 08:15',
+          source: 'AlipayHK 截圖識別',
+          note: '早餐',
+          receiptImage: '',
+          receiptScale: 100
+        }
+      ];
+    }
+
+    function ingestIncomingShortcutUrlParams() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const autoSrc = params.get('auto') || params.get('source') || '';
+        const rawText = params.get('text') || params.get('msg') || '';
+        const rawAmount = params.get('amount') || '';
+        const rawMerchant = params.get('merchant') || '';
+        const rawAccount = params.get('account') || '';
+        const rawWallet = params.get('wallet') || '';
+
+        if (!autoSrc && !rawText && !rawAmount && !rawMerchant) return;
+
+        let parsedAmount = parseFloat(rawAmount);
+        let parsedCurrency = 'HKD';
+        if (isNaN(parsedAmount) && rawText) {
+          const rmbMatch = rawText.match(/(?:RMB|CNY|人民幣|¥)\s*([0-9]+(?:\.[0-9]{1,2})?)/i);
+          const hkdMatch = rawText.match(/(?:HKD|HK\$|\$)\s*([0-9]+(?:\.[0-9]{1,2})?)/i);
+          if (rmbMatch) {
+            parsedAmount = parseFloat(rmbMatch[1]);
+            parsedCurrency = 'RMB';
+          } else if (hkdMatch) {
+            parsedAmount = parseFloat(hkdMatch[1]);
+            parsedCurrency = 'HKD';
+          }
+        }
+        if (isNaN(parsedAmount)) parsedAmount = 0;
+
+        const isIncome = /存入|轉入|入賬|收到|薪金|退款|refund|received|credited/i.test(rawText);
+        const targetAcc = state.accounts.some(a => a.name === rawAccount) ? rawAccount : state.currentAccount;
+        const wallets = getWalletsForAccount(targetAcc);
+        const matchedWallet = wallets.find(w => rawWallet && w.name.includes(rawWallet)) || wallets[0];
+
+        const now = new Date();
+        const dtStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        const newBill = {
+          id: 'shortcut-' + Date.now(),
+          account: targetAcc,
+          type: isIncome ? 'income' : 'expense',
+          merchant: rawMerchant || (rawText ? rawText.slice(0, 22) : 'iPhone 捷徑自動導入'),
+          category: isIncome ? '薪金收入' : '日常購物',
+          wallet: matchedWallet ? matchedWallet.name : '📱 電子錢包',
+          currency: parsedCurrency,
+          origAmount: parsedAmount,
+          rate: parsedCurrency === 'RMB' ? RMB_TO_HKD_RATE : 1,
+          hkdAmount: parsedCurrency === 'RMB' ? Math.round(parsedAmount * RMB_TO_HKD_RATE * 100) / 100 : parsedAmount,
+          datetime: dtStr,
+          source: `📲 iPhone捷徑 (${autoSrc || '自動通知'})`,
+          note: rawText.slice(0, 60),
+          receiptImage: '',
+          receiptScale: 100
+        };
+
+        state.staging.unshift(newBill);
+        state.activeTab = 'staging';
+        saveState('📲 已自動接收 iPhone 捷徑通知並加入待確認！', true);
+
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {
+        console.warn('解析捷徑參數失敗:', e);
+      }
+    }
+
+    function loadState() {
+      try {
+        if (window.__PRELOADED_PHONE_LEDGER_STATE__) {
+          state = {
+            ...state,
+            ...window.__PRELOADED_PHONE_LEDGER_STATE__,
+            customTitles: { ...state.customTitles, ...(window.__PRELOADED_PHONE_LEDGER_STATE__.customTitles || {}) }
+          };
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = {
+              ...state,
+              ...parsed,
+              customTitles: { ...state.customTitles, ...(parsed.customTitles || {}) }
+            };
+          }
+        }
+      } catch (e) {
+        console.warn('讀取儲存狀態失敗:', e);
+      }
+      if (!Array.isArray(state.accounts) || state.accounts.length === 0) {
+        state.accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+      }
+      if (!Array.isArray(state.hiddenBuiltInIcons)) state.hiddenBuiltInIcons = [];
+      if (!state.lockedBuiltInIcons || typeof state.lockedBuiltInIcons !== 'object') state.lockedBuiltInIcons = {};
+      if (!Array.isArray(state.savedMediaVault)) state.savedMediaVault = [];
+      if (!state.shortcutTargetUrl || state.shortcutTargetUrl.includes('sites.google.com')) {
+        state.shortcutTargetUrl = 'https://kayikharling.github.io/ledger/';
+      }
+      ensureAccountDataStructure();
+      if (state.staging.length === 0 && state.records.length === 0) {
+        state.staging = getDefaultTestBills();
+      }
+      ingestIncomingShortcutUrlParams();
+      saveState('載入完成', false);
+    }
+
+    function saveState(reason = '已自動儲存', showNotify = true) {
+      ensureAccountDataStructure();
+      const nowStr = new Date().toTimeString().slice(0, 8);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('儲存空間已滿或受限:', e);
+      }
+      const statusEl = document.getElementById('saveStatusText');
+      if (statusEl) {
+        statusEl.textContent = `${reason} (${nowStr}) · 支援 iPhone 捷徑自動記賬`;
+      }
+      if (showNotify) showToast(`✅ ${reason}`);
+    }
+
+    function getBaseAppUrl() {
+      if (state.shortcutTargetUrl && state.shortcutTargetUrl.trim()) {
+        return state.shortcutTargetUrl.trim();
+      }
+      try {
+        if (window.location.href && window.location.href.startsWith('http')) {
+          return window.location.href.split('?')[0];
+        }
+      } catch (e) {}
+      return 'https://kayikharling.github.io/ledger/';
+    }
+
+    function appendUrlQuery(baseUrl, queryParamsStr) {
+      const cleanBase = String(baseUrl || '').trim();
+      const sep = cleanBase.includes('?') ? '&' : '?';
+      return `${cleanBase}${sep}${queryParamsStr}`;
+    }
+
+    function getShortcutTemplates() {
+      const baseUrl = getBaseAppUrl();
+      const smsBase = appendUrlQuery(baseUrl, `auto=SMS&account=${encodeURIComponent(state.currentAccount)}&text=`);
+      const mailBase = appendUrlQuery(baseUrl, `auto=Mail&account=${encodeURIComponent(state.currentAccount)}&text=`);
+      const walletBase = appendUrlQuery(baseUrl, `auto=ApplePay&account=${encodeURIComponent(state.currentAccount)}&wallet=信用卡&merchant=&amount=`);
+      const appsBase = appendUrlQuery(baseUrl, `auto=App通知&account=${encodeURIComponent(state.currentAccount)}&text=`);
+
+      return {
+        sms: {
+          title: '📩 1. 自動接收「短訊 SMS」（銀行過數 / 信用卡簽賬）',
+          trigger: '捷徑 App →「自動化」→「+」→「訊息」→ 選「包含」輸入「HKD」或「過數」（選「立即執行」）',
+          copySteps: `【iPhone 捷徑複製步驟 - 短訊自動記賬】
+1. 打開 iPhone「捷徑」App → 底部按「自動化」→ 右上角「+」
+2. 選擇「訊息」→「訊息包含」填入：HKD（可再建一條填 RMB）→ 揀「立即執行」→ 按「下一步」
+3. 按「新增空白自動化操作」→ 搜尋並加入「URL」動作，貼上以下連結：
+${smsBase}
+4. 點擊「text=」後面 → 揀選下方藍色變數「💬 訊息」（不要手打中文字）
+5. 再搜尋並加入「打開 URL」動作 → 完成！`,
+          urlTemplate: smsBase
+        },
+        mail: {
+          title: '📧 2. 自動接收「郵件 Mail」（電子月結單 / 網購收據）',
+          trigger: '捷徑 App →「自動化」→「+」→「電子郵件」→ 主旨包含「交易」或「收據」或「Receipt」',
+          copySteps: `【iPhone 捷徑複製步驟 - 郵件自動記賬】
+1. 打開 iPhone「捷徑」App → 底部按「自動化」→ 右上角「+」
+2. 選擇「電子郵件」→「主旨包含」填入：交易（或 Receipt / 付款）→ 按「下一步」
+3. 按「新增空白自動化操作」→ 加入「URL」動作，貼上以下連結：
+${mailBase}
+4. 點擊「text=」後面 → 揀選變數「捷徑輸入（電郵主旨/內容）」
+5. 再加入「打開 URL」動作 → 完成！`,
+          urlTemplate: mailBase
+        },
+        wallet: {
+          title: '💳 3. 自動接收「銀包 Apple Pay / 八達通」拍卡通知',
+          trigger: '捷徑 App →「自動化」→「+」→「交易（Wallet 銀包）」→ 選所有信用卡及八達通 → 立即執行',
+          copySteps: `【iPhone 捷徑複製步驟 - Apple Pay 銀包自動記賬】
+1. 打開 iPhone「捷徑」App → 底部按「自動化」→ 右上角「+」
+2. 向下滑選擇「交易」（Apple Wallet 圖示）→ 勾選你所有的信用卡與八達通 → 揀「立即執行」→「下一步」
+3. 按「新增空白自動化操作」→ 加入「URL」動作，貼上以下連結：
+${walletBase}
+4. 在「merchant=」後揀變數「商戶」，在「amount=」後揀變數「金額」
+5. 再加入「打開 URL」動作 → 每次拍卡即自動導入待確認！`,
+          urlTemplate: walletBase
+        },
+        apps: {
+          title: '📲 4. 自動接收「軟件通知」（AlipayHK / PayMe / HSBC / 中銀）',
+          trigger: '設定 → 通知 → 確保 AlipayHK / PayMe / 銀行 App 開啟「通知中心」→ 配合捷徑「分享選單」一按導入',
+          copySteps: `【iPhone 捷徑複製步驟 - 軟件通知 / 付款截圖一鍵導入】
+1. 先到 iPhone「設定」→「通知」→ 開啟 AlipayHK、PayMe、匯豐、中銀的「允許通知」
+2. 打開「捷徑」App →「所有捷徑」→ 按「+」新建捷徑命名「一鍵記賬」
+3. 點擊頂部捷徑名稱 → 開啟「在分享表單中顯示」（接收影像與文字）
+4. 加入「從輸入中擷取文字」→ 再加入「URL」動作貼上：
+${appsBase}
+5. 「text=」後揀變數「從影像擷取的文字」→ 加入「打開 URL」→ 任何付款畫面按「分享 → 一鍵記賬」即自動入賬！`,
+          urlTemplate: appsBase
+        }
+      };
+    }
+
+    function openOnboardingWizardModal(stepNum = 1, isFirstTimeAuto = false) {
+      state.onboardingStep = stepNum;
+      const templates = getShortcutTemplates();
+      const stepMap = { 1: templates.sms, 2: templates.mail, 3: templates.wallet, 4: templates.apps };
+      const cur = stepMap[stepNum] || templates.sms;
+
+      openModal('📖 iPhone 自動記賬設定教學（複製步驟到捷徑即可）', `
+        <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:11px;padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div style="font-size:11px;color:#1e3a8a;font-weight:700;line-height:1.4;">
+            💡 已自動連結你的 GitHub Pages 永久固定網址！只需 <strong>複製下方步驟到 iPhone「捷徑」App</strong> 即可自動記賬。
+          </div>
+          <button type="button" class="copy-mini-btn" style="background:#ffffff;color:#475569;padding:5px 9px;white-space:nowrap;" data-action="dismiss-onboarding-wizard">⏭️ 略過離開</button>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 9px;margin-bottom:8px;">
+          <div style="font-size:10.5px;font-weight:800;color:#334155;margin-bottom:4px;">🌐 目前綁定的永久固定網頁連結：</div>
+          <div style="display:flex;gap:5px;">
+            <input type="text" class="edit-input" id="wizardTargetUrlInput" value="${escapeHtml(getBaseAppUrl())}" style="font-size:11px;padding:5px 7px;" />
+            <button type="button" class="copy-mini-btn" style="background:#0f172a;color:#fff;border:none;padding:0 10px;white-space:nowrap;" data-action="save-wizard-target-url">更新網址</button>
+          </div>
+        </div>
+
+        <div class="wizard-step-pills">
+          <div class="wizard-pill ${stepNum === 1 ? 'active' : ''}" data-action="switch-wizard-step" data-step="1">1️⃣ 短訊SMS</div>
+          <div class="wizard-pill ${stepNum === 2 ? 'active' : ''}" data-action="switch-wizard-step" data-step="2">2️⃣ 郵件Mail</div>
+          <div class="wizard-pill ${stepNum === 3 ? 'active' : ''}" data-action="switch-wizard-step" data-step="3">3️⃣ 銀包Pay</div>
+          <div class="wizard-pill ${stepNum === 4 ? 'active' : ''}" data-action="switch-wizard-step" data-step="4">4️⃣ 軟件通知</div>
+        </div>
+
+        <div class="shortcut-copy-card">
+          <div style="font-size:13px;font-weight:900;color:#0f172a;margin-bottom:4px;">${escapeHtml(cur.title)}</div>
+          <div style="font-size:11px;color:#475569;margin-bottom:6px;line-height:1.45;">
+            <strong>觸發條件：</strong>${escapeHtml(cur.trigger)}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:10.5px;font-weight:800;color:#1d4ed8;">🔗 專用自動導入連結（貼入捷徑 URL 動作）：</span>
+            <button type="button" class="copy-mini-btn" style="background:#dbeafe;color:#1d4ed8;border-color:#93c5fd;" id="copyPureShortcutUrlBtn">📋 淨複製連結</button>
+          </div>
+          <div class="shortcut-code-box" id="wizardPureUrlBox">${escapeHtml(cur.urlTemplate)}</div>
+          <textarea id="wizardCopyStepsTextarea" readonly style="width:100%;height:122px;font-size:11px;border:1px solid #cbd5e1;border-radius:8px;padding:7px;background:#ffffff;color:#0f172a;line-height:1.45;">${escapeHtml(cur.copySteps)}</textarea>
+          <div style="display:flex;gap:6px;margin-top:7px;">
+            <button type="button" class="confirm-btn" style="background:#2563eb;" id="copyWizardStepBtn">📋 一鍵複製完整步驟</button>
+            <button type="button" class="copy-mini-btn" style="padding:0 10px;background:#dcfce7;color:#15803d;border-color:#86efac;" data-action="test-shortcut-link-demo" data-step="${stepNum}">🧪 測試導入1筆</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;">
+          <button type="button" class="edit-btn" style="flex:1;" data-action="dismiss-onboarding-wizard">略過並離開教學 ✕</button>
+          ${stepNum < 4
+            ? `<button type="button" class="confirm-btn" style="flex:1;" data-action="switch-wizard-step" data-step="${stepNum + 1}">下一步 (${stepNum + 1}/4) ▶</button>`
+            : `<button type="button" class="confirm-btn" style="flex:1;" data-action="dismiss-onboarding-wizard">完成設定並開始使用 ✅</button>`
+          }
+        </div>
+      `);
+    }
+
+    function renderAvatarVisual(iconValue, sizePx = 22) {
+      const val = String(iconValue || '👤').trim();
+      if (val.startsWith('data:image/') || val.startsWith('http://') || val.startsWith('https://')) {
+        return `<img src="${val}" alt="頭像" />`;
+      }
+      if (val === 'snoopy') {
+        return `<svg viewBox="0 0 64 64" width="${sizePx}" height="${sizePx}"><circle cx="32" cy="32" r="30" fill="#ffffff"/><ellipse cx="22" cy="35" rx="7" ry="12" fill="#1e293b"/><circle cx="35" cy="27" r="12" fill="#ffffff" stroke="#1e293b" stroke-width="2.5"/><circle cx="45" cy="28" r="4" fill="#1e293b"/><circle cx="34" cy="24" r="2.2" fill="#1e293b"/><path d="M27 33 Q35 37 42 33" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/></svg>`;
+      }
+      if (val === 'buildking') {
+        return `<svg viewBox="0 0 64 64" width="${sizePx}" height="${sizePx}"><circle cx="32" cy="32" r="30" fill="#fef3c7"/><path d="M16 34 C16 20, 48 20, 48 34 Z" fill="#f59e0b" stroke="#b45309" stroke-width="2.5"/><rect x="12" y="33" width="40" height="5" rx="2.5" fill="#d97706"/><text x="32" y="51" text-anchor="middle" font-size="11" font-weight="900" fill="#0f766e">BK工程</text></svg>`;
+      }
+      if (val === 'hktaxi') {
+        return `<svg viewBox="0 0 64 64" width="${sizePx}" height="${sizePx}"><circle cx="32" cy="32" r="30" fill="#ffe4e6"/><rect x="24" y="13" width="16" height="6" rx="2" fill="#ffffff" stroke="#be123c" stroke-width="2"/><text x="32" y="17.5" text-anchor="middle" font-size="5" font-weight="900" fill="#be123c">TAXI</text><path d="M18 28 L23 19 L41 19 L46 28 Z" fill="#e11d48"/><rect x="13" y="27" width="38" height="14" rx="5" fill="#e11d48"/><circle cx="21" cy="42" r="5" fill="#1e293b"/><circle cx="43" cy="42" r="5" fill="#1e293b"/></svg>`;
+      }
+      if (val === 'doraemon') {
+        return `<svg viewBox="0 0 64 64" width="${sizePx}" height="${sizePx}"><circle cx="32" cy="32" r="30" fill="#0284c7"/><circle cx="32" cy="35" r="22" fill="#ffffff"/><circle cx="26" cy="22" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="38" cy="22" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="27.5" cy="22" r="2" fill="#0f172a"/><circle cx="36.5" cy="22" r="2" fill="#0f172a"/><circle cx="32" cy="28.5" r="4" fill="#e11d48"/><path d="M21 37 Q32 47 43 37" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/><rect x="16" y="51" width="32" height="5" rx="2.5" fill="#e11d48"/><circle cx="32" cy="54" r="4" fill="#facc15"/></svg>`;
+      }
+      return `<span style="font-size:${Math.max(13, Math.round(sizePx * 0.65))}px;line-height:1;">${escapeHtml(val)}</span>`;
+    }
+
+    function getAccountAvatarHtml(accName, sizePx = 20) {
+      const acc = state.accounts.find(a => a.name === accName);
+      const iconVal = acc ? acc.icon : '👤';
+      return `<span class="acc-cute-avatar" style="width:${sizePx}px;height:${sizePx}px;">${renderAvatarVisual(iconVal, sizePx)}</span>`;
+    }
+
+    function getSavedMediaVault() {
+      if (!Array.isArray(state.savedMediaVault)) state.savedMediaVault = [];
+      return state.savedMediaVault;
+    }
+
+    function addPhotoToSavedMediaVault(dataUrl, label) {
+      const vault = getSavedMediaVault();
+      const existing = vault.find(v => v.dataUrl === dataUrl);
+      if (existing) {
+        if (label) existing.label = label;
+        return existing;
+      }
+      const item = {
+        id: 'media-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        label: label || ('相片 ' + (vault.length + 1)),
+        dataUrl,
+        locked: false,
+        createdAt: new Date().toLocaleString('zh-HK', { hour12: false })
+      };
+      vault.unshift(item);
+      if (vault.length > 45) vault.pop();
+      return item;
+    }
+
+    function renderAll() {
+      ensureAccountDataStructure();
+      const mainTitleEl = document.getElementById('appMainTitle');
+      if (mainTitleEl) mainTitleEl.textContent = state.customTitles.appMainTitle || '電話記賬 Pro v36';
+
+      const accRow = document.getElementById('accountsRow');
+      if (accRow) {
+        accRow.innerHTML = state.accounts.map(acc => `
+          <button type="button" class="acc-chip ${acc.name === state.currentAccount ? 'active' : ''}" data-action="switch-account" data-account="${escapeHtml(acc.name)}">
+            <span class="acc-cute-avatar">${renderAvatarVisual(acc.icon, 22)}</span>
+            <span class="acc-name-text">${escapeHtml(acc.name)}</span>
+          </button>
+        `).join('');
+      }
+
+      const accName = state.currentAccount;
+      const officialAccBills = state.records.filter(r => r.account === accName);
+      const stagingAccBills = state.staging.filter(r => r.account === accName);
+      const totalExp = officialAccBills.filter(b => b.type !== 'income').reduce((s, b) => s + (Number(b.hkdAmount) || 0), 0);
+      const totalInc = officialAccBills.filter(b => b.type === 'income').reduce((s, b) => s + (Number(b.hkdAmount) || 0), 0);
+      const wallets = getWalletsForAccount(accName);
+      const firstWallet = wallets[0] || { name: '錢包', balance: 0 };
+
+      document.getElementById('kpiExpenseLabel').textContent = `${accName} 總支出`;
+      document.getElementById('kpiExpenseVal').textContent = `HK$${totalExp.toFixed(2)}`;
+      document.getElementById('kpiIncomeLabel').textContent = `${accName} 總收入`;
+      document.getElementById('kpiIncomeVal').textContent = `HK$${totalInc.toFixed(2)}`;
+      document.getElementById('kpiWalletLabel').textContent = firstWallet.name;
+      document.getElementById('kpiWalletVal').textContent = `HK$${(computeWalletBalance(firstWallet)).toFixed(2)}`;
+      document.getElementById('kpiPendingLabel').textContent = '自動記賬待確認';
+      document.getElementById('kpiPendingVal').textContent = `${stagingAccBills.length} 筆`;
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+      });
+
+      const container = document.getElementById('mainContent');
+      if (!container) return;
+
+      if (state.activeTab === 'staging') {
+        container.innerHTML = renderBillsTab('staging');
+      } else if (state.activeTab === 'records') {
+        container.innerHTML = renderBillsTab('records');
+      } else if (state.activeTab === 'calendar') {
+        container.innerHTML = renderCalendarTab();
+      } else if (state.activeTab === 'categories') {
+        container.innerHTML = renderCategoriesTab();
+      } else if (state.activeTab === 'wallets') {
+        container.innerHTML = renderWalletsTab();
+      }
+    }
+
+    function renderBillCard(b, listType) {
+      const isEditing = state.editingBillId === b.id;
+      const isRmb = b.currency === 'RMB';
+      const accOptions = state.accounts.map(a => `<option value="${escapeHtml(a.name)}" ${a.name === b.account ? 'selected' : ''}>${escapeHtml(a.name)}</option>`).join('');
+      const walletList = getWalletsForAccount(b.account);
+      const walletOptions = walletList.map(w => `<option value="${escapeHtml(w.name)}" ${w.name === b.wallet ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('');
+
+      return `
+        <div class="bill-card" data-bill-id="${b.id}">
+          <div class="bill-top">
+            <div class="bill-left">
+              <div class="bill-icon">${b.receiptImage ? `<img src="${b.receiptImage}" alt="圖" style="width:100%;height:100%;object-fit:cover;" />` : (b.type === 'income' ? '💰' : '🧾')}</div>
+              <div style="min-width:0;flex:1;">
+                <div class="bill-title inline-editable" data-action="quick-inline-text" data-id="${b.id}" data-field="merchant">${escapeHtml(b.merchant)}</div>
+                <div class="bill-meta">
+                  <span class="inline-editable" data-action="quick-inline-text" data-id="${b.id}" data-field="datetime">${escapeHtml(b.datetime)}</span>
+                  · <span class="inline-editable" data-action="quick-inline-text" data-id="${b.id}" data-field="note">${escapeHtml(b.note || '點擊加備註')}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bill-amount-box">
+              <div class="bill-hkd ${b.type === 'income' ? 'income' : ''} inline-editable" data-action="quick-inline-amount" data-id="${b.id}">
+                ${b.type === 'income' ? '+' : '-'}HK$${(Number(b.hkdAmount) || 0).toFixed(2)}
+              </div>
+              ${isRmb ? `<div class="bill-orig">¥${(Number(b.origAmount) || 0).toFixed(2)} RMB (×${b.rate || RMB_TO_HKD_RATE})</div>` : ''}
+            </div>
+          </div>
+
+          <div class="tag-row">
+            <span class="badge badge-acc" data-action="toggle-edit-bill" data-id="${b.id}">${getAccountAvatarHtml(b.account, 16)} ${escapeHtml(b.account)}</span>
+            <span class="badge badge-cat" data-action="toggle-edit-bill" data-id="${b.id}">🏷️ ${escapeHtml(b.category)}</span>
+            <span class="badge badge-wallet" data-action="toggle-edit-bill" data-id="${b.id}">💳 ${escapeHtml(b.wallet)}</span>
+            <span class="badge badge-src">${escapeHtml(b.source || '手動輸入')}</span>
+            <span class="badge badge-img" data-action="open-vault-for-bill" data-id="${b.id}">🖼️ 圖片庫</span>
+          </div>
+
+          ${b.receiptImage ? `
+            <div class="receipt-preview-box">
+              <img src="${b.receiptImage}" alt="單據相片" class="receipt-thumb" style="width:${b.receiptScale || 100}%;" data-action="crop-bill-image" data-id="${b.id}" />
+              <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+                <button type="button" class="copy-mini-btn" data-action="crop-bill-image" data-id="${b.id}">✂️ 切割/縮放</button>
+                <button type="button" class="copy-mini-btn" style="color:#be123c;" data-action="remove-bill-image" data-id="${b.id}">🗑️ 刪圖</button>
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="action-row">
+            ${listType === 'staging' ? `
+              <button type="button" class="confirm-btn" data-action="confirm-single-bill" data-id="${b.id}">✅ 確認入正式賬</button>
+            ` : `
+              <button type="button" class="confirm-btn" style="background:#0d9488;" data-action="toggle-edit-bill" data-id="${b.id}">✅ 已入正式賬 · 修改</button>
+            `}
+            <button type="button" class="edit-btn" data-action="toggle-edit-bill" data-id="${b.id}">${isEditing ? '▲ 收起' : '✎ 編輯'}</button>
+            <button type="button" class="remove-btn" data-action="delete-bill" data-id="${b.id}">🗑️</button>
+          </div>
+
+          ${isEditing ? `
+            <div class="inline-edit-panel">
+              <div class="edit-row-2">
+                <div class="edit-field">
+                  <label>所屬帳戶</label>
+                  <select class="edit-input" id="edit-account-${b.id}">${accOptions}</select>
+                </div>
+                <div class="edit-field">
+                  <label>項目分類（下拉選擇）</label>
+                  <select class="edit-input" id="edit-category-${b.id}" data-bill-cat-select="${b.id}" data-account="${escapeHtml(b.account)}">
+                    ${getAllCategoriesOptionsHtml(b.account, b.category)}
+                  </select>
+                </div>
+              </div>
+              <div class="edit-row-2">
+                <div class="edit-field">
+                  <label>商戶 / 項目名稱</label>
+                  <input type="text" class="edit-input" id="edit-merchant-${b.id}" value="${escapeHtml(b.merchant)}" />
+                </div>
+                <div class="edit-field">
+                  <label>扣數錢包戶口</label>
+                  <select class="edit-input" id="edit-wallet-${b.id}">${walletOptions}</select>
+                </div>
+              </div>
+              <div class="edit-row-2">
+                <div class="edit-field">
+                  <label>幣別</label>
+                  <select class="edit-input" id="edit-currency-${b.id}">
+                    <option value="HKD" ${b.currency === 'HKD' ? 'selected' : ''}>港幣 HK$</option>
+                    <option value="RMB" ${b.currency === 'RMB' ? 'selected' : ''}>人民幣 ¥ RMB</option>
+                  </select>
+                </div>
+                <div class="edit-field">
+                  <label>原幣金額</label>
+                  <input type="number" step="0.01" class="edit-input" id="edit-orig-${b.id}" value="${b.origAmount}" />
+                </div>
+              </div>
+              <div class="edit-row-2">
+                <div class="edit-field">
+                  <label>匯率（港幣=1）</label>
+                  <input type="number" step="0.01" class="edit-input" id="edit-rate-${b.id}" value="${b.rate || (isRmb ? RMB_TO_HKD_RATE : 1)}" />
+                </div>
+                <div class="edit-field">
+                  <label>日期時間</label>
+                  <input type="text" class="edit-input" id="edit-time-${b.id}" value="${escapeHtml(b.datetime)}" />
+                </div>
+              </div>
+              <div class="edit-field">
+                <label>備註說明</label>
+                <input type="text" class="edit-input" id="edit-note-${b.id}" value="${escapeHtml(b.note || '')}" />
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="copy-mini-btn" style="flex:1;padding:6px;" data-action="open-vault-for-bill" data-id="${b.id}">🖼️ 從圖片庫揀圖</button>
+                <button type="button" class="copy-mini-btn" style="flex:1;padding:6px;" data-action="upload-bill-photo" data-id="${b.id}">📷 上傳單據相片</button>
+              </div>
+              <button type="button" class="confirm-btn" data-action="save-bill-edit" data-id="${b.id}">💾 儲存此單據修改</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderBillsTab(listType) {
+      const sourceArr = listType === 'staging' ? state.staging : state.records;
+      const accBills = sourceArr.filter(b => b.account === state.currentAccount);
+      const cats = ['ALL', ...getAllCategoriesForAccount(state.currentAccount)];
+      const filtered = state.selectedCategoryFilter === 'ALL'
+        ? accBills
+        : accBills.filter(b => b.category === state.selectedCategoryFilter);
+
+      const headerTitle = listType === 'staging' ? state.customTitles.stagingHeader : state.customTitles.recordsHeader;
+      const headerKey = listType === 'staging' ? 'stagingHeader' : 'recordsHeader';
+
+      return `
+        <div class="section-header-bar">
+          <span class="inline-editable" data-edit-title="${headerKey}">${escapeHtml(headerTitle)}</span>
+          <button type="button" class="pill-btn btn-blue" style="padding:4px 9px;font-size:11px;" data-action="add-blank-bill" data-list="${listType}">➕ 新增單據</button>
+        </div>
+        <div class="cat-filter-scroll">
+          ${cats.map(c => `
+            <button type="button" class="cat-pill ${state.selectedCategoryFilter === c ? 'active' : ''}" data-action="filter-cat" data-cat="${escapeHtml(c)}">
+              ${c === 'ALL' ? `全部 (${accBills.length})` : escapeHtml(c)}
+            </button>
+          `).join('')}
+        </div>
+        ${filtered.length === 0
+          ? `<div class="empty-box">目前「${escapeHtml(state.currentAccount)}」在${listType === 'staging' ? '待確認清單' : '正式賬目'}暫無項目。<br/><br/><button type="button" class="pill-btn btn-green" data-action="add-blank-bill" data-list="${listType}">➕ 立即新增一筆</button></div>`
+          : filtered.map(b => renderBillCard(b, listType)).join('')
+        }
+      `;
+    }
+
+    function renderCalendarTab() {
+      const y = state.calYear;
+      const m = state.calMonth;
+      const firstDay = new Date(y, m, 1).getDay();
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const allAccBills = [...state.records, ...state.staging].filter(b => b.account === state.currentAccount);
+
+      const dayTotals = {};
+      allAccBills.forEach(b => {
+        const dStr = String(b.datetime || '').slice(0, 10);
+        if (dStr) {
+          dayTotals[dStr] = (dayTotals[dStr] || 0) + (b.type === 'income' ? 0 : (Number(b.hkdAmount) || 0));
+        }
+      });
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDay; i++) cellsHtml += `<div></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const amt = dayTotals[dateStr] || 0;
+        const isSel = state.calSelectedDay === dateStr;
+        cellsHtml += `
+          <div class="cal-day ${amt > 0 ? 'has-bill' : ''} ${isSel ? 'selected' : ''}" data-action="select-cal-day" data-date="${dateStr}">
+            <span>${d}</span>
+            ${amt > 0 ? `<span class="cal-dot-amt">$${Math.round(amt)}</span>` : ''}
+          </div>
+        `;
+      }
+
+      const dayBills = allAccBills.filter(b => String(b.datetime || '').startsWith(state.calSelectedDay));
+
+      return `
+        <div class="section-header-bar">
+          <span class="inline-editable" data-edit-title="calendarHeader">${escapeHtml(state.customTitles.calendarHeader)}</span>
+          <span style="font-size:11px;color:#2563eb;">${escapeHtml(state.currentAccount)}</span>
+        </div>
+        <div class="cal-box">
+          <div class="cal-header">
+            <button type="button" class="copy-mini-btn" data-action="cal-prev-month">◀ 上月</button>
+            <strong style="font-size:14px;">${y} 年 ${m + 1} 月</strong>
+            <button type="button" class="copy-mini-btn" data-action="cal-next-month">下月 ▶</button>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-weekday">日</div><div class="cal-weekday">一</div><div class="cal-weekday">二</div>
+            <div class="cal-weekday">三</div><div class="cal-weekday">四</div><div class="cal-weekday">五</div><div class="cal-weekday">六</div>
+            ${cellsHtml}
+          </div>
+        </div>
+        <div class="section-header-bar">
+          <span>📅 ${escapeHtml(state.calSelectedDay)} 賬目（${dayBills.length} 筆）</span>
+          <button type="button" class="pill-btn btn-blue" style="padding:3px 9px;font-size:11px;" data-action="add-bill-on-cal-day">➕ 當日加項目</button>
+        </div>
+        ${dayBills.length === 0
+          ? `<div class="empty-box">當日暫無記賬紀錄，可按「➕ 當日加項目」直接補記。</div>`
+          : dayBills.map(b => renderBillCard(b, state.staging.some(s => s.id === b.id) ? 'staging' : 'records')).join('')
+        }
+      `;
+    }
+
+    function renderCategoriesTab() {
+      return `
+        <div class="section-header-bar">
+          <span class="inline-editable" data-edit-title="categoriesHeader">${escapeHtml(state.customTitles.categoriesHeader)}</span>
+        </div>
+        ${state.accounts.map(acc => {
+          const isAccOpen = state.expandedCatAccount === acc.name;
+          const cats = getAllCategoriesForAccount(acc.name);
+          const accRecords = state.records.filter(r => r.account === acc.name);
+          return `
+            <div class="list-card">
+              <div class="list-row-main" style="cursor:pointer;" data-action="toggle-cat-account" data-account="${escapeHtml(acc.name)}">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  <span class="acc-cute-avatar" style="width:32px;height:32px;">${renderAvatarVisual(acc.icon, 32)}</span>
+                  <div>
+                    <div style="font-size:14px;font-weight:800;">${escapeHtml(acc.name)}</div>
+                    <div style="font-size:11px;color:#64748b;">共 ${cats.length} 個分類 · 點擊${isAccOpen ? '收起' : '展開'}</div>
+                  </div>
+                </div>
+                <span style="font-size:12px;font-weight:800;color:#2563eb;">${isAccOpen ? '▲ 收起' : '▼ 展開分類'}</span>
+              </div>
+              ${isAccOpen ? `
+                <div style="border-top:1px solid #e2e8f0;padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:11px;font-weight:800;color:#475569;">「${escapeHtml(acc.name)}」消費分類列表：</span>
+                    <button type="button" class="pill-btn btn-blue" style="padding:4px 9px;font-size:11px;" data-action="add-account-category" data-account="${escapeHtml(acc.name)}">➕ 新增分類</button>
+                  </div>
+                  ${cats.map(cat => {
+                    const catBills = accRecords.filter(r => r.category === cat);
+                    const catSum = catBills.reduce((s, r) => s + (Number(r.hkdAmount) || 0), 0);
+                    const isCatExpanded = state.expandedCatName === `${acc.name}::${cat}`;
+                    return `
+                      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                          <div style="cursor:pointer;flex:1;" data-action="toggle-cat-items" data-account="${escapeHtml(acc.name)}" data-cat="${escapeHtml(cat)}">
+                            <span style="font-size:12.5px;font-weight:800;color:#0f172a;">🏷️ ${escapeHtml(cat)}</span>
+                            <span style="font-size:11px;color:#64748b;margin-left:4px;">(${catBills.length}筆 · HK$${catSum.toFixed(2)})</span>
+                          </div>
+                          <div style="display:flex;gap:4px;align-items:center;">
+                            <button type="button" class="copy-mini-btn" style="background:#dcfce7;color:#15803d;border-color:#86efac;" data-action="add-item-in-category" data-account="${escapeHtml(acc.name)}" data-cat="${escapeHtml(cat)}">➕ 加項目</button>
+                            <button type="button" class="copy-mini-btn" style="color:#be123c;" data-action="delete-account-category" data-account="${escapeHtml(acc.name)}" data-cat="${escapeHtml(cat)}">🗑️</button>
+                          </div>
+                        </div>
+                        ${isCatExpanded ? `
+                          <div style="margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:6px;">
+                            ${catBills.length === 0
+                              ? `<div style="font-size:11px;color:#64748b;text-align:center;padding:6px;">此分類暫無項目，按上方「➕ 加項目」即可新增！</div>`
+                              : catBills.map(item => `
+                                <div style="background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                                  <div>
+                                    <strong>${escapeHtml(item.merchant)}</strong>
+                                    <div style="font-size:10.5px;color:#64748b;">${escapeHtml(item.datetime)}</div>
+                                  </div>
+                                  <strong>HK$${(Number(item.hkdAmount) || 0).toFixed(2)}</strong>
+                                </div>
+                              `).join('')
+                            }
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderWalletsTab() {
+      return `
+        <div class="section-header-bar">
+          <span class="inline-editable" data-edit-title="walletsHeader">${escapeHtml(state.customTitles.walletsHeader)}</span>
+        </div>
+        ${state.accounts.map(acc => {
+          const isAccOpen = state.expandedWalletAccount === acc.name;
+          const wallets = getWalletsForAccount(acc.name);
+          const accWalletTotal = wallets.reduce((s, w) => s + computeWalletBalance(w), 0);
+          return `
+            <div class="list-card">
+              <div class="list-row-main" style="cursor:pointer;" data-action="toggle-wallet-account" data-account="${escapeHtml(acc.name)}">
+                <div style="display:flex;align-items:center;gap:9px;">
+                  <span class="acc-cute-avatar" style="width:32px;height:32px;">${renderAvatarVisual(acc.icon, 32)}</span>
+                  <div>
+                    <div style="font-size:14px;font-weight:800;">${escapeHtml(acc.name)}</div>
+                    <div style="font-size:11px;color:#64748b;">${wallets.length} 個錢包類別</div>
+                  </div>
+                </div>
+                <div style="text-align:right;">
+                  <div style="font-size:14px;font-weight:900;color:#0f172a;">HK$${accWalletTotal.toFixed(2)}</div>
+                  <div style="font-size:11px;font-weight:800;color:#2563eb;">${isAccOpen ? '▲ 收起' : '▼ 管理錢包'}</div>
+                </div>
+              </div>
+              ${isAccOpen ? `
+                <div style="border-top:1px solid #e2e8f0;padding-top:8px;display:flex;flex-direction:column;gap:7px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:11px;font-weight:800;color:#475569;">「${escapeHtml(acc.name)}」專屬錢包列表（點擊查看子賬戶）：</span>
+                    <button type="button" class="pill-btn btn-green" style="padding:4px 9px;font-size:11px;" data-action="add-new-wallet" data-account="${escapeHtml(acc.name)}">➕ 新增錢包</button>
+                  </div>
+                  ${wallets.map((w, idx) => {
+                    const cardKey = `${acc.name}::${idx}`;
+                    const isCardExpanded = !!state.expandedWalletCards[cardKey];
+                    const subList = Array.isArray(w.subAccounts) ? w.subAccounts : [];
+                    const totalWBal = computeWalletBalance(w);
+                    return `
+                      <div style="background:#f8fafc;border:1px solid ${isCardExpanded ? '#3b82f6' : '#e2e8f0'};border-radius:11px;padding:8px 10px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                          <div style="cursor:pointer;flex:1;min-width:0;" data-action="toggle-wallet-card-dropdown" data-account="${escapeHtml(acc.name)}" data-wallet-idx="${idx}">
+                            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                              <span style="font-size:13px;font-weight:800;color:#0f172a;">${escapeHtml(w.name)}</span>
+                              <span style="font-size:10px;font-weight:800;background:#dbeafe;color:#1d4ed8;padding:1px 7px;border-radius:999px;">
+                                ${isCardExpanded ? '▲ 收起' : `▼ 點擊查看 (${subList.length})`}
+                              </span>
+                            </div>
+                            <div style="font-size:10.5px;color:#64748b;margin-top:2px;">🏷️ 分類：${escapeHtml(w.category || '日常購物')}</div>
+                          </div>
+                          <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                            <span style="font-size:13px;font-weight:900;color:#0f172a;cursor:pointer;" data-action="edit-wallet-balance" data-account="${escapeHtml(acc.name)}" data-wallet-idx="${idx}">HK$${totalWBal.toFixed(2)}</span>
+                            <button type="button" class="copy-mini-btn" data-action="edit-wallet-balance" data-account="${escapeHtml(acc.name)}" data-wallet-idx="${idx}">✎</button>
+                            <button type="button" class="copy-mini-btn" style="color:#be123c;" data-action="delete-wallet" data-account="${escapeHtml(acc.name)}" data-wallet-idx="${idx}">🗑️</button>
+                          </div>
+                        </div>
+
+                        ${isCardExpanded ? `
+                          <div style="margin-top:8px;padding-top:7px;border-top:1px dashed #cbd5e1;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                              <span style="font-size:10.5px;font-weight:800;color:#475569;">內含子賬戶明細（每項可再開啟下拉式查看）：</span>
+                              <button type="button" class="copy-mini-btn" style="background:#2563eb;color:#fff;border:none;padding:2px 8px;font-size:10px;" data-action="edit-wallet-balance" data-account="${escapeHtml(acc.name)}" data-wallet-idx="${idx}">➕ 加賬戶 / 修改</button>
+                            </div>
+                            ${subList.map((sub, sIdx) => {
+                              const subDropKey = `${acc.name}::${idx}::${sIdx}`;
+                              const isSubItemOpen = !!state.expandedWalletCards[subDropKey];
+                              return `
+                                <div style="background:#ffffff;border:1px solid ${isSubItemOpen ? '#93c5fd' : '#e2e8f0'};border-radius:8px;padding:6px 9px;margin-bottom:5px;font-size:11.5px;">
+                                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                                    <div data-action="toggle-sub-item-dropdown" data-sub-key="${escapeHtml(subDropKey)}" style="font-weight:800;color:#1e293b;cursor:pointer;flex:1;min-width:0;">
+                                      <span>🔹 ${escapeHtml(sub.name)}</span>
+                                      <span style="font-size:10px;color:#2563eb;margin-left:4px;">${isSubItemOpen ? '▲ 收起' : '▼ 詳情'}</span>
+                                    </div>
+                                    <span data-action="quick-edit-sub-balance" data-account="${escapeHtml(acc.name)}" data-wallet-idx="${idx}" data-sub-idx="${sIdx}" style="font-weight:900;color:#0f172a;cursor:pointer;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:2px 8px;white-space:nowrap;">
+                                      HK$${(parseFloat(sub.balance) || 0).toFixed(2)} ✎
+                                    </span>
+                                  </div>
+                                  ${isSubItemOpen ? `
+                                    <div style="margin-top:6px;padding-top:5px;border-top:1px dashed #e2e8f0;font-size:11px;color:#475569;display:flex;flex-direction:column;gap:3px;">
+                                      <div>💵 每期 / 限額：<strong>HK$${(parseFloat(sub.monthlyAmt) || 0).toFixed(2)}</strong> · 📅 期數/日期：<strong>${escapeHtml(sub.termNote || '未設定')}</strong></div>
+                                      <div>📝 備註：${escapeHtml(sub.remark || '無備註')}</div>
+                                      <div style="margin-top:3px;">
+                                        <button type="button" class="copy-mini-btn" style="font-size:10px;padding:2px 8px;" data-action="edit-wallet-balance" data-account="${escapeHtml(acc.name)}" data-wallet-idx="${idx}">✎ 展開編輯此項明細</button>
+                                      </div>
+                                    </div>
+                                  ` : ''}
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+                        ` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.remove('open');
+    }
+
+    function renderSubAccountDraftRows() {
+      const list = window.__draftSubAccounts || [];
+      const expandedMap = window.__expandedDraftSubMap || {};
+      return list.map((sub, idx) => {
+        const isSubOpen = !!expandedMap[idx];
+        return `
+          <div style="background:#f8fafc;border:1px solid ${isSubOpen ? '#3b82f6' : '#cbd5e1'};border-radius:10px;padding:6px;margin-bottom:6px;">
+            <div style="display:grid;grid-template-columns:1.4fr 0.85fr auto auto;gap:4px;align-items:center;">
+              <input type="text" class="edit-input" data-sub-idx="${idx}" data-sub-field="name" value="${escapeHtml(sub.name)}" placeholder="子賬戶/項目名" style="height:33px;font-size:12px;" />
+              <input type="number" step="0.01" class="edit-input" data-sub-idx="${idx}" data-sub-field="balance" value="${sub.balance}" placeholder="0.00" style="height:33px;font-size:12px;" />
+              <button type="button" class="copy-mini-btn" style="height:33px;padding:0 7px;background:${isSubOpen ? '#dbeafe' : '#ffffff'};color:#1d4ed8;border-color:#93c5fd;font-size:10.5px;" data-action="toggle-draft-sub-dropdown" data-sub-idx="${idx}">${isSubOpen ? '▲ 收起' : '▼ 下拉'}</button>
+              <button type="button" class="copy-mini-btn" style="color:#be123c;height:33px;padding:0 6px;" data-action="remove-draft-subaccount" data-sub-idx="${idx}">🗑️</button>
+            </div>
+            ${isSubOpen ? `
+              <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+                <div>
+                  <label style="font-size:10px;font-weight:800;color:#475569;display:block;margin-bottom:2px;">每期金額 / 限額 (HK$)</label>
+                  <input type="number" step="0.01" class="edit-input" data-sub-idx="${idx}" data-sub-field="monthlyAmt" value="${sub.monthlyAmt || 0}" style="height:31px;font-size:11.5px;" />
+                </div>
+                <div>
+                  <label style="font-size:10px;font-weight:800;color:#475569;display:block;margin-bottom:2px;">期數 / 到期日</label>
+                  <input type="text" class="edit-input" data-sub-idx="${idx}" data-sub-field="termNote" value="${escapeHtml(sub.termNote || '')}" placeholder="如：12期 / 每月15號" style="height:31px;font-size:11.5px;" />
+                </div>
+                <div style="grid-column:span 2;">
+                  <label style="font-size:10px;font-weight:800;color:#475569;display:block;margin-bottom:2px;">項目下拉備註 / 戶口號碼</label>
+                  <input type="text" class="edit-input" data-sub-idx="${idx}" data-sub-field="remark" value="${escapeHtml(sub.remark || '')}" placeholder="輸入戶口備註或分期詳情..." style="height:31px;font-size:11.5px;" />
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openImageVaultModal(targetType, targetKey) {
+      window.__vaultTarget = { targetType, targetKey };
+      const vault = getSavedMediaVault();
+      const hiddenBuiltIns = Array.isArray(state.hiddenBuiltInIcons) ? state.hiddenBuiltInIcons : [];
+      const visiblePresets = BUILTIN_PRESET_ICONS.filter(p => !hiddenBuiltIns.includes(p.key));
+      const allLocked = !!state.fourAvatarsLocked;
+
+      const presetHtml = visiblePresets.length
+        ? `<div style="font-size:11.5px;font-weight:800;color:#1e40af;margin-bottom:5px;">⭐ 原本 App 內建圖片（可按 🔒/🔓 鎖定或解鎖）</div>
+           <div class="gallery-thumb-grid" style="margin-bottom:10px;">
+             ${visiblePresets.map(p => {
+               const isLocked = !!(state.lockedBuiltInIcons && state.lockedBuiltInIcons[p.key]);
+               return `
+                 <div class="gallery-thumb-card ${isLocked ? 'locked-card' : ''}">
+                   <span class="acc-cute-avatar" style="width:44px;height:44px;" data-action="apply-vault-item" data-target-type="${escapeHtml(targetType)}" data-target-key="${escapeHtml(targetKey)}" data-val="${p.key}">${renderAvatarVisual(p.key, 44)}</span>
+                   <div style="font-size:10.5px;font-weight:700;color:#334155;">${escapeHtml(p.label)}</div>
+                   <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;">
+                     <button type="button" class="copy-mini-btn" data-action="apply-vault-item" data-target-type="${escapeHtml(targetType)}" data-target-key="${escapeHtml(targetKey)}" data-val="${p.key}">套用</button>
+                     <button type="button" class="copy-mini-btn" style="background:${isLocked ? '#fef3c7' : '#e2e8f0'};color:${isLocked ? '#b45309' : '#334155'};" data-action="toggle-lock-builtin" data-preset-key="${p.key}">${isLocked ? '🔒 已鎖' : '🔓 鎖定'}</button>
+                     ${!isLocked ? `<button type="button" class="copy-mini-btn" data-action="delete-builtin-preset" data-preset-key="${p.key}" style="color:#be123c;">🗑️</button>` : ''}
+                   </div>
+                 </div>
+               `;
+             }).join('')}
+           </div>`
+        : `<div style="font-size:11px;color:#64748b;margin-bottom:8px;">已刪除內建圖片（<button type="button" class="copy-mini-btn" data-action="restore-builtin-presets">↩️ 還原內建圖片</button>）</div>`;
+
+      const vaultHtml = vault.length
+        ? `<div class="gallery-thumb-grid">
+            ${vault.map(v => `
+              <div class="gallery-thumb-card ${v.locked ? 'locked-card' : ''}">
+                <img src="${v.dataUrl}" alt="圖片" style="width:62px;height:62px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid #cbd5e1;" data-action="apply-vault-item" data-target-type="${escapeHtml(targetType)}" data-target-key="${escapeHtml(targetKey)}" data-val="${escapeHtml(v.dataUrl)}" />
+                <div style="display:flex;flex-direction:column;gap:4px;width:100%;">
+                  <button type="button" class="copy-mini-btn" style="background:#dbeafe;color:#1d4ed8;border-color:#93c5fd;" data-action="apply-vault-item" data-target-type="${escapeHtml(targetType)}" data-target-key="${escapeHtml(targetKey)}" data-val="${escapeHtml(v.dataUrl)}">套用「${escapeHtml(targetKey)}」</button>
+                  <button type="button" class="copy-mini-btn" style="background:${v.locked ? '#fef3c7' : '#f1f5f9'};color:${v.locked ? '#b45309' : '#334155'};" data-action="toggle-lock-vault-media" data-media-id="${v.id}">${v.locked ? '🔒 已鎖' : '🔓 鎖定'}</button>
+                  <div style="display:flex;gap:4px;justify-content:center;">
+                    <button type="button" class="copy-mini-btn" style="flex:1;" data-action="open-crop-resize-vault" data-media-id="${v.id}">✂️ 切割</button>
+                    ${!v.locked ? `<button type="button" class="copy-mini-btn" data-action="delete-vault-media" data-media-id="${v.id}" style="color:#be123c;">🗑️</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>`
+        : `<div style="text-align:center;padding:14px;font-size:12px;color:#64748b;background:#f8fafc;border-radius:10px;">暫無已上傳圖片，請按上方按鈕揀選你嘅相片！</div>`;
+
+      openModal('🖼️ 我的專屬圖片庫（可按動鎖定 🔒 / 解鎖 🔓）', `
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <button type="button" class="confirm-btn" style="background:#2563eb;" id="modalUploadMultiPhotosBtn">
+            <span>📤 上傳圖片（可整張導入或開啟切割台）</span>
+          </button>
+        </div>
+        <div style="background:${allLocked ? '#fef3c7' : '#f1f5f9'};border:1px solid ${allLocked ? '#f59e0b' : '#cbd5e1'};border-radius:10px;padding:7px 10px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span style="font-size:11.5px;font-weight:800;color:${allLocked ? '#b45309' : '#334155'};">
+            ${allLocked ? '🔒 四大帳戶頭像已全部鎖定' : '🔓 四大帳戶頭像目前未全部鎖定'}
+          </span>
+          <button type="button" class="copy-mini-btn" style="background:${allLocked ? '#d97706' : '#0f172a'};color:#fff;border:none;padding:4px 10px;" data-action="toggle-lock-four-avatars">
+            ${allLocked ? '🔓 一鍵解鎖四個頭像' : '🔒 一鍵鎖定四個頭像'}
+          </button>
+        </div>
+        ${presetHtml}
+        <div style="font-size:11.5px;font-weight:800;color:#0f172a;margin-bottom:4px;">📸 已上傳及已切割圖片（按「🔓 鎖定」可鎖死防刪 · 再按「🔒 已鎖」即解鎖）</div>
+        ${vaultHtml}
+      `);
+    }
+
+    function updateCropBoxDom() {
+      const cs = window.__cropState;
+      const box = document.getElementById('cropperSelectionBox');
+      const stage = document.getElementById('cropperStage');
+      if (!cs || !box || !stage) return;
+      const maxW = stage.clientWidth || 300;
+      const maxH = stage.clientHeight || 250;
+      cs.box.w = Math.max(24, Math.min(maxW, cs.box.w));
+      cs.box.h = Math.max(24, Math.min(maxH, cs.box.h));
+      cs.box.x = Math.max(0, Math.min(maxW - cs.box.w, cs.box.x));
+      cs.box.y = Math.max(0, Math.min(maxH - cs.box.h, cs.box.y));
+      box.style.left = cs.box.x + 'px';
+      box.style.top = cs.box.y + 'px';
+      box.style.width = cs.box.w + 'px';
+      box.style.height = cs.box.h + 'px';
+    }
+
+    function openCropResizeModal(dataUrl, meta) {
+      const m = meta || {};
+      const showCropImmediately = !!m.autoShowCropper;
+      window.__cropState = {
+        dataUrl,
+        meta: m,
+        showCropper: showCropImmediately,
+        zoom: 0.45,
+        imgOffsetX: 0,
+        imgOffsetY: 0,
+        outputMaxPx: 256,
+        displayScale: m.currentScale || 100,
+        box: { x: 85, y: 55, w: 130, h: 130 },
+        dragMode: null,
+        startX: 0,
+        startY: 0,
+        origBox: { x: 85, y: 55, w: 130, h: 130 }
+      };
+
+      openModal('✂️ 圖片導入與切割工作室', `
+        <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+          <button type="button" class="confirm-btn" style="background:#0d9488;" id="importFullImageDirectlyBtn">
+            <span>🖼️ 整張導入（免切割 · 完整原圖直接套用）</span>
+            <span>✅</span>
+          </button>
+          <button type="button" class="confirm-btn" style="background:#2563eb;" id="revealCropperStageBtn">
+            <span>✂️ ${showCropImmediately ? '已顯示切割台（可拖動切割框）' : '導入並顯示圖片進行切割'}</span>
+          </button>
+        </div>
+
+        <div id="cropperWorkspacePanel" style="display:${showCropImmediately ? 'block' : 'none'};">
+          <div style="font-size:11px;font-weight:700;color:#475569;margin-bottom:6px;line-height:1.4;">
+            💡 拖動藍色切割框中間移動位置，拖動右下角圓點 <code>↘</code> 或用下方按鈕微調大小：
+          </div>
+          <div class="cropper-stage" id="cropperStage" style="height:250px;">
+            <img id="cropperSourceImg" src="${dataUrl}" alt="待切割圖片" style="transform:translate(0px, 0px) scale(0.45);" />
+            <div class="cropper-box" id="cropperSelectionBox" style="left:85px;top:55px;width:130px;height:130px;">
+              <div class="crop-resize-handle" id="cropResizeHandle" title="拖動調整切割框大小">↘</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;align-items:center;">
+            <button type="button" class="copy-mini-btn" data-action="crop-preset" data-preset="icon-square">🟦 1:1 正方框</button>
+            <button type="button" class="copy-mini-btn" data-action="crop-preset" data-preset="full">⬜ 全張框</button>
+            <button type="button" class="copy-mini-btn" data-action="nudge-crop-box" data-dx="0" data-dy="-8" data-dw="0" data-dh="0">⬆️</button>
+            <button type="button" class="copy-mini-btn" data-action="nudge-crop-box" data-dx="0" data-dy="8" data-dw="0" data-dh="0">⬇️</button>
+            <button type="button" class="copy-mini-btn" data-action="nudge-crop-box" data-dx="-8" data-dy="0" data-dw="0" data-dh="0">⬅️</button>
+            <button type="button" class="copy-mini-btn" data-action="nudge-crop-box" data-dx="8" data-dy="0" data-dw="0" data-dh="0">➡️</button>
+            <button type="button" class="copy-mini-btn" data-action="nudge-crop-box" data-dx="6" data-dy="6" data-dw="-12" data-dh="-12">➖ 縮細框</button>
+            <button type="button" class="copy-mini-btn" data-action="nudge-crop-box" data-dx="-6" data-dy="-6" data-dw="12" data-dh="12">➕ 放大框</button>
+          </div>
+          <div class="edit-field">
+            <label>🔍 圖片加減大細：<strong id="cropZoomVal">0.45x</strong></label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="copy-mini-btn" data-action="step-crop-zoom" data-delta="-0.15">➖ 縮細</button>
+              <input type="range" id="cropZoomSlider" min="0.2" max="4.0" step="0.05" value="0.45" style="flex:1;" />
+              <button type="button" class="copy-mini-btn" data-action="step-crop-zoom" data-delta="0.15">➕ 放大</button>
+            </div>
+          </div>
+          <div class="edit-row-2" style="margin-top:6px;">
+            <div class="edit-field">
+              <label>📐 切割圖片儲存尺寸</label>
+              <select class="edit-input" id="cropOutputMaxPxSelect">
+                <option value="160">中圖標 / 頭像 (160 px)</option>
+                <option value="256" selected>標準清晰圖 (256 px)</option>
+                <option value="512">大圖 / 收據 (512 px)</option>
+              </select>
+            </div>
+            <div class="edit-field">
+              <label>📏 單據顯示比例：<strong id="cropDisplayScaleVal">${window.__cropState.displayScale}%</strong></label>
+              <div style="display:flex;align-items:center;gap:4px;margin-top:4px;">
+                <button type="button" class="copy-mini-btn" data-action="step-display-scale" data-delta="-10">➖</button>
+                <input type="range" id="cropDisplayScaleSlider" min="25" max="100" step="5" value="${window.__cropState.displayScale}" style="flex:1;" />
+                <button type="button" class="copy-mini-btn" data-action="step-display-scale" data-delta="10">➕</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="confirm-btn" id="applyCropAndResizeBtn">
+              <span>套用切割並儲存尺寸</span>
+              <span>✅</span>
+            </button>
+            <button type="button" class="remove-btn" id="deleteCurrentInCropModalBtn">🗑️ 刪除圖片</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function generateCroppedDataUrl(callback) {
+      const cs = window.__cropState;
+      const stage = document.getElementById('cropperStage');
+      const imgEl = document.getElementById('cropperSourceImg');
+      if (!cs || !stage || !imgEl) {
+        callback(cs ? cs.dataUrl : '');
+        return;
+      }
+      const image = new Image();
+      image.onload = function () {
+        const stageW = stage.clientWidth || 300;
+        const stageH = stage.clientHeight || 250;
+        const baseScale = Math.min(stageW / image.width, stageH / image.height);
+        const dispW = image.width * baseScale * cs.zoom;
+        const dispH = image.height * baseScale * cs.zoom;
+        const imgLeft = (stageW - dispW) / 2 + (cs.imgOffsetX || 0);
+        const imgTop = (stageH - dispH) / 2 + (cs.imgOffsetY || 0);
+
+        const sx = Math.max(0, (cs.box.x - imgLeft) / (baseScale * cs.zoom));
+        const sy = Math.max(0, (cs.box.y - imgTop) / (baseScale * cs.zoom));
+        const sw = Math.max(10, Math.min(image.width - sx, cs.box.w / (baseScale * cs.zoom)));
+        const sh = Math.max(10, Math.min(image.height - sy, cs.box.h / (baseScale * cs.zoom)));
+
+        const maxPx = parseInt(document.getElementById('cropOutputMaxPxSelect')?.value || '256', 10);
+        const ratio = Math.min(1, maxPx / Math.max(sw, sh));
+        const outW = Math.max(24, Math.round(sw * ratio));
+        const outH = Math.max(24, Math.round(sh * ratio));
+
+        const canvas = document.createElement('canvas');
+        canvas.width = outW;
+        canvas.height = outH;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, sx, sy, sw, sh, 0, 0, outW, outH);
+        callback(canvas.toDataURL('image/png'));
+      };
+      image.onerror = function () {
+        callback(cs.dataUrl);
+      };
+      image.src = cs.dataUrl;
+    }
+
+    function applyFinalImageToTarget(finalDataUrl, meta, displayScale) {
+      const m = meta || {};
+      if (m.billId) {
+        const found = findBillById(m.billId);
+        if (found) {
+          found.item.receiptImage = finalDataUrl;
+          found.item.receiptScale = displayScale || 100;
+        }
+      } else {
+        const targetAccName = m.targetAccount || state.currentAccount;
+        if (state.fourAvatarsLocked) {
+          showToast('🔒 四大帳戶頭像已鎖定，請先按一鍵解鎖');
+          return;
+        }
+        const acc = state.accounts.find(a => a.name === targetAccName);
+        if (acc) acc.icon = finalDataUrl;
+      }
+      addPhotoToSavedMediaVault(finalDataUrl, '頭像圖片');
+      saveState('已套用圖片並儲存', false);
+      renderAll();
+      closeModal();
+      showToast('✅ 已套用並同步更新頭像！');
+    }
+
+    function findBillById(billId) {
+      let idx = state.staging.findIndex(b => b.id === billId);
+      if (idx !== -1) return { list: state.staging, idx, item: state.staging[idx], listType: 'staging' };
+      idx = state.records.findIndex(b => b.id === billId);
+      if (idx !== -1) return { list: state.records, idx, item: state.records[idx], listType: 'records' };
+      return null;
+    }
+
+    function commitInlineBillForm(billId) {
+      const found = findBillById(billId);
+      if (!found) return;
+      const b = found.item;
+      const accEl = document.getElementById(`edit-account-${billId}`);
+      const catEl = document.getElementById(`edit-category-${billId}`);
+      const merEl = document.getElementById(`edit-merchant-${billId}`);
+      const walEl = document.getElementById(`edit-wallet-${billId}`);
+      const curEl = document.getElementById(`edit-currency-${billId}`);
+      const origEl = document.getElementById(`edit-orig-${billId}`);
+      const rateEl = document.getElementById(`edit-rate-${billId}`);
+      const timeEl = document.getElementById(`edit-time-${billId}`);
+      const noteEl = document.getElementById(`edit-note-${billId}`);
+
+      if (accEl) b.account = accEl.value;
+      if (catEl && catEl.value !== '__ADD_NEW_CAT__') b.category = catEl.value;
+      if (merEl) b.merchant = merEl.value.trim() || b.merchant;
+      if (walEl) b.wallet = walEl.value;
+      if (curEl) b.currency = curEl.value;
+      if (origEl) b.origAmount = parseFloat(origEl.value) || 0;
+      if (rateEl) b.rate = b.currency === 'RMB' ? (parseFloat(rateEl.value) || RMB_TO_HKD_RATE) : 1;
+      b.hkdAmount = Math.round(b.origAmount * b.rate * 100) / 100;
+      if (timeEl) b.datetime = timeEl.value.trim() || b.datetime;
+      if (noteEl) b.note = noteEl.value.trim();
+    }
+
+    function buildStandaloneHtmlText() {
+      const serialized = JSON.stringify(state).replace(/<\/script>/gi, '<\\/script>');
+      const docHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const marker = 'const STORAGE_KEY =';
+      const injectScript = `window.__PRELOADED_PHONE_LEDGER_STATE__ = ${serialized};\n    `;
+      if (docHtml.includes(marker)) {
+        return docHtml.replace(marker, injectScript + marker);
+      }
+      return docHtml;
+    }
+
+    function openPreviewAndDownloadModal() {
+      const accName = state.currentAccount;
+      const wallets = getWalletsForAccount(accName);
+      const htmlText = buildStandaloneHtmlText();
+
+      openModal('📊 賬目與錢包即時預覽 · 一鍵下載正式版', `
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+          <button type="button" class="confirm-btn" style="background:#2563eb;" id="modalTriggerDownloadHtmlBtn">
+            <span>📥 下載獨立 HTML 檔（index.html / PhoneLedger_Pro_v36.html）</span>
+          </button>
+          <button type="button" class="copy-mini-btn" style="padding:7px;font-size:12px;" id="modalCopyFullHtmlBtn">
+            <span>📋 複製完整 HTML 原始碼（手機備份用）</span>
+          </button>
+        </div>
+        <div style="font-size:12px;font-weight:800;color:#0f172a;margin-bottom:6px;">💳 「${escapeHtml(accName)}」錢包與內含子賬戶總覽：</div>
+        <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:8px;margin-bottom:10px;font-size:11.5px;">
+          ${wallets.map(w => `
+            <div style="margin-bottom:6px;padding-bottom:5px;border-bottom:1px dashed #cbd5e1;">
+              <div style="display:flex;justify-content:space-between;font-weight:800;">
+                <span>${escapeHtml(w.name)}（${escapeHtml(w.category || '')}）</span>
+                <span>HK$${computeWalletBalance(w).toFixed(2)}</span>
+              </div>
+              <div style="color:#475569;font-size:10.5px;margin-top:2px;">
+                ${(w.subAccounts || []).map(s => `🔹 ${escapeHtml(s.name)}: HK$${(parseFloat(s.balance) || 0).toFixed(2)}`).join(' ｜ ')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <textarea id="standaloneHtmlCodeBox" readonly style="width:100%;height:95px;font-size:10px;border:1px solid #cbd5e1;border-radius:8px;padding:6px;background:#f1f5f9;">${escapeHtml(htmlText)}</textarea>
+      `);
+    }
+
+    document.addEventListener('click', function (e) {
+      const t = e.target.closest('[data-action], [data-tab], [data-edit-title], button');
+      if (!t) return;
+
+      if (t.id === 'closeModalBtn') {
+        closeModal();
+        return;
+      }
+
+      if (t.id === 'openOnboardingWizardTopBtn') {
+        openOnboardingWizardModal(state.onboardingStep || 1, false);
+        return;
+      }
+
+      if (t.id === 'copyWizardStepBtn') {
+        const box = document.getElementById('wizardCopyStepsTextarea');
+        if (box) {
+          box.select();
+          document.execCommand('copy');
+          showToast('📋 已複製完整步驟！請打開 iPhone 捷徑 App 貼上');
+        }
+        return;
+      }
+
+      if (t.id === 'copyPureShortcutUrlBtn') {
+        const urlText = document.getElementById('wizardPureUrlBox')?.textContent || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(urlText).then(() => {
+            showToast('🔗 已複製專用 URL！貼入捷徑後再點藍色「💬 訊息」變數');
+          });
+        } else {
+          const tmp = document.createElement('textarea');
+          tmp.value = urlText;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+          showToast('🔗 已複製專用 URL！貼入捷徑後再點藍色「💬 訊息」變數');
+        }
+        return;
+      }
+
+      if (t.id === 'topConfirmSaveBtn' || t.id === 'bottomConfirmSaveBtn') {
+        if (state.editingBillId) {
+          commitInlineBillForm(state.editingBillId);
+          state.editingBillId = null;
+        }
+        saveState('已確定並永久儲存所有變更', true);
+        renderAll();
+        return;
+      }
+
+      if (t.id === 'manualSyncBtn') {
+        saveState('已手動同步全部資料', true);
+        renderAll();
+        return;
+      }
+
+      if (t.id === 'openImageVaultTopBtn') {
+        openImageVaultModal('account', state.currentAccount);
+        return;
+      }
+
+      if (t.id === 'downloadStandaloneBtn' || t.id === 'previewReportBtn') {
+        openPreviewAndDownloadModal();
+        return;
+      }
+
+      if (t.id === 'modalTriggerDownloadHtmlBtn') {
+        try {
+          const htmlText = buildStandaloneHtmlText();
+          const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `PhoneLedger_Pro_v36_${state.currentAccount}.html`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          showToast('📥 已開始下載獨立 HTML 檔！');
+        } catch (err) {
+          showToast('請按下方「複製完整 HTML 原始碼」保存');
+        }
+        return;
+      }
+
+      if (t.id === 'modalCopyFullHtmlBtn') {
+        const box = document.getElementById('standaloneHtmlCodeBox');
+        if (box) {
+          box.select();
+          document.execCommand('copy');
+          showToast('📋 已複製完整 HTML 原始碼！');
+        }
+        return;
+      }
+
+      if (t.id === 'backupDataBtn') {
+        const jsonStr = JSON.stringify(state, null, 2);
+        openModal('☁️ JSON 資料備份', `
+          <p style="font-size:12px;color:#475569;margin-bottom:8px;">以下為你的完整記賬備份資料（包含所有帳戶頭像、分類、錢包與子賬戶）：</p>
+          <textarea id="jsonBackupArea" style="width:100%;height:180px;font-size:11px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;">${escapeHtml(jsonStr)}</textarea>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" id="copyJsonBackupBtn">📋 一鍵複製備份 JSON</button>
+        `);
+        return;
+      }
+
+      if (t.id === 'copyJsonBackupBtn') {
+        const area = document.getElementById('jsonBackupArea');
+        if (area) {
+          area.select();
+          document.execCommand('copy');
+          showToast('📋 已複製完整備份 JSON');
+        }
+        return;
+      }
+
+      if (t.id === 'restoreDataBtn') {
+        openModal('📂 還原 JSON 備份資料', `
+          <p style="font-size:12px;color:#475569;margin-bottom:8px;">貼上之前複製的備份 JSON 內容，或從檔案還原：</p>
+          <textarea id="jsonRestoreArea" placeholder="在此貼上 JSON 備份內容..." style="width:100%;height:160px;font-size:11px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;"></textarea>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="confirm-btn" id="applyJsonRestoreBtn">✅ 立即還原並儲存</button>
+            <button type="button" class="edit-btn" id="pickJsonFileBtn">📁 揀選 JSON 檔</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (t.id === 'pickJsonFileBtn') {
+        document.getElementById('hiddenJsonInput')?.click();
+        return;
+      }
+
+      if (t.id === 'applyJsonRestoreBtn') {
+        const raw = document.getElementById('jsonRestoreArea')?.value || '';
+        try {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          ensureAccountDataStructure();
+          saveState('已成功還原備份資料', true);
+          closeModal();
+          renderAll();
+        } catch (err) {
+          showToast('❌ JSON 格式不正確，請檢查');
+        }
+        return;
+      }
+
+      if (t.id === 'openTestBenchBtn') {
+        openModal('🪄 自動記賬測試台', `
+          <p style="font-size:12px;color:#475569;margin-bottom:10px;">一按模擬 iPhone 捷徑自動導入短訊／郵件／銀包／App 通知：</p>
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            <button type="button" class="confirm-btn" style="background:#2563eb;" data-action="sim-test-bill" data-sim="hkd-meal">📩 模擬短訊自動入賬（HK$68.00）</button>
+            <button type="button" class="confirm-btn" style="background:#d97706;" data-action="sim-test-bill" data-sim="rmb-shop">🇨🇳 模擬人民幣消費自動換算（¥100 RMB）</button>
+            <button type="button" class="confirm-btn" style="background:#16a34a;" data-action="sim-test-bill" data-sim="income">💰 模擬銀行入賬通知（+HK$5,000.00）</button>
+            <button type="button" class="edit-btn" data-action="reopen-onboarding-from-test">📖 打開 iPhone 捷徑自動記賬教學</button>
+          </div>
+        `);
+        return;
+      }
+
+      if (t.id === 'modalUploadMultiPhotosBtn') {
+        window.__uploadMeta = {
+          targetAccount: (window.__vaultTarget && window.__vaultTarget.targetKey) || state.currentAccount,
+          billId: (window.__vaultTarget && window.__vaultTarget.targetType === 'bill') ? window.__vaultTarget.targetKey : ''
+        };
+        document.getElementById('hiddenImageInput')?.click();
+        return;
+      }
+
+      if (t.id === 'revealCropperStageBtn') {
+        const panel = document.getElementById('cropperWorkspacePanel');
+        if (panel) panel.style.display = 'block';
+        t.innerHTML = '<span>✂️ 已顯示切割台（可拖動切割框）</span>';
+        return;
+      }
+
+      if (t.id === 'importFullImageDirectlyBtn') {
+        const cs = window.__cropState;
+        if (cs) {
+          applyFinalImageToTarget(cs.dataUrl, cs.meta, cs.displayScale);
+        }
+        return;
+      }
+
+      if (t.id === 'applyCropAndResizeBtn') {
+        const cs = window.__cropState;
+        if (cs) {
+          generateCroppedDataUrl(croppedUrl => {
+            applyFinalImageToTarget(croppedUrl, cs.meta, cs.displayScale);
+          });
+        }
+        return;
+      }
+
+      if (t.id === 'deleteCurrentInCropModalBtn') {
+        const cs = window.__cropState;
+        if (cs && cs.meta && cs.meta.mediaId) {
+          state.savedMediaVault = getSavedMediaVault().filter(v => v.id !== cs.meta.mediaId);
+          saveState('已刪除圖片', false);
+        }
+        closeModal();
+        openImageVaultModal('account', state.currentAccount);
+        showToast('🗑️ 已刪除圖片');
+        return;
+      }
+
+      if (t.dataset && t.dataset.tab) {
+        state.activeTab = t.dataset.tab;
+        state.selectedCategoryFilter = 'ALL';
+        renderAll();
+        return;
+      }
+
+      if (t.dataset && t.dataset.editTitle) {
+        const key = t.dataset.editTitle;
+        const curVal = state.customTitles[key] || t.textContent.trim();
+        openModal('✎ 修改標題文字', `
+          <div class="edit-field">
+            <label>輸入新標題</label>
+            <input type="text" class="edit-input" id="modalEditTitleInput" value="${escapeHtml(curVal)}" />
+          </div>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" data-action="save-custom-title" data-key="${escapeHtml(key)}">✅ 確定修改</button>
+        `);
+        return;
+      }
+
+      const action = t.dataset ? t.dataset.action : '';
+      if (!action) return;
+
+      if (action === 'save-custom-title') {
+        const key = t.dataset.key;
+        const val = document.getElementById('modalEditTitleInput')?.value.trim();
+        if (key && val) {
+          state.customTitles[key] = val;
+          saveState('已修改標題文字', true);
+          closeModal();
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === 'switch-wizard-step') {
+        const step = parseInt(t.dataset.step, 10) || 1;
+        openOnboardingWizardModal(step, false);
+        return;
+      }
+
+      if (action === 'dismiss-onboarding-wizard') {
+        state.onboardingDismissed = true;
+        saveState('已略過教學精靈，日後可按頂部「📖 iPhone自動教學」重開', true);
+        closeModal();
+        return;
+      }
+
+      if (action === 'reopen-onboarding-from-test') {
+        openOnboardingWizardModal(state.onboardingStep || 1, false);
+        return;
+      }
+
+      if (action === 'test-shortcut-link-demo') {
+        const step = parseInt(t.dataset.step, 10) || 1;
+        const samples = {
+          1: { src: 'SMS短訊', merchant: 'HSBC 信用卡簽賬 HKD 128.00', amt: 128, cur: 'HKD', cat: '餐飲美食', wallet: '💳 信用卡' },
+          2: { src: 'Mail郵件', merchant: 'Apple.com/bill 電子收據 HKD 78.00', amt: 78, cur: 'HKD', cat: '日常購物', wallet: '💳 信用卡' },
+          3: { src: 'ApplePay銀包', merchant: '港鐵 MTR 八達通拍卡 HKD 14.50', amt: 14.5, cur: 'HKD', cat: '交通出行', wallet: '🚇 八達通 Octopus' },
+          4: { src: 'App通知', merchant: 'AlipayHK 掃碼付款 HKD 45.00', amt: 45, cur: 'HKD', cat: '餐飲美食', wallet: '📱 電子錢包' }
+        };
+        const s = samples[step] || samples[1];
+        const wallets = getWalletsForAccount(state.currentAccount);
+        const matchedWallet = wallets.find(w => w.name === s.wallet) || wallets[0];
+        const now = new Date();
+        const dtStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+        state.staging.unshift({
+          id: 'demo-shortcut-' + Date.now(),
+          account: state.currentAccount,
+          type: 'expense',
+          merchant: s.merchant,
+          category: s.cat,
+          wallet: matchedWallet ? matchedWallet.name : s.wallet,
+          currency: s.cur,
+          origAmount: s.amt,
+          rate: 1,
+          hkdAmount: s.amt,
+          datetime: dtStr,
+          source: `📲 iPhone捷徑測試 (${s.src})`,
+          note: '透過捷徑自動連結測試導入',
+          receiptImage: '',
+          receiptScale: 100
+        });
+        state.activeTab = 'staging';
+        saveState(`🧪 已模擬導入 1 筆「${s.src}」記賬到待確認！`, true);
+        closeModal();
+        renderAll();
+        return;
+      }
+
+      if (action === 'save-wizard-target-url') {
+        const rawInput = document.getElementById('wizardTargetUrlInput')?.value || '';
+        const urlMatch = rawInput.match(/https?:\/\/[^\s"'<>]+/i);
+        const cleanUrl = urlMatch ? urlMatch[0] : rawInput.trim();
+        if (cleanUrl) {
+          state.shortcutTargetUrl = cleanUrl;
+          saveState('已更新捷徑連結網址', true);
+          openOnboardingWizardModal(state.onboardingStep || 1, false);
+        }
+        return;
+      }
+
+      if (action === 'switch-account') {
+        state.currentAccount = t.dataset.account;
+        state.selectedCategoryFilter = 'ALL';
+        state.expandedCatAccount = state.currentAccount;
+        state.expandedWalletAccount = state.currentAccount;
+        renderAll();
+        return;
+      }
+
+      if (action === 'filter-cat') {
+        state.selectedCategoryFilter = t.dataset.cat;
+        renderAll();
+        return;
+      }
+
+      if (action === 'sim-test-bill') {
+        const sim = t.dataset.sim;
+        const wallets = getWalletsForAccount(state.currentAccount);
+        const defWallet = (wallets[0] && wallets[0].name) || '💵 現金 Cash';
+        const newBill = {
+          id: 'bill-' + Date.now(),
+          account: state.currentAccount,
+          type: sim === 'income' ? 'income' : 'expense',
+          merchant: sim === 'rmb-shop' ? '深圳山姆會員商店' : (sim === 'income' ? '銀行轉數快入賬通知' : '譚仔三哥米線'),
+          category: sim === 'income' ? '薪金收入' : '餐飲美食',
+          wallet: defWallet,
+          currency: sim === 'rmb-shop' ? 'RMB' : 'HKD',
+          origAmount: sim === 'rmb-shop' ? 100 : (sim === 'income' ? 5000 : 68),
+          rate: sim === 'rmb-shop' ? RMB_TO_HKD_RATE : 1,
+          hkdAmount: sim === 'rmb-shop' ? Math.round(100 * RMB_TO_HKD_RATE * 100) / 100 : (sim === 'income' ? 5000 : 68),
+          datetime: '2026-12-08 12:30',
+          source: '測試台模擬識別',
+          note: sim === 'rmb-shop' ? '人民幣自動換算港幣' : '',
+          receiptImage: '',
+          receiptScale: 100
+        };
+        state.staging.unshift(newBill);
+        state.activeTab = 'staging';
+        saveState('已導入模擬記賬', true);
+        closeModal();
+        renderAll();
+        return;
+      }
+
+      if (action === 'add-blank-bill') {
+        const listType = t.dataset.list || 'staging';
+        const cats = getAllCategoriesForAccount(state.currentAccount);
+        const wallets = getWalletsForAccount(state.currentAccount);
+        const nb = {
+          id: 'bill-' + Date.now(),
+          account: state.currentAccount,
+          type: 'expense',
+          merchant: '新記賬項目',
+          category: cats[0] || '餐飲美食',
+          wallet: (wallets[0] && wallets[0].name) || '💵 現金 Cash',
+          currency: 'HKD',
+          origAmount: 0,
+          rate: 1,
+          hkdAmount: 0,
+          datetime: '2026-12-08 09:00',
+          source: '手動新增',
+          note: '',
+          receiptImage: '',
+          receiptScale: 100
+        };
+        if (listType === 'records') state.records.unshift(nb);
+        else state.staging.unshift(nb);
+        state.editingBillId = nb.id;
+        saveState('已新增空白單據', true);
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-edit-bill') {
+        const id = t.dataset.id;
+        state.editingBillId = state.editingBillId === id ? null : id;
+        renderAll();
+        return;
+      }
+
+      if (action === 'save-bill-edit') {
+        const id = t.dataset.id;
+        commitInlineBillForm(id);
+        state.editingBillId = null;
+        saveState('已儲存單據修改', true);
+        renderAll();
+        return;
+      }
+
+      if (action === 'confirm-single-bill') {
+        const id = t.dataset.id;
+        if (state.editingBillId === id) commitInlineBillForm(id);
+        const idx = state.staging.findIndex(b => b.id === id);
+        if (idx !== -1) {
+          const [moved] = state.staging.splice(idx, 1);
+          state.records.unshift(moved);
+          state.editingBillId = null;
+          saveState('已確認入正式賬目', true);
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === 'delete-bill') {
+        const id = t.dataset.id;
+        state.staging = state.staging.filter(b => b.id !== id);
+        state.records = state.records.filter(b => b.id !== id);
+        if (state.editingBillId === id) state.editingBillId = null;
+        saveState('已刪除該單據', true);
+        renderAll();
+        return;
+      }
+
+      if (action === 'quick-inline-text') {
+        const id = t.dataset.id;
+        const field = t.dataset.field;
+        const found = findBillById(id);
+        if (!found) return;
+        openModal('✎ 快速修改內容', `
+          <div class="edit-field">
+            <label>輸入新內容</label>
+            <input type="text" class="edit-input" id="quickTextValInput" value="${escapeHtml(found.item[field] || '')}" />
+          </div>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" data-action="save-quick-text" data-id="${id}" data-field="${field}">✅ 確定儲存</button>
+        `);
+        return;
+      }
+
+      if (action === 'save-quick-text') {
+        const found = findBillById(t.dataset.id);
+        const val = document.getElementById('quickTextValInput')?.value || '';
+        if (found) {
+          found.item[t.dataset.field] = val.trim();
+          saveState('已更新文字', true);
+          closeModal();
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === 'quick-inline-amount') {
+        const found = findBillById(t.dataset.id);
+        if (!found) return;
+        const b = found.item;
+        openModal('💰 快速修改銀碼與幣別', `
+          <div class="edit-row-2">
+            <div class="edit-field">
+              <label>收支類型</label>
+              <select class="edit-input" id="quickTypeSelect">
+                <option value="expense" ${b.type !== 'income' ? 'selected' : ''}>🔴 支出 (-)</option>
+                <option value="income" ${b.type === 'income' ? 'selected' : ''}>🟢 收入 (+)</option>
+              </select>
+            </div>
+            <div class="edit-field">
+              <label>幣別</label>
+              <select class="edit-input" id="quickCurSelect">
+                <option value="HKD" ${b.currency !== 'RMB' ? 'selected' : ''}>港幣 HK$</option>
+                <option value="RMB" ${b.currency === 'RMB' ? 'selected' : ''}>人民幣 ¥ RMB</option>
+              </select>
+            </div>
+          </div>
+          <div class="edit-field" style="margin-top:6px;">
+            <label>原幣金額</label>
+            <input type="number" step="0.01" class="edit-input" id="quickAmtInput" value="${b.origAmount}" />
+          </div>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" data-action="save-quick-amount" data-id="${b.id}">✅ 確定更新銀碼</button>
+        `);
+        return;
+      }
+
+      if (action === 'save-quick-amount') {
+        const found = findBillById(t.dataset.id);
+        if (found) {
+          const b = found.item;
+          b.type = document.getElementById('quickTypeSelect')?.value || 'expense';
+          b.currency = document.getElementById('quickCurSelect')?.value || 'HKD';
+          b.origAmount = parseFloat(document.getElementById('quickAmtInput')?.value) || 0;
+          b.rate = b.currency === 'RMB' ? RMB_TO_HKD_RATE : 1;
+          b.hkdAmount = Math.round(b.origAmount * b.rate * 100) / 100;
+          saveState('已更新銀碼', true);
+          closeModal();
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === 'open-vault-for-bill') {
+        openImageVaultModal('bill', t.dataset.id);
+        return;
+      }
+
+      if (action === 'upload-bill-photo') {
+        window.__uploadMeta = { billId: t.dataset.id };
+        document.getElementById('hiddenImageInput')?.click();
+        return;
+      }
+
+      if (action === 'crop-bill-image') {
+        const found = findBillById(t.dataset.id);
+        if (found && found.item.receiptImage) {
+          openCropResizeModal(found.item.receiptImage, {
+            billId: found.item.id,
+            currentScale: found.item.receiptScale || 100,
+            autoShowCropper: true
+          });
+        }
+        return;
+      }
+
+      if (action === 'remove-bill-image') {
+        const found = findBillById(t.dataset.id);
+        if (found) {
+          found.item.receiptImage = '';
+          saveState('已移除單據圖片', true);
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === 'select-cal-day') {
+        state.calSelectedDay = t.dataset.date;
+        renderAll();
+        return;
+      }
+
+      if (action === 'cal-prev-month') {
+        state.calMonth -= 1;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+        renderAll();
+        return;
+      }
+
+      if (action === 'cal-next-month') {
+        state.calMonth += 1;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+        renderAll();
+        return;
+      }
+
+      if (action === 'add-bill-on-cal-day') {
+        const cats = getAllCategoriesForAccount(state.currentAccount);
+        const wallets = getWalletsForAccount(state.currentAccount);
+        const nb = {
+          id: 'bill-' + Date.now(),
+          account: state.currentAccount,
+          type: 'expense',
+          merchant: '日曆新增項目',
+          category: cats[0] || '餐飲美食',
+          wallet: (wallets[0] && wallets[0].name) || '💵 現金 Cash',
+          currency: 'HKD',
+          origAmount: 0,
+          rate: 1,
+          hkdAmount: 0,
+          datetime: `${state.calSelectedDay} 12:00`,
+          source: '日曆手動新增',
+          note: '',
+          receiptImage: '',
+          receiptScale: 100
+        };
+        state.records.unshift(nb);
+        state.editingBillId = nb.id;
+        saveState('已在選定日期新增項目', true);
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-cat-account') {
+        const acc = t.dataset.account;
+        state.expandedCatAccount = state.expandedCatAccount === acc ? '' : acc;
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-cat-items') {
+        const key = `${t.dataset.account}::${t.dataset.cat}`;
+        state.expandedCatName = state.expandedCatName === key ? '' : key;
+        renderAll();
+        return;
+      }
+
+      if (action === 'add-account-category') {
+        const accName = t.dataset.account;
+        openModal(`➕ 為「${accName}」新增消費分類`, `
+          <div class="edit-field">
+            <label>新分類名稱</label>
+            <input type="text" class="edit-input" id="newAccountCatInput" placeholder="例如：寵物開支 / 美容護理" />
+          </div>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" data-action="save-account-category" data-account="${escapeHtml(accName)}">✅ 確定新增分類</button>
+        `);
+        return;
+      }
+
+      if (action === 'save-account-category') {
+        const accName = t.dataset.account;
+        const catName = document.getElementById('newAccountCatInput')?.value.trim();
+        if (catName) {
+          ensureAccountDataStructure();
+          if (!state.accountCategories[accName].includes(catName)) {
+            state.accountCategories[accName].push(catName);
+          }
+          saveState(`已為「${accName}」新增分類「${catName}」`, true);
+          closeModal();
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === 'delete-account-category') {
+        const accName = t.dataset.account;
+        const catName = t.dataset.cat;
+        ensureAccountDataStructure();
+        state.accountCategories[accName] = (state.accountCategories[accName] || []).filter(c => c !== catName);
+        saveState(`已刪除分類「${catName}」`, true);
+        renderAll();
+        return;
+      }
+
+      if (action === 'add-item-in-category') {
+        const accName = t.dataset.account;
+        const catName = t.dataset.cat;
+        const wallets = getWalletsForAccount(accName);
+        const nb = {
+          id: 'bill-' + Date.now(),
+          account: accName,
+          type: 'expense',
+          merchant: `${catName}項目`,
+          category: catName,
+          wallet: (wallets[0] && wallets[0].name) || '💵 現金 Cash',
+          currency: 'HKD',
+          origAmount: 0,
+          rate: 1,
+          hkdAmount: 0,
+          datetime: '2026-12-08 10:00',
+          source: '分類新增項目',
+          note: '',
+          receiptImage: '',
+          receiptScale: 100
+        };
+        state.records.unshift(nb);
+        state.currentAccount = accName;
+        state.activeTab = 'records';
+        state.editingBillId = nb.id;
+        saveState(`已在「${catName}」新增項目`, true);
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-wallet-account') {
+        const acc = t.dataset.account;
+        state.expandedWalletAccount = state.expandedWalletAccount === acc ? '' : acc;
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-wallet-card-dropdown') {
+        const k = `${t.dataset.account}::${t.dataset.walletIdx}`;
+        state.expandedWalletCards[k] = !state.expandedWalletCards[k];
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-sub-item-dropdown') {
+        const k = t.dataset.subKey;
+        state.expandedWalletCards[k] = !state.expandedWalletCards[k];
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-draft-sub-dropdown') {
+        const idx = parseInt(t.dataset.subIdx, 10);
+        if (!window.__expandedDraftSubMap) window.__expandedDraftSubMap = {};
+        window.__expandedDraftSubMap[idx] = !window.__expandedDraftSubMap[idx];
+        const box = document.getElementById('draftSubAccountsContainer');
+        if (box) box.innerHTML = renderSubAccountDraftRows();
+        return;
+      }
+
+      if (action === 'quick-edit-sub-balance') {
+        const accName = t.dataset.account;
+        const wIdx = parseInt(t.dataset.walletIdx, 10);
+        const sIdx = parseInt(t.dataset.subIdx, 10);
+        const w = getWalletsForAccount(accName)[wIdx];
+        const sub = w && w.subAccounts && w.subAccounts[sIdx];
+        if (!sub) return;
+        openModal(`💰 修改「${sub.name}」結餘`, `
+          <div class="edit-field">
+            <label>目前結餘 (HK$)</label>
+            <input type="number" step="0.01" class="edit-input" id="quickSubBalInput" value="${sub.balance || 0}" />
+          </div>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" data-action="save-quick-sub-balance" data-account="${escapeHtml(accName)}" data-wallet-idx="${wIdx}" data-sub-idx="${sIdx}">✅ 確定儲存</button>
+        `);
+        return;
+      }
+
+      if (action === 'save-quick-sub-balance') {
+        const accName = t.dataset.account;
+        const wIdx = parseInt(t.dataset.walletIdx, 10);
+        const sIdx = parseInt(t.dataset.subIdx, 10);
+        const w = getWalletsForAccount(accName)[wIdx];
+        const sub = w && w.subAccounts && w.subAccounts[sIdx];
+        if (sub) {
+          sub.balance = parseFloat(document.getElementById('quickSubBalInput')?.value) || 0;
+          w.balance = computeWalletBalance(w);
+          saveState(`已更新「${sub.name}」結餘`, true);
+          closeModal();
+          renderAll();
+        }
+        return;
+      }
+
+      if (action === 'add-new-wallet') {
+        const accName = t.dataset.account;
+        window.__walletEditTarget = { accName, wIdx: -1 };
+        window.__expandedDraftSubMap = { 0: true };
+        window.__draftSubAccounts = [
+          { name: '主卡 / 主賬戶', balance: 0, monthlyAmt: 0, termNote: '', remark: '' },
+          { name: '錢包 / 副賬戶', balance: 0, monthlyAmt: 0, termNote: '', remark: '' }
+        ];
+        openModal(`➕ 新增「${accName}」錢包與多個賬戶`, `
+          <div class="edit-field">
+            <label>錢包名稱</label>
+            <input type="text" class="edit-input" id="modalWalletNameInput" placeholder="例如：八達通 / 信用卡" />
+          </div>
+          <div class="edit-field" style="margin-top:6px;">
+            <label>項目分類（下拉選擇）</label>
+            <select class="edit-input" id="modalWalletCatSelect" data-wallet-cat-account="${escapeHtml(accName)}">
+              ${getAllCategoriesOptionsHtml(accName, '')}
+            </select>
+          </div>
+          <div style="margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <label style="font-size:11px;font-weight:800;color:#1d4ed8;">🔹 錢包內含多個賬戶（每項可按「▼ 下拉」填寫明細）</label>
+              <button type="button" class="copy-mini-btn" style="background:#2563eb;color:#fff;border:none;" data-action="add-draft-subaccount">➕ 加賬戶</button>
+            </div>
+            <div id="draftSubAccountsContainer">${renderSubAccountDraftRows()}</div>
+          </div>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" data-action="save-wallet-modal">確定儲存 ✅</button>
+        `);
+        return;
+      }
+
+      if (action === 'edit-wallet-balance') {
+        const accName = t.dataset.account;
+        const wIdx = parseInt(t.dataset.walletIdx, 10);
+        const w = getWalletsForAccount(accName)[wIdx];
+        if (!w) return;
+        window.__walletEditTarget = { accName, wIdx };
+        window.__expandedDraftSubMap = {};
+        window.__draftSubAccounts = JSON.parse(JSON.stringify(w.subAccounts || [{ name: w.name, balance: w.balance || 0, monthlyAmt: 0, termNote: '', remark: '' }]));
+        openModal(`💳 修改「${accName}」錢包與多個賬戶`, `
+          <div class="edit-field">
+            <label>錢包名稱</label>
+            <input type="text" class="edit-input" id="modalWalletNameInput" value="${escapeHtml(w.name)}" />
+          </div>
+          <div class="edit-field" style="margin-top:6px;">
+            <label>項目分類（下拉選擇）</label>
+            <select class="edit-input" id="modalWalletCatSelect" data-wallet-cat-account="${escapeHtml(accName)}">
+              ${getAllCategoriesOptionsHtml(accName, w.category || '')}
+            </select>
+          </div>
+          <div style="margin-top:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <label style="font-size:11px;font-weight:800;color:#1d4ed8;">🔹 錢包內含多個賬戶（每項可按「▼ 下拉」展開編輯）</label>
+              <button type="button" class="copy-mini-btn" style="background:#2563eb;color:#fff;border:none;" data-action="add-draft-subaccount">➕ 加賬戶</button>
+            </div>
+            <div id="draftSubAccountsContainer">${renderSubAccountDraftRows()}</div>
+          </div>
+          <button type="button" class="confirm-btn" style="margin-top:8px;" data-action="save-wallet-modal">確定儲存 ✅</button>
+        `);
+        return;
+      }
+
+      if (action === 'add-draft-subaccount') {
+        if (!Array.isArray(window.__draftSubAccounts)) window.__draftSubAccounts = [];
+        const newIdx = window.__draftSubAccounts.length;
+        window.__draftSubAccounts.push({ name: '', balance: 0, monthlyAmt: 0, termNote: '', remark: '' });
+        if (!window.__expandedDraftSubMap) window.__expandedDraftSubMap = {};
+        window.__expandedDraftSubMap[newIdx] = true;
+        const box = document.getElementById('draftSubAccountsContainer');
+        if (box) box.innerHTML = renderSubAccountDraftRows();
+        return;
+      }
+
+      if (action === 'remove-draft-subaccount') {
+        const idx = parseInt(t.dataset.subIdx, 10);
+        if (Array.isArray(window.__draftSubAccounts) && window.__draftSubAccounts.length > 1) {
+          window.__draftSubAccounts.splice(idx, 1);
+          const box = document.getElementById('draftSubAccountsContainer');
+          if (box) box.innerHTML = renderSubAccountDraftRows();
+        } else {
+          showToast('至少保留 1 個賬戶');
+        }
+        return;
+      }
+
+      if (action === 'save-wallet-modal') {
+        const target = window.__walletEditTarget;
+        if (!target) return;
+        const { accName, wIdx } = target;
+        const wName = document.getElementById('modalWalletNameInput')?.value.trim() || '新錢包';
+        const wCat = document.getElementById('modalWalletCatSelect')?.value || '日常購物';
+        const cleanedSubs = (window.__draftSubAccounts || []).map((s, idx) => ({
+          name: (s.name && s.name.trim()) || `賬戶 ${idx + 1}`,
+          balance: parseFloat(s.balance) || 0,
+          monthlyAmt: parseFloat(s.monthlyAmt) || 0,
+          termNote: (s.termNote && s.termNote.trim()) || '',
+          remark: (s.remark && s.remark.trim()) || ''
+        }));
+        const finalSubs = cleanedSubs.length ? cleanedSubs : [{ name: wName, balance: 0, monthlyAmt: 0, termNote: '', remark: '' }];
+        const totalBal = finalSubs.reduce((s, item) => s + item.balance, 0);
+
+        ensureAccountDataStructure();
+        if (wIdx === -1) {
+          state.accountWallets[accName].push({
+            name: wName,
+            category: wCat,
+            balance: totalBal,
+            subAccounts: finalSubs
+          });
+        } else {
+          state.accountWallets[accName][wIdx] = {
+            name: wName,
+            category: wCat,
+            balance: totalBal,
+            subAccounts: finalSubs
+          };
+        }
+        saveState(`已儲存「${wName}」錢包與多個賬戶`, true);
+        closeModal();
+        renderAll();
+        return;
+      }
+
+      if (action === 'delete-wallet') {
+        const accName = t.dataset.account;
+        const wIdx = parseInt(t.dataset.walletIdx, 10);
+        ensureAccountDataStructure();
+        state.accountWallets[accName].splice(wIdx, 1);
+        saveState('已刪除錢包', true);
+        renderAll();
+        return;
+      }
+
+      if (action === 'toggle-lock-four-avatars') {
+        state.fourAvatarsLocked = !state.fourAvatarsLocked;
+        saveState(state.fourAvatarsLocked ? '🔒 已一鍵鎖定四個頭像' : '🔓 已一鍵解鎖四個頭像', false);
+        openImageVaultModal('account', state.currentAccount);
+        showToast(state.fourAvatarsLocked ? '🔒 已一鍵鎖定四個頭像' : '🔓 已一鍵解鎖四個頭像');
+        return;
+      }
+
+      if (action === 'toggle-lock-builtin') {
+        const pKey = t.dataset.presetKey;
+        if (!state.lockedBuiltInIcons) state.lockedBuiltInIcons = {};
+        state.lockedBuiltInIcons[pKey] = !state.lockedBuiltInIcons[pKey];
+        saveState('已更新內建圖片鎖定狀態', false);
+        openImageVaultModal('account', state.currentAccount);
+        return;
+      }
+
+      if (action === 'toggle-lock-vault-media') {
+        const mId = t.dataset.mediaId;
+        const item = getSavedMediaVault().find(v => v.id === mId);
+        if (item) {
+          item.locked = !item.locked;
+          saveState('已更新圖片鎖定狀態', false);
+          openImageVaultModal('account', state.currentAccount);
+        }
+        return;
+      }
+
+      if (action === 'apply-vault-item') {
+        const targetType = t.dataset.targetType;
+        const targetKey = t.dataset.targetKey;
+        const val = t.dataset.val;
+        if (targetType === 'bill') {
+          const found = findBillById(targetKey);
+          if (found) found.item.receiptImage = val;
+        } else {
+          if (state.fourAvatarsLocked) {
+            showToast('🔒 四大帳戶頭像已鎖定，請先按一鍵解鎖');
+            return;
+          }
+          const acc = state.accounts.find(a => a.name === targetKey);
+          if (acc) acc.icon = val;
+        }
+        saveState('已套用頭像圖片', true);
+        closeModal();
+        renderAll();
+        return;
+      }
+
+      if (action === 'delete-builtin-preset') {
+        const pKey = t.dataset.presetKey;
+        if (state.lockedBuiltInIcons && state.lockedBuiltInIcons[pKey]) {
+          showToast('🔒 該圖片已鎖定，請先解鎖');
+          return;
+        }
+        if (!state.hiddenBuiltInIcons.includes(pKey)) state.hiddenBuiltInIcons.push(pKey);
+        saveState('已刪除內建圖片', false);
+        openImageVaultModal('account', state.currentAccount);
+        showToast('🗑️ 已刪除內建圖片');
+        return;
+      }
+
+      if (action === 'restore-builtin-presets') {
+        state.hiddenBuiltInIcons = [];
+        saveState('已還原內建圖片', false);
+        openImageVaultModal('account', state.currentAccount);
+        return;
+      }
+
+      if (action === 'delete-vault-media') {
+        const mId = t.dataset.mediaId;
+        const item = getSavedMediaVault().find(v => v.id === mId);
+        if (item && item.locked) {
+          showToast('🔒 該圖片已鎖定，請先解鎖');
+          return;
+        }
+        state.savedMediaVault = getSavedMediaVault().filter(v => v.id !== mId);
+        saveState('已刪除圖片', false);
+        openImageVaultModal('account', state.currentAccount);
+        showToast('🗑️ 已刪除圖片');
+        return;
+      }
+
+      if (action === 'open-crop-resize-vault') {
+        const mId = t.dataset.mediaId;
+        const item = getSavedMediaVault().find(v => v.id === mId);
+        if (item) {
+          openCropResizeModal(item.dataUrl, { mediaId: item.id, autoShowCropper: false });
+        }
+        return;
+      }
+
+      if (action === 'crop-preset') {
+        const cs = window.__cropState;
+        if (cs) {
+          if (t.dataset.preset === 'icon-square') cs.box = { x: 95, y: 65, w: 110, h: 110 };
+          else if (t.dataset.preset === 'full') cs.box = { x: 10, y: 10, w: 280, h: 230 };
+          updateCropBoxDom();
+        }
+        return;
+      }
+
+      if (action === 'nudge-crop-box') {
+        const cs = window.__cropState;
+        if (cs) {
+          cs.box.x += parseInt(t.dataset.dx, 10) || 0;
+          cs.box.y += parseInt(t.dataset.dy, 10) || 0;
+          cs.box.w += parseInt(t.dataset.dw, 10) || 0;
+          cs.box.h += parseInt(t.dataset.dh, 10) || 0;
+          updateCropBoxDom();
+        }
+        return;
+      }
+
+      if (action === 'step-crop-zoom') {
+        const cs = window.__cropState;
+        const img = document.getElementById('cropperSourceImg');
+        const slider = document.getElementById('cropZoomSlider');
+        const lbl = document.getElementById('cropZoomVal');
+        if (cs && img) {
+          const nextZ = Math.max(0.2, Math.min(4.0, Math.round((cs.zoom + (parseFloat(t.dataset.delta) || 0)) * 100) / 100));
+          cs.zoom = nextZ;
+          img.style.transform = `translate(${cs.imgOffsetX || 0}px, ${cs.imgOffsetY || 0}px) scale(${nextZ})`;
+          if (slider) slider.value = String(nextZ);
+          if (lbl) lbl.textContent = nextZ.toFixed(2) + 'x';
+        }
+        return;
+      }
+
+      if (action === 'step-display-scale') {
+        const cs = window.__cropState;
+        const slider = document.getElementById('cropDisplayScaleSlider');
+        const lbl = document.getElementById('cropDisplayScaleVal');
+        if (cs) {
+          const nextS = Math.max(25, Math.min(100, cs.displayScale + (parseInt(t.dataset.delta, 10) || 0)));
+          cs.displayScale = nextS;
+          if (slider) slider.value = String(nextS);
+          if (lbl) lbl.textContent = nextS + '%';
+        }
+        return;
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      const t = e.target;
+      if (t.id === 'hiddenImageInput' && t.files && t.files[0]) {
+        const file = t.files[0];
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const meta = { ...(window.__uploadMeta || {}), autoShowCropper: false };
+          openCropResizeModal(ev.target.result, meta);
+        };
+        reader.readAsDataURL(file);
+        t.value = '';
+        return;
+      }
+
+      if (t.id === 'hiddenJsonInput' && t.files && t.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const area = document.getElementById('jsonRestoreArea');
+          if (area) area.value = ev.target.result;
+        };
+        reader.readAsText(t.files[0]);
+        t.value = '';
+        return;
+      }
+
+      if (t.id === 'modalWalletCatSelect' && t.value === '__ADD_NEW_CAT__') {
+        const accName = t.dataset.walletCatAccount || state.currentAccount;
+        const customName = prompt(`請輸入「${accName}」的新項目分類名稱：`);
+        if (customName && customName.trim()) {
+          const clean = customName.trim();
+          if (!state.accountCategories[accName].includes(clean)) state.accountCategories[accName].push(clean);
+          t.innerHTML = getAllCategoriesOptionsHtml(accName, clean);
+        } else {
+          t.selectedIndex = 0;
+        }
+        return;
+      }
+
+      if (t.dataset && t.dataset.billCatSelect && t.value === '__ADD_NEW_CAT__') {
+        const accName = t.dataset.account || state.currentAccount;
+        const customName = prompt(`請輸入「${accName}」的新項目分類名稱：`);
+        if (customName && customName.trim()) {
+          const clean = customName.trim();
+          if (!state.accountCategories[accName].includes(clean)) state.accountCategories[accName].push(clean);
+          t.innerHTML = getAllCategoriesOptionsHtml(accName, clean);
+        } else {
+          t.selectedIndex = 0;
+        }
+        return;
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      const t = e.target;
+      if (t.dataset && t.dataset.subIdx !== undefined && t.dataset.subField) {
+        const idx = parseInt(t.dataset.subIdx, 10);
+        const field = t.dataset.subField;
+        if (Array.isArray(window.__draftSubAccounts) && window.__draftSubAccounts[idx]) {
+          window.__draftSubAccounts[idx][field] = (field === 'balance' || field === 'monthlyAmt') ? (parseFloat(t.value) || 0) : t.value;
+        }
+        return;
+      }
+      if (t.id === 'cropZoomSlider') {
+        const cs = window.__cropState;
+        const img = document.getElementById('cropperSourceImg');
+        const lbl = document.getElementById('cropZoomVal');
+        if (cs && img) {
+          cs.zoom = parseFloat(t.value) || 1.0;
+          img.style.transform = `translate(${cs.imgOffsetX || 0}px, ${cs.imgOffsetY || 0}px) scale(${cs.zoom})`;
+          if (lbl) lbl.textContent = cs.zoom.toFixed(2) + 'x';
+        }
+      } else if (t.id === 'cropDisplayScaleSlider') {
+        const cs = window.__cropState;
+        const lbl = document.getElementById('cropDisplayScaleVal');
+        if (cs) {
+          cs.displayScale = parseInt(t.value, 10) || 100;
+          if (lbl) lbl.textContent = cs.displayScale + '%';
+        }
+      }
+    });
+
+    function onCropPointerDown(targetEl, clientX, clientY) {
+      const stage = document.getElementById('cropperStage');
+      const cs = window.__cropState;
+      if (!stage || !cs) return;
+      const rect = stage.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      cs.startX = px;
+      cs.startY = py;
+      cs.origBox = { ...cs.box };
+      if (targetEl && targetEl.closest('#cropResizeHandle')) {
+        cs.dragMode = 'resize-box';
+      } else if (targetEl && targetEl.closest('#cropperSelectionBox')) {
+        cs.dragMode = 'move-box';
+      } else {
+        cs.dragMode = 'draw-box';
+        cs.box = { x: px, y: py, w: 24, h: 24 };
+        updateCropBoxDom();
+      }
+    }
+
+    function onCropPointerMove(clientX, clientY) {
+      const stage = document.getElementById('cropperStage');
+      const cs = window.__cropState;
+      if (!stage || !cs || !cs.dragMode) return;
+      const rect = stage.getBoundingClientRect();
+      const curX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+      const curY = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      const dx = curX - cs.startX;
+      const dy = curY - cs.startY;
+      if (cs.dragMode === 'move-box') {
+        cs.box.x = cs.origBox.x + dx;
+        cs.box.y = cs.origBox.y + dy;
+      } else if (cs.dragMode === 'resize-box') {
+        cs.box.w = Math.max(24, cs.origBox.w + dx);
+        cs.box.h = Math.max(24, cs.origBox.h + dy);
+      } else if (cs.dragMode === 'draw-box') {
+        cs.box = {
+          x: Math.min(cs.startX, curX),
+          y: Math.min(cs.startY, curY),
+          w: Math.max(24, Math.abs(dx)),
+          h: Math.max(24, Math.abs(dy))
+        };
+      }
+      updateCropBoxDom();
+    }
+
+    document.addEventListener('mousedown', e => {
+      if (e.target.closest('#cropperStage')) onCropPointerDown(e.target, e.clientX, e.clientY);
+    });
+    document.addEventListener('mousemove', e => onCropPointerMove(e.clientX, e.clientY));
+    document.addEventListener('mouseup', () => { if (window.__cropState) window.__cropState.dragMode = null; });
+    document.addEventListener('touchstart', e => {
+      if (e.target.closest('#cropperStage') && e.touches[0]) {
+        onCropPointerDown(e.target, e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (window.__cropState && window.__cropState.dragMode && e.touches[0]) {
+        onCropPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+    document.addEventListener('touchend', () => { if (window.__cropState) window.__cropState.dragMode = null; });
+
+    loadState();
+    renderAll();
+
+    if (!state.onboardingDismissed) {
+      setTimeout(() => {
+        openOnboardingWizardModal(1, true);
+      }, 300);
+    }
+  </script>
+</body>
+</html>
