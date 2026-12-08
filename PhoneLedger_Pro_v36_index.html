@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>電話記賬 Pro v36 · GitHub永久網址綁定版</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --dark: #0f172a;
+    --dark-2: #1e293b;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --green: #16a34a;
+    --red: #dc2626;
+    --amber: #d97706;
+    --purple: #7c3aed;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  button, input, select, textarea { font-family: inherit; }
+  button { cursor: pointer; border: none; }
+
+  /* Header */
+  .top-shell {
+    background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 14px 14px 18px;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  }
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ledger-btn {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid rgba(255,255,255,0.16);
+    white-space: nowrap;
+  }
+  .app-title {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-settings-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255,255,255,0.15);
+    white-space: nowrap;
+  }
+  .sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .sync-dot.ok { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  .sync-dot.unsaved { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+  .settings-btn {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: #fff;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.4);
+  }
+
+  /* Account Pills */
+  .account-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .acc-pill {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    padding: 8px 4px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.12);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .acc-pill.active {
+    background: #ffffff;
+    color: #0f172a;
+    border-color: #ffffff;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+  }
+
+  /* Summary Grid */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .sum-card {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 14px;
+    padding: 10px 12px;
+  }
+  .sum-label {
+    font-size: 11px;
+    color: #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .sum-val {
+    font-size: 18px;
+    font-weight: 800;
+  }
+  .val-red { color: #fb7185; }
+  .val-green { color: #4ade80; }
+  .val-amber { color: #fbbf24; }
+  .val-blue { color: #38bdf8; }
+  .sum-sub {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+
+  /* Container */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  /* Section Header */
+  .sec-bar {
+    background: #fff;
+    border-radius: 14px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-dark {
+    background: #0f172a;
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-primary {
+    background: #2563eb;
+    color: #fff;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-green {
+    background: #16a34a;
+    color: #fff;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-outline {
+    background: #f8fafc;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .btn-danger {
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Filter Chips */
+  .chips-scroll {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+  .chips-scroll::-webkit-scrollbar { display: none; }
+  .chip {
+    background: #fff;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .chip.active {
+    background: #0f172a;
+    color: #fff;
+    border-color: #0f172a;
+  }
+  .subchip {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .subchip.active {
+    background: #2563eb;
+    color: #fff;
+    border-color: #2563eb;
+  }
+
+  /* Cards */
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.06);
+    border: 1px solid #e2e8f0;
+  }
+  .tx-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .tx-title {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+  }
+  .tx-amount {
+    font-size: 16px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .tx-meta {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 4px;
+  }
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .tag-blue { background: #eff6ff; color: #1d4ed8; }
+  .tag-amber { background: #fef3c7; color: #b45309; }
+  .tag-purple { background: #f3e8ff; color: #6d28d9; }
+  .tag-green { background: #dcfce7; color: #15803d; }
+  .tag-slate { background: #f1f5f9; color: #475569; }
+
+  .tx-note {
+    margin-top: 9px;
+    background: #f8fafc;
+    border-left: 3px solid #3b82f6;
+    padding: 7px 10px;
+    font-size: 12px;
+    color: #334155;
+    border-radius: 6px;
+    line-height: 1.45;
+  }
+  .tx-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #e2e8f0;
+    justify-content: flex-end;
+  }
+
+  /* Wallet Card */
+  .wallet-hero {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    color: #fff;
+    border-radius: 16px;
+    padding: 15px;
+    margin-bottom: 10px;
+  }
+  .wallet-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .wallet-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .w-stat {
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 8px;
+    text-align: center;
+  }
+  .w-stat-lbl { font-size: 10px; color: #cbd5e1; }
+  .w-stat-val { font-size: 13px; font-weight: 800; margin-top: 2px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 4px 10px;
+    z-index: 40;
+    box-shadow: 0 -4px 16px rgba(15,23,42,0.06);
+  }
+  .nav-btn {
+    background: transparent;
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px;
+    border-radius: 10px;
+  }
+  .nav-btn.active {
+    color: #2563eb;
+    background: #eff6ff;
+  }
+  .nav-icon { font-size: 18px; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    width: 100%;
+    max-width: 540px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 12px;
+  }
+  .modal-title { font-size: 16px; font-weight: 800; }
+  .close-x {
+    background: #f1f5f9;
+    color: #0f172a;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .form-group { margin-bottom: 10px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13px;
+    background: #fff;
+    color: #0f172a;
+  }
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .setting-section {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .setting-sec-title {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show { display: block; }
+  .photo-stage {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    text-align: center;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- Top Header -->
+<div class="top-shell">
+  <div class="top-bar">
+    <div class="brand-left">
+      <button type="button" class="ledger-btn" data-action="open-ledger-modal">
+        📒 <span id="activeLedgerName">主數簿</span> ▾
+      </button>
+      <div class="app-title" id="brandTitle">記賬Pro</div>
+    </div>
+    <div class="status-settings-group">
+      <div class="sync-badge" id="syncBadge">
+        <span class="sync-dot ok" id="syncDot"></span>
+        <span id="syncText">已成功同步</span>
+      </div>
+      <button type="button" class="settings-btn" data-action="open-settings">⚙️ 設定</button>
+    </div>
+  </div>
+
+  <!-- 4 Accounts -->
+  <div class="account-row" id="accountRow"></div>
+
+  <!-- Summary Cards -->
+  <div class="summary-grid" id="summaryGrid"></div>
+</div>
+
+<!-- Main Content -->
+<div class="container" id="mainContainer"></div>
+
+<!-- Bottom Navigation -->
+<div class="bottom-nav">
+  <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="pending">
+    <span class="nav-icon">📥</span>
+    <span>待確認</span>
+  </button>
+  <button type="button" class="nav-btn" data-action="switch-tab" data-tab="confirmed">
+    <span class="nav-icon">📅</span>
+    <span>正式賬目</span>
+  </button>
+  <button type="button" class="nav-btn" data-action="switch-tab" data-tab="categories">
+    <span class="nav-icon">📂</span>
+    <span>類別列表</span>
+  </button>
+  <button type="button" class="nav-btn" data-action="switch-tab" data-tab="wallets">
+    <span class="nav-icon">💳</span>
+    <span>錢包戶口</span>
+  </button>
+</div>
+
+<!-- Universal Modal -->
+<div class="modal-backdrop" id="modalBackdrop" data-action="backdrop-close">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'phoneledger_pro_v36_state_v1';
+
+  function createDefaultLedgerData(name) {
+    return {
+      name: name,
+      activeAccount: 'Kayi',
+      accounts: ['Kayi', '公司', '阿爸', '阿伯'],
+      categories: [
+        { id: 'cat_food', name: '餐飲美食', subs: ['早餐', '午餐', '下午茶', '晚餐', '宵夜', '飲品外賣'] },
+        { id: 'cat_trans', name: '交通出行', subs: ['港鐵 MTR', '巴士 E41/九巴', '的士', '八達通增值', '停車場'] },
+        { id: 'cat_shop', name: '日常購物', subs: ['網購淘寶', '超市百貨', '個人護理', '家居用品'] },
+        { id: 'cat_bill', name: '固定月費', subs: ['Netflix', 'YouTube Premium', '電話費', '讀書貸款'] },
+        { id: 'cat_work', name: '公司 Petty Cash', subs: ['Project 2317', 'Project 1711', '文具雜費', '交通實報實銷'] },
+        { id: 'cat_inc', name: '收入入賬', subs: ['薪金出糧', '夾錢轉賬', '公司報銷', '其他收入'] }
+      ],
+      wallets: [
+        {
+          id: 'w_oct',
+          name: '🐙 八達通',
+          subs: [
+            { id: 'ws_oct_wallet', name: '八達通銀包', note: '手機應用程式電子錢包', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_oct_mobile', name: '手機八達通', note: 'iPhone Apple Pay 八達通', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_oct_card', name: '實體/交通八達通', note: '實體八達通卡日常搭車', initialBalance: 0, balancePromptDone: false }
+          ]
+        },
+        {
+          id: 'w_bank',
+          name: '🏦 銀行戶口',
+          subs: [
+            { id: 'ws_hsbc_1', name: '滙豐戶口 1 (程程)', note: '獨立計算 · 程程專用', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_hsbc_2', name: '滙豐戶口 2 (Project 2317)', note: '公司 Petty Cash 2317', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_hsbc_3', name: '滙豐戶口 3 (Project 1711)', note: '公司 Petty Cash 1711', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_hsbc_me', name: 'Kayi 個人銀行', note: '日常出糧及個人開支', initialBalance: 0, balancePromptDone: false }
+          ]
+        },
+        {
+          id: 'w_cc',
+          name: '💳 信用卡',
+          subs: [
+            { id: 'ws_cc_kayi', name: 'Kayi 信用卡', note: '個人信用卡簽賬', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_cc_dbs', name: '阿爸 DBS 信用卡', note: '阿爸星展信用卡', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_cc_ccb', name: '阿爸 建設銀行信用卡', note: '阿爸建行信用卡', initialBalance: 0, balancePromptDone: false }
+          ]
+        },
+        {
+          id: 'w_ewallet',
+          name: '📱 電子錢包',
+          subs: [
+            { id: 'ws_payme', name: 'PayMe', note: 'HSBC PayMe 朋友轉賬及餐飲掃碼', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_alipay', name: 'AlipayHK', note: '支付寶香港及淘寶付款', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_wechat', name: 'WeChat Pay HK', note: '微信支付香港', initialBalance: 0, balancePromptDone: false }
+          ]
+        },
+        {
+          id: 'w_cash',
+          name: '💵 現金',
+          subs: [
+            { id: 'ws_cash_hkd', name: '港幣現金', note: '銀包日常現金', initialBalance: 0, balancePromptDone: false },
+            { id: 'ws_cash_cny', name: '人民幣現金', note: '北上深圳消費現金', initialBalance: 0, balancePromptDone: false }
+          ]
+        }
+      ],
+      transactions: [
+        {
+          id: 'tx_demo_1',
+          status: 'pending',
+          type: 'expense',
+          account: 'Kayi',
+          title: '淘寶 Taobao (合併 2 張訂單 + 八達通總收費)',
+          amount: 293.00,
+          date: '2026-12-08 13:14',
+          source: '多單自動計算合併',
+          catId: 'cat_shop',
+          subCat: '網購淘寶',
+          walletId: 'w_oct',
+          subWalletId: 'ws_oct_wallet',
+          note: '訂單 1: HKD 89.30 + 訂單 2: HKD 203.70 = 八達通銀包總收費 HKD 293.00',
+          photos: [
+            { title: '淘寶訂單 1', amount: 'HKD 89.30', desc: '家居收納及日常配件訂單截圖' },
+            { title: '淘寶訂單 2', amount: 'HKD 203.70', desc: '衣物及生活用品訂單截圖' },
+            { title: '八達通銀包總扣款', amount: 'HKD 293.00', desc: '八達通合併支付完成收據' }
+          ]
+        }
+      ]
+    };
+  }
+
+  function createInitialState() {
+    const names = ['主數簿', '數簿 2 (備用)', '數簿 3 (備用)', '數簿 4 (備用)', '數簿 5 (備用)', '數簿 6 (備用)'];
+    return {
+      brandTitle: '記賬Pro',
+      activeLedgerIndex: 0,
+      visibleLedgerCount: 1,
+      activeTab: 'pending',
+      selectedCatFilter: 'ALL',
+      selectedSubCatFilter: 'ALL',
+      selectedWalletId: 'w_oct',
+      selectedSubWalletId: 'ws_oct_wallet',
+      ledgers: names.map(n => createDefaultLedgerData(n))
+    };
+  }
+
+  let state = createInitialState();
+  let isSynced = true;
+  let photoViewerState = { txId: null, index: 0 };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.ledgers) && parsed.ledgers.length === 6) {
+          state = parsed;
+        }
+      }
+      if (window.location.hash === '#settings') {
+        setTimeout(() => openSettingsModal(), 80);
+      }
+    } catch (e) {
+      console.warn('Load state fallback:', e);
+    }
+  }
+
+  function setSyncStatus(ok) {
+    isSynced = ok;
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    if (dot && txt) {
+      dot.className = 'sync-dot ' + (ok ? 'ok' : 'unsaved');
+      txt.textContent = ok ? '已成功同步' : '未儲存';
+    }
+  }
+
+  function saveState(toastMsg) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setSyncStatus(true);
+      if (toastMsg) showToast(toastMsg);
+    } catch (e) {
+      setSyncStatus(false);
+      showToast('儲存失敗，請檢查瀏覽器空間');
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function curLedger() {
+    return state.ledgers[state.activeLedgerIndex] || state.ledgers[0];
+  }
+
+  function fmtHKD(num) {
+    const n = Number(num) || 0;
+    return 'HK$' + n.toFixed(2);
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getSubWalletCalc(ledger, walletId, subWalletId) {
+    let targetSub = null;
+    let targetWallet = null;
+    for (const w of ledger.wallets) {
+      if (w.id === walletId) {
+        targetWallet = w;
+        targetSub = w.subs.find(s => s.id === subWalletId) || w.subs[0];
+        break;
+      }
+    }
+    if (!targetSub) return { initial: 0, income: 0, expense: 0, latest: 0, sub: null, wallet: null };
+    let income = 0;
+    let expense = 0;
+    for (const tx of ledger.transactions) {
+      if (tx.status === 'confirmed' && tx.subWalletId === targetSub.id) {
+        if (tx.type === 'income') income += Number(tx.amount) || 0;
+        else expense += Number(tx.amount) || 0;
+      }
+    }
+    const initial = Number(targetSub.initialBalance) || 0;
+    return {
+      initial,
+      income,
+      expense,
+      latest: initial + income - expense,
+      sub: targetSub,
+      wallet: targetWallet
+    };
+  }
+
+  function getWalletTotalBalance(ledger, walletId) {
+    const w = ledger.wallets.find(x => x.id === walletId);
+    if (!w) return 0;
+    return w.subs.reduce((acc, s) => acc + getSubWalletCalc(ledger, w.id, s.id).latest, 0);
+  }
+
+  function getAllWalletsTotalBalance(ledger) {
+    return ledger.wallets.reduce((acc, w) => acc + getWalletTotalBalance(ledger, w.id), 0);
+  }
+
+  function renderHeader() {
+    const ledger = curLedger();
+    document.getElementById('activeLedgerName').textContent = ledger.name;
+    document.getElementById('brandTitle').textContent = state.brandTitle || '記賬Pro';
+    setSyncStatus(isSynced);
+
+    const icons = ['🐼', '🏗️', '🚗', '🔔'];
+    const accRow = document.getElementById('accountRow');
+    accRow.innerHTML = ledger.accounts.map((acc, i) => `
+      <button type="button" class="acc-pill ${ledger.activeAccount === acc ? 'active' : ''}"
+              data-action="select-account" data-account="${escapeHtml(acc)}">
+        ${icons[i % icons.length]} ${escapeHtml(acc)}
+      </button>
+    `).join('');
+
+    const accConfirmed = ledger.transactions.filter(t => t.status === 'confirmed' && t.account === ledger.activeAccount);
+    const totalExp = accConfirmed.filter(t => t.type !== 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const totalInc = accConfirmed.filter(t => t.type === 'income').reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const pendingCount = ledger.transactions.filter(t => t.status === 'pending').length;
+    const allWalletBal = getAllWalletsTotalBalance(ledger);
+    const octBal = getWalletTotalBalance(ledger, 'w_oct');
+
+    document.getElementById('summaryGrid').innerHTML = `
+      <div class="sum-card">
+        <div class="sum-label"><span>🔴 ${escapeHtml(ledger.activeAccount)} 總支出</span><span>正式賬目</span></div>
+        <div class="sum-val val-red">${fmtHKD(totalExp)}</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label"><span>🟢 ${escapeHtml(ledger.activeAccount)} 總收入</span><span>正式賬目</span></div>
+        <div class="sum-val val-green">${fmtHKD(totalInc)}</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label"><span>💳 錢包總最新結餘</span><span>初始+收-支</span></div>
+        <div class="sum-val val-amber">${fmtHKD(allWalletBal)}</div>
+        <div class="sum-sub">🐙 八達通最新結餘：${fmtHKD(octBal)}</div>
+      </div>
+      <div class="sum-card">
+        <div class="sum-label"><span>📥 待確認單據</span><span>自動識別</span></div>
+        <div class="sum-val val-blue">${pendingCount} 筆</div>
+        <div class="sum-sub">確定入賬即加減最新結餘</div>
+      </div>
+    `;
+  }
+
+  function renderCategoryFilterChips(ledger) {
+    let html = `<div class="chips-scroll">
+      <button type="button" class="chip ${state.selectedCatFilter === 'ALL' ? 'active' : ''}" data-action="filter-cat" data-cat="ALL">全部</button>`;
+    ledger.categories.forEach(c => {
+      html += `<button type="button" class="chip ${state.selectedCatFilter === c.id ? 'active' : ''}" data-action="filter-cat" data-cat="${c.id}">${escapeHtml(c.name)}</button>`;
+    });
+    html += `</div>`;
+
+    if (state.selectedCatFilter !== 'ALL') {
+      const catObj = ledger.categories.find(c => c.id === state.selectedCatFilter);
+      if (catObj && catObj.subs.length) {
+        html += `<div class="chips-scroll">
+          <button type="button" class="subchip ${state.selectedSubCatFilter === 'ALL' ? 'active' : ''}" data-action="filter-subcat" data-subcat="ALL">全部子分類</button>`;
+        catObj.subs.forEach(sc => {
+          html += `<button type="button" class="subchip ${state.selectedSubCatFilter === sc ? 'active' : ''}" data-action="filter-subcat" data-subcat="${escapeHtml(sc)}">${escapeHtml(sc)}</button>`;
+        });
+        html += `</div>`;
+      }
+    }
+    return html;
+  }
+
+  function renderTxCard(ledger, tx, isPending) {
+    const cat = ledger.categories.find(c => c.id === tx.catId);
+    const wallet = ledger.wallets.find(w => w.id === tx.walletId);
+    const subWallet = wallet ? wallet.subs.find(s => s.id === tx.subWalletId) : null;
+    const isInc = tx.type === 'income';
+    const photoCount = Array.isArray(tx.photos) ? tx.photos.length : 0;
+
+    return `
+      <div class="card">
+        <div class="tx-top">
+          <div class="tx-title">${escapeHtml(tx.title)}</div>
+          <div class="tx-amount ${isInc ? 'val-green' : 'val-red'}">${isInc ? '+' : '-'}${fmtHKD(tx.amount)}</div>
+        </div>
+        <div class="tx-meta">🕒 ${escapeHtml(tx.date)} · 來源：${escapeHtml(tx.source || '手動輸入')}</div>
+        <div class="tag-row">
+          <span class="tag tag-blue">👤 ${escapeHtml(tx.account)}</span>
+          <span class="tag tag-amber">📂 ${escapeHtml(cat ? cat.name : '未分類')} › ${escapeHtml(tx.subCat || '一般')}</span>
+          <span class="tag tag-purple">${escapeHtml(wallet ? wallet.name : '錢包')} › ${escapeHtml(subWallet ? subWallet.name : '預設')}</span>
+          ${photoCount > 0 ? `<button type="button" class="tag tag-slate" data-action="open-photos" data-txid="${tx.id}">🖼️ 查看單據相片 (${photoCount}張)</button>` : ''}
+        </div>
+        ${tx.note ? `<div class="tx-note">${escapeHtml(tx.note)}</div>` : ''}
+        <div class="tx-actions">
+          <button type="button" class="btn-outline" data-action="edit-tx" data-txid="${tx.id}">✏️ 修改</button>
+          <button type="button" class="btn-danger" data-action="delete-tx" data-txid="${tx.id}">🗑️ 刪除</button>
+          ${isPending ? `<button type="button" class="btn-green" data-action="confirm-tx" data-txid="${tx.id}">✅ 確定儲存並入賬</button>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMain() {
+    const ledger = curLedger();
+    const container = document.getElementById('mainContainer');
+
+    // Update bottom nav active state
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+    });
+
+    if (state.activeTab === 'pending' || state.activeTab === 'confirmed') {
+      const isPending = state.activeTab === 'pending';
+      let list = ledger.transactions.filter(t => t.status === (isPending ? 'pending' : 'confirmed'));
+      if (state.selectedCatFilter !== 'ALL') {
+        list = list.filter(t => t.catId === state.selectedCatFilter);
+        if (state.selectedSubCatFilter !== 'ALL') {
+          list = list.filter(t => t.subCat === state.selectedSubCatFilter);
+        }
+      }
+
+      let html = `
+        <div class="sec-bar">
+          <div class="sec-title">${isPending ? '📥 自動識別待確認清單' : '📅 正式已入賬明細'} (${list.length}筆)</div>
+          <button type="button" class="btn-dark" data-action="open-tx-modal">+ 新增單據</button>
+        </div>
+        ${renderCategoryFilterChips(ledger)}
+      `;
+
+      if (list.length === 0) {
+        html += `<div class="card" style="text-align:center;color:#64748b;padding:26px 14px;">
+          暫無${isPending ? '待確認' : '已入賬'}單據，可按右上角「+ 新增單據」輸入。
+        </div>`;
+      } else {
+        html += list.map(tx => renderTxCard(ledger, tx, isPending)).join('');
+      }
+      container.innerHTML = html;
+      return;
+    }
+
+    if (state.activeTab === 'categories') {
+      let html = `
+        <div class="sec-bar">
+          <div class="sec-title">📂 消費主分類與子分類管理</div>
+          <button type="button" class="btn-primary" data-action="add-main-cat">+ 新增主分類</button>
+        </div>
+      `;
+      ledger.categories.forEach(cat => {
+        html += `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <div style="font-size:15px;font-weight:800;">${escapeHtml(cat.name)}</div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn-outline" data-action="rename-main-cat" data-catid="${cat.id}">✏️ 改名</button>
+                <button type="button" class="btn-primary" data-action="add-sub-cat" data-catid="${cat.id}">+ 子分類</button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              ${cat.subs.map((sc, idx) => `
+                <span class="tag tag-amber" style="display:inline-flex;align-items:center;gap:6px;">
+                  ${escapeHtml(sc)}
+                  <button type="button" style="background:transparent;color:#92400e;font-weight:900;padding:0 2px;"
+                          data-action="del-sub-cat" data-catid="${cat.id}" data-subidx="${idx}">×</button>
+                </span>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+      return;
+    }
+
+    if (state.activeTab === 'wallets') {
+      let activeW = ledger.wallets.find(w => w.id === state.selectedWalletId) || ledger.wallets[0];
+      state.selectedWalletId = activeW.id;
+      let activeSub = activeW.subs.find(s => s.id === state.selectedSubWalletId) || activeW.subs[0];
+      state.selectedSubWalletId = activeSub.id;
+
+      const calc = getSubWalletCalc(ledger, activeW.id, activeSub.id);
+      const subTxs = ledger.transactions.filter(t => t.status === 'confirmed' && t.subWalletId === activeSub.id);
+
+      let html = `
+        <div class="sec-bar">
+          <div class="sec-title">💳 錢包主項目與紙分頁</div>
+          <button type="button" class="btn-primary" data-action="add-sub-wallet" data-walletid="${activeW.id}">+ 新增子分頁</button>
+        </div>
+
+        <!-- Main Wallet Tabs -->
+        <div class="chips-scroll">
+          ${ledger.wallets.map(w => `
+            <button type="button" class="chip ${w.id === activeW.id ? 'active' : ''}"
+                    data-action="select-wallet" data-walletid="${w.id}">
+              ${escapeHtml(w.name)}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Sub Wallet Paper Tabs -->
+        <div class="chips-scroll">
+          ${activeW.subs.map(s => `
+            <button type="button" class="subchip ${s.id === activeSub.id ? 'active' : ''}"
+                    data-action="select-sub-wallet" data-walletid="${activeW.id}" data-subwalletid="${s.id}">
+              📄 ${escapeHtml(s.name)}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Selected Sub-Wallet Summary Card (Clean, no permanent yellow box) -->
+        <div class="wallet-hero">
+          <div class="wallet-hero-top">
+            <div>
+              <div style="font-size:11px;color:#94a3b8;">${escapeHtml(activeW.name)} › 子分頁</div>
+              <div style="font-size:20px;font-weight:900;margin-top:2px;">${escapeHtml(activeSub.name)}</div>
+              <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">${escapeHtml(activeSub.note || '')}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:#94a3b8;">最新結餘</div>
+              <div style="font-size:22px;font-weight:900;color:#4ade80;">${fmtHKD(calc.latest)}</div>
+            </div>
+          </div>
+
+          <div class="wallet-stats">
+            <div class="w-stat">
+              <div class="w-stat-lbl">初始戶口結餘</div>
+              <div class="w-stat-val">${fmtHKD(calc.initial)}</div>
+            </div>
+            <div class="w-stat">
+              <div class="w-stat-lbl">已確認收入</div>
+              <div class="w-stat-val val-green">+${fmtHKD(calc.income)}</div>
+            </div>
+            <div class="w-stat">
+              <div class="w-stat-lbl">已確認支出</div>
+              <div class="w-stat-val val-red">-${fmtHKD(calc.expense)}</div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:12px;">
+            <button type="button" class="btn-outline" style="flex:1;"
+                    data-action="edit-sub-wallet" data-walletid="${activeW.id}" data-subwalletid="${activeSub.id}">
+              ✏️ 修改名稱 / 初始結餘
+            </button>
+            <button type="button" class="btn-primary" style="flex:1;"
+                    data-action="new-tx-with-wallet" data-walletid="${activeW.id}" data-subwalletid="${activeSub.id}">
+              + 用此子分頁記賬
+            </button>
+          </div>
+        </div>
+
+        <div class="sec-bar">
+          <div class="sec-title">📋 「${escapeHtml(activeSub.name)}」已確認入賬明細 (${subTxs.length}筆)</div>
+        </div>
+      `;
+
+      if (subTxs.length === 0) {
+        html += `<div class="card" style="text-align:center;color:#64748b;padding:22px 14px;">
+          此子分頁暫無已確認入賬記錄（待確認單據按「✅ 確定儲存並入賬」後會自動加減最新結餘）。
+        </div>`;
+      } else {
+        html += subTxs.map(tx => renderTxCard(ledger, tx, false)).join('');
+      }
+      container.innerHTML = html;
+    }
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderMain();
+  }
+
+  function openModal(html) {
+    const backdrop = document.getElementById('modalBackdrop');
+    const box = document.getElementById('modalBox');
+    box.innerHTML = html;
+    backdrop.classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  /* On-demand First-Time Initial Balance Prompt */
+  function checkAndPromptInitialBalance(walletId, subWalletId, onDoneCallback) {
+    const ledger = curLedger();
+    const w = ledger.wallets.find(x => x.id === walletId);
+    if (!w) { if (onDoneCallback) onDoneCallback(); return; }
+    const s = w.subs.find(x => x.id === subWalletId);
+    if (!s || s.balancePromptDone) {
+      if (onDoneCallback) onDoneCallback();
+      return;
+    }
+
+    window._pendingBalanceCallback = onDoneCallback || null;
+
+    openModal(`
+      <div class="modal-head">
+        <div class="modal-title">💰 首次使用：設定初始戶口結餘</div>
+        <button type="button" class="close-x" data-action="close-modal">×</button>
+      </div>
+      <div style="font-size:13px;color:#334155;line-height:1.5;margin-bottom:12px;">
+        你第一次使用 <strong>${escapeHtml(w.name)} › ${escapeHtml(s.name)}</strong>。<br/>
+        請問需要輸入此戶口的<strong>初始戶口結餘（HK$）</strong>嗎？如果不需要，按下「不需要」後下次將不會再彈出提示。
+      </div>
+      <div class="form-group">
+        <label class="form-label">初始戶口結餘（HK$）</label>
+        <input type="number" step="0.01" class="form-input" id="firstInitBalInput" value="${Number(s.initialBalance) || 0}" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button type="button" class="btn-outline" style="flex:1;"
+                data-action="skip-init-balance" data-walletid="${w.id}" data-subwalletid="${s.id}">
+          🚫 不需要（下次不再提示）
+        </button>
+        <button type="button" class="btn-green" style="flex:1;"
+                data-action="save-init-balance" data-walletid="${w.id}" data-subwalletid="${s.id}">
+          ✅ 確定儲存
+        </button>
+      </div>
+    `);
+  }
+
+  /* 6 Ledgers Modal */
+  function openLedgerModal() {
+    const visibleLedgers = state.ledgers.slice(0, state.visibleLedgerCount);
+    openModal(`
+      <div class="modal-head">
+        <div class="modal-title">📒 切換數簿（共 6 本獨立數簿）</div>
+        <button type="button" class="close-x" data-action="close-modal">×</button>
+      </div>
+      <div style="font-size:12px;color:#64748b;margin-bottom:10px;">
+        預設顯示已開啟數簿，其餘隱藏數簿資料完整保留，可隨時展開或修改名稱。
+      </div>
+      ${visibleLedgers.map((ld, idx) => `
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;">
+          <div>
+            <div style="font-weight:800;font-size:14px;">${idx === state.activeLedgerIndex ? '✅ ' : '📒 '}${escapeHtml(ld.name)}</div>
+            <div style="font-size:11px;color:#64748b;">共 ${ld.transactions.length} 筆記錄</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn-outline" data-action="rename-ledger" data-idx="${idx}">✏️ 改名</button>
+            <button type="button" class="btn-primary" data-action="select-ledger" data-idx="${idx}">切換</button>
+          </div>
+        </div>
+      `).join('')}
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        ${state.visibleLedgerCount < 6 ? `
+          <button type="button" class="btn-dark" style="flex:1;" data-action="reveal-next-ledger">
+            + 開啟下一本隱藏數簿 (${state.visibleLedgerCount}/6)
+          </button>
+        ` : ''}
+        ${state.visibleLedgerCount > 1 ? `
+          <button type="button" class="btn-outline" style="flex:1;" data-action="hide-extra-ledgers">
+            只顯示第 1 本（保留其餘內容）
+          </button>
+        ` : ''}
+      </div>
+    `);
+  }
+
+  /* Clean Settings Modal (Removed extra gallery & GitHub blocks) */
+  function openSettingsModal() {
+    const ledger = curLedger();
+    const baseUrl = 'https://kayikharling.github.io/ledger/';
+    const jumpSettingsUrl = baseUrl + '#settings';
+    const autoImportUrl = baseUrl + '?auto=1&wallet=ws_oct_mobile';
+
+    openModal(`
+      <div class="modal-head">
+        <div class="modal-title">⚙️ 設定中心（同步、結餘、iPhone捷徑）</div>
+        <button type="button" class="close-x" data-action="close-modal">×</button>
+      </div>
+
+      <!-- Sync Indicator Banner -->
+      <div class="setting-section" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-weight:800;font-size:13px;">即時自動儲存與同步狀態</div>
+          <div style="font-size:11px;color:#64748b;">每次確定修改後自動儲存並亮起綠燈</div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#0f172a;color:#fff;font-size:12px;font-weight:700;">
+          <span class="sync-dot ${isSynced ? 'ok' : 'unsaved'}"></span>
+          <span>${isSynced ? '已成功同步' : '未儲存'}</span>
+        </div>
+      </div>
+
+      <!-- Brand & 4 Accounts -->
+      <div class="setting-section">
+        <div class="setting-sec-title"><span>🏷️ 品牌標題與 4 個帳戶名稱</span></div>
+        <div class="form-group">
+          <label class="form-label">頂部主標題</label>
+          <input type="text" class="form-input setting-watch" id="setBrandTitle" value="${escapeHtml(state.brandTitle)}" />
+        </div>
+        <div class="form-row-2">
+          ${ledger.accounts.map((acc, i) => `
+            <div class="form-group">
+              <label class="form-label">帳戶 ${i + 1}</label>
+              <input type="text" class="form-input setting-watch set-acc-input" data-idx="${i}" value="${escapeHtml(acc)}" />
+            </div>
+          `).join('')}
+        </div>
+        <button type="button" class="btn-green" style="width:100%;" data-action="save-basic-settings">✅ 確定儲存名稱設定</button>
+      </div>
+
+      <!-- iPhone Shortcuts Sync & Auto-Jump -->
+      <div class="setting-section">
+        <div class="setting-sec-title"><span>📱 iPhone 捷徑自動跳入設定與匯入</span></div>
+        <div style="font-size:11px;color:#475569;margin-bottom:8px;line-height:1.45;">
+          在 iPhone「捷徑」App 加入「打開 URL」，貼上以下連結即可自動跳入設定面板，或將 Apple Pay / 手機八達通消費自動匯入待確認清單：
+        </div>
+        <div class="form-group">
+          <label class="form-label">自動跳入設定連結</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" class="form-input" readonly value="${jumpSettingsUrl}" />
+            <button type="button" class="btn-primary" data-action="copy-text" data-copy="${jumpSettingsUrl}">複製</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">iPhone 捷徑自動匯入單據連結</label>
+          <div style="display:flex;gap:6px;">
+            <input type="text" class="form-input" readonly value="${autoImportUrl}" />
+            <button type="button" class="btn-primary" data-action="copy-text" data-copy="${autoImportUrl}">複製</button>
+          </div>
+        </div>
+        <button type="button" class="btn-dark" style="width:100%;" data-action="simulate-iphone-shortcut">
+          ⚡ 測試 iPhone 捷徑自動匯入（🐙 八達通 › 手機八達通）
+        </button>
+      </div>
+
+      <!-- Batch Initial Balances -->
+      <div class="setting-section">
+        <div class="setting-sec-title"><span>💰 各錢包子分頁初始戶口結餘</span></div>
+        ${ledger.wallets.map(w => `
+          <div style="margin-bottom:8px;">
+            <div style="font-size:12px;font-weight:800;color:#1e293b;margin-bottom:4px;">${escapeHtml(w.name)}</div>
+            ${w.subs.map(s => `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+                <span style="font-size:12px;color:#334155;">${escapeHtml(s.name)}</span>
+                <input type="number" step="0.01" class="form-input setting-watch set-bal-input"
+                       style="width:120px;padding:6px 8px;"
+                       data-walletid="${w.id}" data-subwalletid="${s.id}"
+                       value="${Number(s.initialBalance) || 0}" />
+              </div>
+            `).join('')}
+          </div>
+        `).join('')}
+        <button type="button" class="btn-green" style="width:100%;" data-action="save-all-balances">✅ 確定儲存全部初始結餘</button>
+      </div>
+    `);
+  }
+
+  /* Add / Edit Transaction Modal */
+  function openTxModal(txId, presetWalletId, presetSubWalletId) {
+    const ledger = curLedger();
+    const existing = txId ? ledger.transactions.find(t => t.id === txId) : null;
+
+    const selAccount = existing ? existing.account : ledger.activeAccount;
+    const selType = existing ? existing.type : 'expense';
+    const selTitle = existing ? existing.title : '';
+    const selAmount = existing ? existing.amount : '';
+    const selCatId = existing ? existing.catId : ledger.categories[0].id;
+    const catObj = ledger.categories.find(c => c.id === selCatId) || ledger.categories[0];
+    const selSubCat = existing ? existing.subCat : (catObj.subs[0] || '');
+
+    const selWalletId = existing ? existing.walletId : (presetWalletId || ledger.wallets[0].id);
+    const walletObj = ledger.wallets.find(w => w.id === selWalletId) || ledger.wallets[0];
+    const selSubWalletId = existing ? existing.subWalletId : (presetSubWalletId || walletObj.subs[0].id);
+    const selNote = existing ? existing.note : '';
+
+    openModal(`
+      <div class="modal-head">
+        <div class="modal-title">${existing ? '✏️ 修改單據內容' : '➕ 新增單據 / 多單合併'}</div>
+        <button type="button" class="close-x" data-action="close-modal">×</button>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">收支類型</label>
+          <select class="form-select" id="txTypeInput">
+            <option value="expense" ${selType === 'expense' ? 'selected' : ''}>🔴 支出</option>
+            <option value="income" ${selType === 'income' ? 'selected' : ''}>🟢 收入</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">歸屬帳戶</label>
+          <select class="form-select" id="txAccountInput">
+            ${ledger.accounts.map(a => `<option value="${escapeHtml(a)}" ${a === selAccount ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">項目名稱 / 商戶</label>
+        <input type="text" class="form-input" id="txTitleInput" placeholder="例如：大埔 E41 巴士 / 淘寶合併訂單" value="${escapeHtml(selTitle)}" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">金額（HK$）</label>
+        <input type="number" step="0.01" class="form-input" id="txAmountInput" placeholder="0.00" value="${escapeHtml(selAmount)}" />
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">消費主分類</label>
+          <select class="form-select" id="txCatSelect">
+            ${ledger.categories.map(c => `<option value="${c.id}" ${c.id === selCatId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">子分類</label>
+          <select class="form-select" id="txSubCatSelect">
+            ${catObj.subs.map(sc => `<option value="${escapeHtml(sc)}" ${sc === selSubCat ? 'selected' : ''}>${escapeHtml(sc)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label">付款錢包主項目</label>
+          <select class="form-select" id="txWalletSelect">
+            ${ledger.wallets.map(w => `<option value="${w.id}" ${w.id === selWalletId ? 'selected' : ''}>${escapeHtml(w.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">錢包子分頁</label>
+          <select class="form-select" id="txSubWalletSelect">
+            ${walletObj.subs.map(sw => `<option value="${sw.id}" ${sw.id === selSubWalletId ? 'selected' : ''}>${escapeHtml(sw.name)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">備註 / 多單計算明細</label>
+        <textarea class="form-textarea" rows="2" id="txNoteInput" placeholder="可輸入多張收據加總明細">${escapeHtml(selNote)}</textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-outline" style="flex:1;" data-action="close-modal">取消</button>
+        <button type="button" class="btn-green" style="flex:2;" data-action="save-tx" data-txid="${existing ? existing.id : ''}">
+          ✅ 確定儲存（自動同步）
+        </button>
+      </div>
+    `);
+  }
+
+  /* Centered Photo Viewer with Left/Right Navigation */
+  function openPhotoModal(txId, index) {
+    const ledger = curLedger();
+    const tx = ledger.transactions.find(t => t.id === txId);
+    if (!tx || !tx.photos || tx.photos.length === 0) return;
+    const idx = (index + tx.photos.length) % tx.photos.length;
+    photoViewerState = { txId, index: idx };
+    const p = tx.photos[idx];
+
+    openModal(`
+      <div class="modal-head">
+        <div class="modal-title">🖼️ 收據相片檢視 (${idx + 1} / ${tx.photos.length})</div>
+        <button type="button" class="close-x" data-action="close-modal">×</button>
+      </div>
+      <div class="photo-stage">
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;">${escapeHtml(tx.title)}</div>
+        <div style="font-size:18px;font-weight:900;color:#38bdf8;margin-bottom:6px;">${escapeHtml(p.title)}</div>
+        <div style="font-size:24px;font-weight:900;color:#4ade80;margin-bottom:8px;">${escapeHtml(p.amount)}</div>
+        <div style="font-size:13px;color:#e2e8f0;">${escapeHtml(p.desc)}</div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:space-between;">
+        <button type="button" class="btn-dark" style="flex:1;" data-action="prev-photo">⬅️ 上一張</button>
+        <button type="button" class="btn-dark" style="flex:1;" data-action="next-photo">下一張 ➡️</button>
+      </div>
+    `);
+  }
+
+  /* Global Event Delegation */
+  document.addEventListener('click', function(e) {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.dataset.action;
+    const ledger = curLedger();
+
+    try {
+      if (action === 'backdrop-close') {
+        if (e.target.id === 'modalBackdrop') closeModal();
+        return;
+      }
+      if (action === 'close-modal') {
+        closeModal();
+        return;
+      }
+      if (action === 'select-account') {
+        ledger.activeAccount = target.dataset.account;
+        saveState();
+        renderAll();
+        return;
+      }
+      if (action === 'switch-tab') {
+        state.activeTab = target.dataset.tab;
+        state.selectedCatFilter = 'ALL';
+        state.selectedSubCatFilter = 'ALL';
+        renderAll();
+        if (state.activeTab === 'wallets') {
+          checkAndPromptInitialBalance(state.selectedWalletId, state.selectedSubWalletId, () => renderAll());
+        }
+        return;
+      }
+      if (action === 'filter-cat') {
+        state.selectedCatFilter = target.dataset.cat;
+        state.selectedSubCatFilter = 'ALL';
+        renderMain();
+        return;
+      }
+      if (action === 'filter-subcat') {
+        state.selectedSubCatFilter = target.dataset.subcat;
+        renderMain();
+        return;
+      }
+      if (action === 'open-ledger-modal') {
+        openLedgerModal();
+        return;
+      }
+      if (action === 'select-ledger') {
+        state.activeLedgerIndex = Number(target.dataset.idx) || 0;
+        closeModal();
+        saveState('已切換數簿');
+        renderAll();
+        return;
+      }
+      if (action === 'reveal-next-ledger') {
+        if (state.visibleLedgerCount < 6) state.visibleLedgerCount++;
+        saveState('已開啟下一本數簿');
+        openLedgerModal();
+        return;
+      }
+      if (action === 'hide-extra-ledgers') {
+        state.visibleLedgerCount = 1;
+        state.activeLedgerIndex = 0;
+        saveState('已收起其餘數簿（內容保留）');
+        openLedgerModal();
+        renderAll();
+        return;
+      }
+      if (action === 'rename-ledger') {
+        const idx = Number(target.dataset.idx);
+        const newName = prompt('請輸入新數簿名稱：', state.ledgers[idx].name);
+        if (newName && newName.trim()) {
+          state.ledgers[idx].name = newName.trim();
+          saveState('已更新數簿名稱');
+          openLedgerModal();
+          renderHeader();
+        }
+        return;
+      }
+      if (action === 'open-settings') {
+        openSettingsModal();
+        return;
+      }
+      if (action === 'save-basic-settings') {
+        const brandVal = document.getElementById('setBrandTitle').value.trim();
+        if (brandVal) state.brandTitle = brandVal;
+        const accInputs = document.querySelectorAll('.set-acc-input');
+        const oldActive = ledger.activeAccount;
+        const oldIdx = ledger.accounts.indexOf(oldActive);
+        accInputs.forEach(inp => {
+          const i = Number(inp.dataset.idx);
+          const v = inp.value.trim();
+          if (v) ledger.accounts[i] = v;
+        });
+        if (oldIdx >= 0) ledger.activeAccount = ledger.accounts[oldIdx];
+        saveState('✅ 已成功同步名稱設定');
+        openSettingsModal();
+        renderAll();
+        return;
+      }
+      if (action === 'save-all-balances') {
+        document.querySelectorAll('.set-bal-input').forEach(inp => {
+          const w = ledger.wallets.find(x => x.id === inp.dataset.walletid);
+          if (w) {
+            const s = w.subs.find(x => x.id === inp.dataset.subwalletid);
+            if (s) {
+              s.initialBalance = Number(inp.value) || 0;
+              s.balancePromptDone = true;
+            }
+          }
+        });
+        saveState('✅ 已成功同步全部初始結餘');
+        openSettingsModal();
+        renderAll();
+        return;
+      }
+      if (action === 'copy-text') {
+        const txt = target.dataset.copy || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('📋 已複製連結'));
+        } else {
+          showToast('連結：' + txt);
+        }
+        return;
+      }
+      if (action === 'simulate-iphone-shortcut') {
+        ledger.transactions.unshift({
+          id: 'tx_' + Date.now(),
+          status: 'pending',
+          type: 'expense',
+          account: ledger.activeAccount,
+          title: '手機八達通 · 九巴 E41 車費 (iPhone 捷徑自動匯入)',
+          amount: 14.40,
+          date: '2026-12-09 02:36',
+          source: 'iPhone 捷徑自動匯入',
+          catId: 'cat_trans',
+          subCat: '巴士 E41/九巴',
+          walletId: 'w_oct',
+          subWalletId: 'ws_oct_mobile',
+          note: 'Apple Pay / 手機八達通自動感應扣款',
+          photos: []
+        });
+        state.activeTab = 'pending';
+        closeModal();
+        saveState('⚡ 已模擬 iPhone 捷徑匯入待確認');
+        renderAll();
+        return;
+      }
+      if (action === 'open-tx-modal') {
+        openTxModal(null);
+        return;
+      }
+      if (action === 'new-tx-with-wallet') {
+        openTxModal(null, target.dataset.walletid, target.dataset.subwalletid);
+        return;
+      }
+      if (action === 'edit-tx') {
+        openTxModal(target.dataset.txid);
+        return;
+      }
+      if (action === 'save-tx') {
+        const txid = target.dataset.txid;
+        const type = document.getElementById('txTypeInput').value;
+        const account = document.getElementById('txAccountInput').value;
+        const title = document.getElementById('txTitleInput').value.trim() || '未命名單據';
+        const amount = parseFloat(document.getElementById('txAmountInput').value) || 0;
+        const catId = document.getElementById('txCatSelect').value;
+        const subCat = document.getElementById('txSubCatSelect').value;
+        const walletId = document.getElementById('txWalletSelect').value;
+        const subWalletId = document.getElementById('txSubWalletSelect').value;
+        const note = document.getElementById('txNoteInput').value.trim();
+
+        if (txid) {
+          const ex = ledger.transactions.find(t => t.id === txid);
+          if (ex) {
+            Object.assign(ex, { type, account, title, amount, catId, subCat, walletId, subWalletId, note });
+          }
+        } else {
+          ledger.transactions.unshift({
+            id: 'tx_' + Date.now(),
+            status: 'pending',
+            type,
+            account,
+            title,
+            amount,
+            date: '2026-12-09 02:36',
+            source: '手動輸入',
+            catId,
+            subCat,
+            walletId,
+            subWalletId,
+            note,
+            photos: []
+          });
+        }
+
+        closeModal();
+        saveState('✅ 已自動儲存並同步');
+        renderAll();
+        checkAndPromptInitialBalance(walletId, subWalletId, () => renderAll());
+        return;
+      }
+      if (action === 'confirm-tx') {
+        const tx = ledger.transactions.find(t => t.id === target.dataset.txid);
+        if (tx) {
+          tx.status = 'confirmed';
+          saveState('✅ 已確定儲存並入賬更新結餘');
+          renderAll();
+          checkAndPromptInitialBalance(tx.walletId, tx.subWalletId, () => renderAll());
+        }
+        return;
+      }
+      if (action === 'delete-tx') {
+        if (confirm('確定刪除此單據記錄？')) {
+          ledger.transactions = ledger.transactions.filter(t => t.id !== target.dataset.txid);
+          saveState('🗑️ 已刪除並同步');
+          renderAll();
+        }
+        return;
+      }
+      if (action === 'open-photos') {
+        openPhotoModal(target.dataset.txid, 0);
+        return;
+      }
+      if (action === 'prev-photo') {
+        openPhotoModal(photoViewerState.txId, photoViewerState.index - 1);
+        return;
+      }
+      if (action === 'next-photo') {
+        openPhotoModal(photoViewerState.txId, photoViewerState.index + 1);
+        return;
+      }
+      if (action === 'select-wallet') {
+        state.selectedWalletId = target.dataset.walletid;
+        const w = ledger.wallets.find(x => x.id === state.selectedWalletId);
+        if (w && w.subs.length) state.selectedSubWalletId = w.subs[0].id;
+        renderMain();
+        checkAndPromptInitialBalance(state.selectedWalletId, state.selectedSubWalletId, () => renderAll());
+        return;
+      }
+      if (action === 'select-sub-wallet') {
+        state.selectedWalletId = target.dataset.walletid;
+        state.selectedSubWalletId = target.dataset.subwalletid;
+        renderMain();
+        checkAndPromptInitialBalance(state.selectedWalletId, state.selectedSubWalletId, () => renderAll());
+        return;
+      }
+      if (action === 'save-init-balance') {
+        const w = ledger.wallets.find(x => x.id === target.dataset.walletid);
+        if (w) {
+          const s = w.subs.find(x => x.id === target.dataset.subwalletid);
+          if (s) {
+            const val = parseFloat(document.getElementById('firstInitBalInput').value) || 0;
+            s.initialBalance = val;
+            s.balancePromptDone = true;
+          }
+        }
+        closeModal();
+        saveState('✅ 已儲存初始戶口結餘並同步');
+        renderAll();
+        if (window._pendingBalanceCallback) {
+          const cb = window._pendingBalanceCallback;
+          window._pendingBalanceCallback = null;
+          cb();
+        }
+        return;
+      }
+      if (action === 'skip-init-balance') {
+        const w = ledger.wallets.find(x => x.id === target.dataset.walletid);
+        if (w) {
+          const s = w.subs.find(x => x.id === target.dataset.subwalletid);
+          if (s) {
+            s.balancePromptDone = true;
+          }
+        }
+        closeModal();
+        saveState('👌 已設定此戶口不再彈出初始結餘提示');
+        renderAll();
+        if (window._pendingBalanceCallback) {
+          const cb = window._pendingBalanceCallback;
+          window._pendingBalanceCallback = null;
+          cb();
+        }
+        return;
+      }
+      if (action === 'edit-sub-wallet') {
+        const w = ledger.wallets.find(x => x.id === target.dataset.walletid);
+        const s = w ? w.subs.find(x => x.id === target.dataset.subwalletid) : null;
+        if (!s) return;
+        openModal(`
+          <div class="modal-head">
+            <div class="modal-title">✏️ 修改子分頁名稱與初始結餘</div>
+            <button type="button" class="close-x" data-action="close-modal">×</button>
+          </div>
+          <div class="form-group">
+            <label class="form-label">子分頁名稱</label>
+            <input type="text" class="form-input" id="editSubWName" value="${escapeHtml(s.name)}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">備註說明</label>
+            <input type="text" class="form-input" id="editSubWNote" value="${escapeHtml(s.note || '')}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">初始戶口結餘（HK$）</label>
+            <input type="number" step="0.01" class="form-input" id="editSubWBal" value="${Number(s.initialBalance) || 0}" />
+          </div>
+          <button type="button" class="btn-green" style="width:100%;"
+                  data-action="save-edit-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}">
+            ✅ 確定儲存
+          </button>
+        `);
+        return;
+      }
+      if (action === 'save-edit-sub-wallet') {
+        const w = ledger.wallets.find(x => x.id === target.dataset.walletid);
+        const s = w ? w.subs.find(x => x.id === target.dataset.subwalletid) : null;
+        if (s) {
+          const n = document.getElementById('editSubWName').value.trim();
+          if (n) s.name = n;
+          s.note = document.getElementById('editSubWNote').value.trim();
+          s.initialBalance = parseFloat(document.getElementById('editSubWBal').value) || 0;
+          s.balancePromptDone = true;
+        }
+        closeModal();
+        saveState('✅ 已更新子分頁並同步');
+        renderAll();
+        return;
+      }
+      if (action === 'add-sub-wallet') {
+        const w = ledger.wallets.find(x => x.id === target.dataset.walletid);
+        if (!w) return;
+        const name = prompt(`在「${w.name}」新增子分頁名稱：`);
+        if (name && name.trim()) {
+          const newId = 'ws_' + Date.now();
+          w.subs.push({ id: newId, name: name.trim(), note: '自訂子分頁', initialBalance: 0, balancePromptDone: false });
+          state.selectedSubWalletId = newId;
+          saveState('✅ 已新增子分頁');
+          renderAll();
+          checkAndPromptInitialBalance(w.id, newId, () => renderAll());
+        }
+        return;
+      }
+      if (action === 'add-main-cat') {
+        const name = prompt('請輸入新消費主分類名稱：');
+        if (name && name.trim()) {
+          ledger.categories.push({ id: 'cat_' + Date.now(), name: name.trim(), subs: ['一般'] });
+          saveState('✅ 已新增主分類');
+          renderMain();
+        }
+        return;
+      }
+      if (action === 'rename-main-cat') {
+        const cat = ledger.categories.find(c => c.id === target.dataset.catid);
+        if (!cat) return;
+        const name = prompt('修改主分類名稱：', cat.name);
+        if (name && name.trim()) {
+          cat.name = name.trim();
+          saveState('✅ 已修改主分類名稱');
+          renderMain();
+        }
+        return;
+      }
+      if (action === 'add-sub-cat') {
+        const cat = ledger.categories.find(c => c.id === target.dataset.catid);
+        if (!cat) return;
+        const sub = prompt(`在「${cat.name}」新增子分類：`);
+        if (sub && sub.trim()) {
+          cat.subs.push(sub.trim());
+          saveState('✅ 已新增子分類');
+          renderMain();
+        }
+        return;
+      }
+      if (action === 'del-sub-cat') {
+        const cat = ledger.categories.find(c => c.id === target.dataset.catid);
+        const idx = Number(target.dataset.subidx);
+        if (cat && cat.subs.length > 1) {
+          cat.subs.splice(idx, 1);
+          saveState('已移除子分類');
+          renderMain();
+        } else {
+          showToast('每個主分類至少保留一個子分類');
+        }
+        return;
+      }
+    } catch (err) {
+      console.error('Action error:', err);
+    }
+  });
+
+  /* Dynamic Select & Unsaved Red-Dot Watcher */
+  document.addEventListener('change', function(e) {
+    const ledger = curLedger();
+    if (e.target.id === 'txCatSelect') {
+      const cat = ledger.categories.find(c => c.id === e.target.value);
+      const subSel = document.getElementById('txSubCatSelect');
+      if (cat && subSel) {
+        subSel.innerHTML = cat.subs.map(sc => `<option value="${escapeHtml(sc)}">${escapeHtml(sc)}</option>`).join('');
+      }
+    }
+    if (e.target.id === 'txWalletSelect') {
+      const w = ledger.wallets.find(x => x.id === e.target.value);
+      const subSel = document.getElementById('txSubWalletSelect');
+      if (w && subSel) {
+        subSel.innerHTML = w.subs.map(sw => `<option value="${sw.id}">${escapeHtml(sw.name)}</option>`).join('');
+      }
+    }
+  });
+
+  document.addEventListener('input', function(e) {
+    if (e.target.classList && e.target.classList.contains('setting-watch')) {
+      setSyncStatus(false);
+    }
+  });
+
+  loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
