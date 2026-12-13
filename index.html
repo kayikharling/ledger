@@ -1584,7 +1584,7 @@ document.addEventListener('click',function(event){
 <script>
 (function() {
   const STORAGE_KEY = 'phoneledger_pro_v36_state_v1';
-  const APP_BUILD_UPDATED_AT = '2026-12-12 10:29';
+  const APP_BUILD_UPDATED_AT = '2026-12-13 15:48';
 
   function createDefaultLedgerData(name) {
     return {
@@ -3756,7 +3756,7 @@ document.addEventListener('click',function(event){
     ],
     wallet: [
       {
-        hint: '第 1 幕：捷徑 → 自動化 → + → 交易（點一下任何卡）',
+        hint: '第 1 幕：捷徑 → 自動化 → + → 銀包（我拍「銀包」卡或票證時）',
         blocks: [
           '💳 點一下 <span class="sc-pill">任何卡</span> 時 → <span class="sc-pill-warn">立即執行</span>'
         ]
@@ -3985,7 +3985,7 @@ document.addEventListener('click',function(event){
                 <input type="text" class="form-input" readonly value="${baseUrl}?auto=1&silent=1&source=Wallet&text=" style="font-size:11px;min-height:32px;" />
                 <button type="button" class="btn-primary" style="font-size:11px;padding:5px 10px;white-space:nowrap;" data-action="copy-text" data-copy="${baseUrl}?auto=1&silent=1&source=Wallet&text=">複製</button>
               </div>
-              <div><b>② 選擇「交易」：</b>「<b>捷徑 → 自動化 → +</b>」→ 揀「<b>交易</b>」→ 剔選常用信用卡／八達通 → 類別選「<b>所有交易</b>」→「<b>立即執行</b>」→「<b>下一步</b>」。</div>
+              <div><b>② 選擇「銀包」：</b>「<b>捷徑 → 自動化 → +</b>」→ 揀「<b>銀包</b>」（我拍「銀包」卡或票證時）→ 揀「<b>任何卡</b>」或剔選常用信用卡／八達通 →「<b>立即執行</b>」→「<b>下一步</b>」。</div>
               <div><b>③ 加入「文字」組合商戶金額：</b>點「<b>新增空白自動化</b>」→ 搜尋「<b>文字</b>」（黃色圖示，<b>切勿選</b> Apple Pay「向…支付」）。點文字框 → 按「<b>選擇變數</b>」揀藍色「<b>交易</b>」→ 點藍色「交易」改揀「<b>商戶</b>」；打一個空格，再揀「<b>交易 → 數量</b>」（iOS 繁中將金額譯作「數量」，唔好手動打字）。</div>
               <div><b>④ 編碼並用「URL」打開：</b>加入「<b>URL 編碼</b>」（輸入改揀上一步「<b>文字</b>」）→ 加入「<b>URL</b>」動作貼上步驟①純英文連結並<b>緊貼 <code>text=</code> 後面（勿留空格）</b>插入「<b>🔗 URL 編碼文字</b>」→ 加入「<b>打開 URL</b>」揀上一步「<b>URL</b>」。</div>
               <div><b>⑤ 返桌面＋彈通知：</b>順序加 <code>等待 2 秒</code> → <code>前往主畫面</code> → <code>顯示通知</code>（標題填 <code>✅ 已存入待確認清單</code>，點 <code>&gt;</code> 展開將內文放步驟③「<b>文字</b>」）。若同日短訊／電郵金額一致會<b>自動合併核對</b>！</div>
