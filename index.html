@@ -5744,14 +5744,20 @@ document.addEventListener('click',function(event){
         ${ledger.wallets.map(w => `
           <div style="margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e2e8f0;">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:6px;">
-              <div style="display:flex;align-items:center;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
                 <button type="button" class="wallet-avatar-mini" title="更換主錢包圖像/相片"
                         data-action="open-avatar-picker" data-kind="wallet" data-id1="${w.id}" data-return="settings">
                   ${renderAvatarHtml(w.avatar, getWalletDefaultEmoji(w.name), 28)}
                 </button>
-                <span style="font-size:12px;font-weight:800;color:#1e293b;">${escapeHtml(w.name)}</span>
+                <input type="text" class="form-input setting-watch set-mainw-name-input"
+                       style="flex:1;min-width:0;padding:5px 8px;font-size:12px;font-weight:800;"
+                       data-walletid="${w.id}"
+                       value="${escapeHtml(w.name)}" />
               </div>
-              <button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;" data-action="add-sub-wallet" data-walletid="${w.id}">+ 子戶口</button>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
+                <button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;" data-action="add-sub-wallet" data-walletid="${w.id}">+ 子戶口</button>
+                ${ledger.wallets.length > 1 ? `<button type="button" class="btn-red" style="padding:3px 7px;font-size:10px;" title="刪除主錢包" data-action="del-main-wallet" data-walletid="${w.id}">🗑️</button>` : ''}
+              </div>
             </div>
             ${w.subs.map(s => `
               <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
@@ -5760,13 +5766,14 @@ document.addEventListener('click',function(event){
                   ${renderAvatarHtml(s.avatar, getWalletDefaultEmoji(w.name), 28, s.name)}
                 </button>
                 <input type="text" class="form-input setting-watch set-subw-name-input"
-                       style="flex:1;padding:6px 8px;font-size:12px;"
+                       style="flex:1;min-width:0;padding:6px 8px;font-size:12px;"
                        data-walletid="${w.id}" data-subwalletid="${s.id}"
                        value="${escapeHtml(s.name)}" />
                 <input type="number" step="0.01" class="form-input setting-watch set-bal-input"
-                       style="width:95px;padding:6px 8px;font-size:12px;"
+                       style="width:82px;padding:6px 8px;font-size:12px;"
                        data-walletid="${w.id}" data-subwalletid="${s.id}"
                        value="${Number(s.initialBalance) || 0}" />
+                <button type="button" class="btn-red" style="padding:6px 8px;font-size:11px;flex-shrink:0;" title="刪除子戶口" data-action="del-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}">🗑️</button>
               </div>
             `).join('')}
           </div>
@@ -7400,6 +7407,11 @@ document.addEventListener('click',function(event){
         return;
       }
       if (action === 'save-all-balances') {
+        document.querySelectorAll('.set-mainw-name-input').forEach(inp => {
+          const w = ledger.wallets.find(x => x.id === inp.dataset.walletid);
+          const v = inp.value.trim();
+          if (w && v) w.name = v;
+        });
         document.querySelectorAll('.set-subw-name-input').forEach(inp => {
           const w = ledger.wallets.find(x => x.id === inp.dataset.walletid);
           if (w) {
@@ -7419,8 +7431,42 @@ document.addEventListener('click',function(event){
           }
         });
         saveState('✅ 已同步全部錢包名稱與初始結餘');
-        openSettingsModal();
+        openSettingsModal('wallets');
         renderAll();
+        return;
+      }
+      if (action === 'del-main-wallet') {
+        const wid = target.dataset.walletid;
+        if (ledger.wallets.length <= 1) {
+          showToast('⚠️ 最少須保留一個主錢包');
+          return;
+        }
+        const idx = ledger.wallets.findIndex(x => x.id === wid);
+        if (idx >= 0) {
+          const removed = ledger.wallets.splice(idx, 1)[0];
+          saveState('🗑️ 已刪除主錢包「' + (removed ? removed.name : '') + '」');
+          openSettingsModal('wallets');
+          renderAll();
+        }
+        return;
+      }
+      if (action === 'del-sub-wallet') {
+        const wid = target.dataset.walletid;
+        const swid = target.dataset.subwalletid;
+        const w = ledger.wallets.find(x => x.id === wid);
+        if (w) {
+          if (w.subs.length <= 1) {
+            showToast('⚠️ 每個主錢包最少須保留一個子戶口（如需刪除請刪主錢包）');
+            return;
+          }
+          const sIdx = w.subs.findIndex(x => x.id === swid);
+          if (sIdx >= 0) {
+            const removed = w.subs.splice(sIdx, 1)[0];
+            saveState('🗑️ 已刪除子戶口「' + (removed ? removed.name : '') + '」');
+            openSettingsModal('wallets');
+            renderAll();
+          }
+        }
         return;
       }
       if (action === 'copy-text') {
@@ -9203,6 +9249,22 @@ document.addEventListener('click',function(event){
       return;
     }
     if (e.target.classList && e.target.classList.contains('setting-watch')) {
+      const t = e.target;
+      const curL = curLedger();
+      if (t.classList.contains('set-mainw-name-input')) {
+        const w = curL.wallets.find(x => x.id === t.dataset.walletid);
+        const v = t.value.trim();
+        if (w && v) { w.name = v; saveState(); renderAll(); return; }
+      } else if (t.classList.contains('set-subw-name-input')) {
+        const w = curL.wallets.find(x => x.id === t.dataset.walletid);
+        const s = w ? w.subs.find(x => x.id === t.dataset.subwalletid) : null;
+        const v = t.value.trim();
+        if (s && v) { s.name = v; saveState(); renderAll(); return; }
+      } else if (t.classList.contains('set-bal-input')) {
+        const w = curL.wallets.find(x => x.id === t.dataset.walletid);
+        const s = w ? w.subs.find(x => x.id === t.dataset.subwalletid) : null;
+        if (s) { s.initialBalance = Number(t.value) || 0; s.balancePromptDone = true; saveState(); renderAll(); return; }
+      }
       setSyncStatus(false);
     }
   });
