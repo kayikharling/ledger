@@ -1,0 +1,2494 @@
+{
+  "masterLedgerName": "Ledger",
+  "brandTitle": "Phone Ledger Pro",
+  "activeLedgerIndex": 0,
+  "visibleLedgerCount": 1,
+  "activeTab": "settings",
+  "selectedCatFilter": "ALL",
+  "selectedSubCatFilter": "ALL",
+  "selectedWalletId": "w_oct",
+  "selectedSubWalletId": "ws_oct_wallet",
+  "selectedSettingsSection": "backup",
+  "settingsView": "detail",
+  "installGateDone": false,
+  "favoriteSplitPeople": [],
+  "installTests": {
+    "sms": false,
+    "wallet": false,
+    "email": false,
+    "autopay": false
+  },
+  "themeMode": "light",
+  "hideAmounts": false,
+  "autoLocation": true,
+  "bgImage": {
+    "dataUrl": "",
+    "opacity": 0.28
+  },
+  "rmbToHkdRate": 1.1687,
+  "customIconLibrary": [],
+  "dailyReminder": {
+    "enabled": true,
+    "hour": 23,
+    "minute": 0,
+    "lastDismissedDate": ""
+  },
+  "backupMeta": {
+    "lastSavedAt": "2026-12-16 07:37:09",
+    "lastExportedAt": "2026-12-16 07:37:09",
+    "lastImportedAt": ""
+  },
+  "urlLock": {
+    "enabled": false,
+    "passcode": ""
+  },
+  "adminLock": {
+    "enabled": false,
+    "passcode": "",
+    "scope": "app"
+  },
+  "backupSchedule": {
+    "enabled": true,
+    "frequency": "daily",
+    "dayOfWeek": 0,
+    "dayOfMonth": 1,
+    "hour": 23,
+    "minute": 30,
+    "autoTriggerDownload": true,
+    "lastTriggeredKey": ""
+  },
+  "ledgers": [
+    {
+      "name": "Ledger A",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger B (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger C (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger D (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger E (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger F (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger G (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger H (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger I (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    },
+    {
+      "name": "Ledger J (備用)",
+      "favoriteSubWalletId": "",
+      "activeAccount": "Ledger A",
+      "accounts": [
+        "Ledger A",
+        "Ledger B",
+        "Ledger C",
+        "Ledger D",
+        "Ledger E",
+        "Ledger F",
+        "Travel"
+      ],
+      "accountAvatars": [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐻",
+        "🦊",
+        "🐼",
+        "✈️"
+      ],
+      "splitMembers": [
+        "我",
+        "旅伴 2",
+        "旅伴 3",
+        "旅伴 4",
+        "旅伴 5",
+        "旅伴 6",
+        "旅伴 7",
+        "旅伴 8",
+        "旅伴 9",
+        "旅伴 10",
+        "旅伴 11",
+        "旅伴 12",
+        "旅伴 13",
+        "旅伴 14",
+        "旅伴 15",
+        "旅伴 16",
+        "旅伴 17",
+        "旅伴 18",
+        "旅伴 19",
+        "旅伴 20"
+      ],
+      "categories": [
+        {
+          "id": "cat_food",
+          "name": "餐飲美食",
+          "subs": [
+            "早餐",
+            "午餐",
+            "下午茶",
+            "晚餐",
+            "宵夜",
+            "飲品外賣"
+          ]
+        },
+        {
+          "id": "cat_trans",
+          "name": "交通出行",
+          "subs": [
+            "港鐵",
+            "巴士",
+            "的士",
+            "八達通",
+            "泊車"
+          ]
+        },
+        {
+          "id": "cat_shop",
+          "name": "日常購物",
+          "subs": [
+            "網購淘寶",
+            "超市百貨",
+            "個人護理",
+            "家居用品"
+          ]
+        },
+        {
+          "id": "cat_bill",
+          "name": "固定月費",
+          "subs": [
+            "Netflix",
+            "YouTube",
+            "電話",
+            "寬頻"
+          ]
+        },
+        {
+          "id": "cat_work",
+          "name": "公司報銷",
+          "subs": [
+            "文具雜費",
+            "交通報銷",
+            "應酬餐飲",
+            "其他"
+          ]
+        },
+        {
+          "id": "cat_inc",
+          "name": "收入入賬",
+          "subs": [
+            "薪金出糧",
+            "夾錢轉賬",
+            "公司報銷",
+            "其他收入"
+          ]
+        }
+      ],
+      "wallets": [
+        {
+          "id": "w_oct",
+          "name": "🐙 八達通",
+          "subs": [
+            {
+              "id": "ws_oct_wallet",
+              "name": "八達通銀包",
+              "note": "手機應用程式電子錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_mobile",
+              "name": "手機八達通",
+              "note": "iPhone Apple Pay 八達通",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_oct_card",
+              "name": "實體/交通八達通",
+              "note": "實體八達通卡日常搭車",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_bank",
+          "name": "🏦 銀行戶口",
+          "subs": [
+            {
+              "id": "ws_hsbc_me",
+              "name": "日常銀行戶口",
+              "note": "日常出糧及個人開支",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_hsbc_1",
+              "name": "儲蓄戶口",
+              "note": "個人儲蓄及備用資金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cc",
+          "name": "💳 信用卡",
+          "subs": [
+            {
+              "id": "ws_cc_kayi",
+              "name": "個人信用卡",
+              "note": "日常信用卡簽賬",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cc_2",
+              "name": "備用信用卡",
+              "note": "網購或外幣簽賬備用",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_ewallet",
+          "name": "📱 電子錢包",
+          "subs": [
+            {
+              "id": "ws_payme",
+              "name": "PayMe",
+              "note": "HSBC PayMe 朋友轉賬及餐飲掃碼",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_alipay",
+              "name": "AlipayHK",
+              "note": "支付寶香港及淘寶付款",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_wechat",
+              "name": "WeChat Pay HK",
+              "note": "微信支付香港",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_apple_wallet",
+              "name": "Apple Wallet",
+              "note": "Apple Pay 綁定銀包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_inapp_wallet",
+              "name": "App 內銀包",
+              "note": "美團 / 網購 / App 內儲值錢包",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        },
+        {
+          "id": "w_cash",
+          "name": "💵 現金",
+          "subs": [
+            {
+              "id": "ws_cash_hkd",
+              "name": "港幣現金",
+              "note": "銀包日常現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            },
+            {
+              "id": "ws_cash_cny",
+              "name": "人民幣現金",
+              "note": "北上深圳消費現金",
+              "initialBalance": 0,
+              "balancePromptDone": false
+            }
+          ]
+        }
+      ],
+      "transactions": []
+    }
+  ],
+  "titleFontStyle": "editorial",
+  "merchantCategoryMap": {},
+  "recurringRules": [],
+  "colorTheme": "blue_sunset",
+  "ocrSkipSavePhoto": true,
+  "selectedMonthlyPeriod": "2026-12",
+  "selectedCalendarMonth": "2026-12",
+  "selectedCalendarDay": "",
+  "travelFxRates": {
+    "RMB": 1.1687,
+    "JPY": 0.0484,
+    "TWD": 0.2369,
+    "KRW": 0.0059,
+    "THB": 0.2299,
+    "USD": 7.8328,
+    "EUR": 8.4189,
+    "GBP": 10.0719,
+    "SGD": 6.0307,
+    "AUD": 5.065
+  },
+  "fxLastSyncDate": "2026-12-16",
+  "fxLastSyncAt": "2026-12-15T23:37:02.130Z"
+}
