@@ -2238,6 +2238,53 @@ document.addEventListener('click',function(event){
     return getTodayDateStr() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
   }
 
+  const DEFAULT_OCR_ROUTE_CONFIG = {
+    channels: [
+      { value: '', label: '直接付款' },
+      { value: 'AlipayHK', label: 'AlipayHK / 支付寶' },
+      { value: 'WeChat Pay HK', label: 'WeChat Pay HK' },
+      { value: 'Apple Pay', label: 'Apple Pay' },
+      { value: 'PayMe', label: 'PayMe' }
+    ],
+    payModes: [
+      { value: 'none', label: '不需要（直選最終扣款）' },
+      { value: 'credit_card', label: '揀選信用卡' },
+      { value: 'bank', label: '銀行戶口 / 扣賬卡' },
+      { value: 'balance', label: '戶口結餘（扣銀包）' }
+    ],
+    bridges: [
+      { value: 'none', label: '不需要' },
+      { value: 'alipay', label: '經 Alipay' },
+      { value: 'apple_wallet', label: '經 Apple Wallet' }
+    ]
+  };
+
+  function ensureOcrRouteConfig(st) {
+    if (!st || typeof st !== 'object') return DEFAULT_OCR_ROUTE_CONFIG;
+    if (!st.ocrRouteConfig || typeof st.ocrRouteConfig !== 'object') {
+      st.ocrRouteConfig = {
+        channels: DEFAULT_OCR_ROUTE_CONFIG.channels.map(x => ({ ...x })),
+        payModes: DEFAULT_OCR_ROUTE_CONFIG.payModes.map(x => ({ ...x })),
+        bridges: DEFAULT_OCR_ROUTE_CONFIG.bridges.map(x => ({ ...x }))
+      };
+    } else {
+      ['channels', 'payModes', 'bridges'].forEach(k => {
+        if (!Array.isArray(st.ocrRouteConfig[k]) || !st.ocrRouteConfig[k].length) {
+          st.ocrRouteConfig[k] = DEFAULT_OCR_ROUTE_CONFIG[k].map(x => ({ ...x }));
+        }
+      });
+    }
+    if (Array.isArray(st.customPayChannels) && st.customPayChannels.length) {
+      st.customPayChannels.forEach(cc => {
+        const t = String(cc || '').trim();
+        if (t && !st.ocrRouteConfig.channels.some(o => o.value === t || o.label === t)) {
+          st.ocrRouteConfig.channels.push({ value: t, label: t });
+        }
+      });
+    }
+    return st.ocrRouteConfig;
+  }
+
   function createInitialState() {
     const names = ['Ledger A', 'Ledger B (備用)', 'Ledger C (備用)', 'Ledger D (備用)', 'Ledger E (備用)', 'Ledger F (備用)', 'Ledger G (備用)', 'Ledger H (備用)', 'Ledger I (備用)', 'Ledger J (備用)'];
     return {
@@ -2248,6 +2295,7 @@ document.addEventListener('click',function(event){
       defaultStartLedger1: true,
       autoJumpRecurring: true,
       customPayChannels: [],
+      ocrRouteConfig: ensureOcrRouteConfig({ customPayChannels: [] }),
       activeTab: 'home',
       selectedCatFilter: 'ALL',
       selectedSubCatFilter: 'ALL',
@@ -3551,6 +3599,7 @@ document.addEventListener('click',function(event){
     if (typeof parsed.defaultStartLedger1 !== 'boolean') parsed.defaultStartLedger1 = true;
     if (typeof parsed.autoJumpRecurring !== 'boolean') parsed.autoJumpRecurring = true;
     if (!Array.isArray(parsed.customPayChannels)) parsed.customPayChannels = [];
+    ensureOcrRouteConfig(parsed);
     if (!parsed.activeTab || !['home','pending','confirmed','recurring','monthly','settings','categories','wallets'].includes(parsed.activeTab)) parsed.activeTab = 'home';
     if (!parsed.selectedMonthlyPeriod) parsed.selectedMonthlyPeriod = getTodayDateStr().slice(0, 7);
     if (!parsed.selectedCalendarMonth) parsed.selectedCalendarMonth = getTodayDateStr().slice(0, 7);
@@ -3664,6 +3713,7 @@ document.addEventListener('click',function(event){
       if (typeof state.defaultStartLedger1 !== 'boolean') state.defaultStartLedger1 = true;
       if (typeof state.autoJumpRecurring !== 'boolean') state.autoJumpRecurring = true;
       if (!Array.isArray(state.customPayChannels)) state.customPayChannels = [];
+      ensureOcrRouteConfig(state);
       if (!state.activeTab || !['home','pending','confirmed','recurring','monthly','settings','categories','wallets'].includes(state.activeTab)) state.activeTab = 'home';
       if (!state.selectedMonthlyPeriod) state.selectedMonthlyPeriod = getTodayDateStr().slice(0, 7);
       if (!state.selectedCalendarMonth) state.selectedCalendarMonth = getTodayDateStr().slice(0, 7);
@@ -7451,9 +7501,14 @@ document.addEventListener('click',function(event){
           if (p.feeWaived === undefined && isFeeWaived) p.feeWaived = true;
           const accList = Array.isArray(ledger.accounts) && ledger.accounts.length ? ledger.accounts : ['Ledger A', 'Ledger B', 'Ledger C', 'Ledger D', 'Travel'];
           const curAcc = p.account || ledger.activeAccount;
-          const modeLabel = payMode === 'none' ? '' : (payMode === 'credit_card' ? ' › 信用卡' : (payMode === 'bank' ? ' › 銀行戶口' : ' › 戶口結餘'));
-          const bridgeLabel = (payMode !== 'balance' && bridgeMode === 'apple_wallet') ? ' › Apple Wallet' : '';
-          const routeHint = (ch || '直接付款') + modeLabel + bridgeLabel;
+          const routeCfg = ensureOcrRouteConfig(state);
+          const chOptMatch = routeCfg.channels.find(o => o.value === ch || (o.value === 'AlipayHK' && /AlipayHK|支付寶/i.test(ch)) || (o.value === 'WeChat Pay HK' && /WeChat/i.test(ch)));
+          const chDisplay = chOptMatch ? chOptMatch.label : (ch || '直接付款');
+          const pmOptMatch = routeCfg.payModes.find(o => o.value === payMode);
+          const modeLabel = (payMode === 'none' || !pmOptMatch) ? '' : (' › ' + pmOptMatch.label);
+          const brOptMatch = routeCfg.bridges.find(o => o.value === bridgeMode);
+          const bridgeLabel = (bridgeMode === 'none' || !brOptMatch) ? '' : (' › ' + brOptMatch.label);
+          const routeHint = chDisplay + modeLabel + bridgeLabel;
           const splitCount = Math.max(2, Math.min(20, Number(p.splitCount) || 3));
           const defMembers = Array.isArray(ledger.splitMembers) ? ledger.splitMembers : [];
           if (!Array.isArray(p.splitMembers)) {
@@ -7480,44 +7535,39 @@ document.addEventListener('click',function(event){
               <div style="font-size:11px;font-weight:800;color:#1e3a8a;margin-bottom:5px;">💳 付款途徑追查（第 ④ 項先係最終扣數戶口）</div>
               <div class="form-row-2" style="gap:6px;">
                 <div>
-                  <label class="form-label" style="font-size:10.5px;">① 使用途徑（可自訂）</label>
-                  <select class="form-select ocr-channel-select" data-idx="${idx}" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
-                    <option value="" ${!ch ? 'selected' : ''}>直接付款</option>
-                    <option value="AlipayHK" ${/AlipayHK|支付寶/i.test(ch) ? 'selected' : ''}>AlipayHK / 支付寶</option>
-                    <option value="WeChat Pay HK" ${/WeChat/i.test(ch) ? 'selected' : ''}>WeChat Pay HK</option>
-                    <option value="Apple Pay" ${ch === 'Apple Pay' ? 'selected' : ''}>Apple Pay</option>
-                    <option value="PayMe" ${ch === 'PayMe' ? 'selected' : ''}>PayMe</option>
-                    ${(state.customPayChannels || []).map(cc => `<option value="${escapeHtml(cc)}" ${ch === cc ? 'selected' : ''}>${escapeHtml(cc)}</option>`).join('')}
-                    ${(ch && !['', 'AlipayHK', '支付寶', 'WeChat Pay HK', 'Apple Pay', 'PayMe'].includes(ch) && !(state.customPayChannels || []).includes(ch)) ? `<option value="${escapeHtml(ch)}" selected>${escapeHtml(ch)}</option>` : ''}
-                    <option value="__add_custom__">➕ 新增使用途徑…</option>
+                  <label class="form-label" style="font-size:10.5px;">① 使用途徑（可改刪）</label>
+                  <select class="form-select ocr-channel-select" data-idx="${idx}" data-route-key="channels" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
+                    ${routeCfg.channels.map(o => {
+                      const isSel = (o.value === ch) || (o.value === 'AlipayHK' && /AlipayHK|支付寶/i.test(ch)) || (o.value === 'WeChat Pay HK' && /WeChat/i.test(ch));
+                      return `<option value="${escapeHtml(o.value)}" ${isSel ? 'selected' : ''}>${escapeHtml(o.label)}</option>`;
+                    }).join('')}
+                    ${(ch && !chOptMatch) ? `<option value="${escapeHtml(ch)}" selected>${escapeHtml(ch)}</option>` : ''}
                   </select>
                 </div>
                 <div>
-                  <label class="form-label" style="font-size:10.5px;">② 揀選付款方式</label>
-                  <select class="form-select ocr-paymode-select" data-idx="${idx}" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
-                    <option value="none" ${payMode === 'none' ? 'selected' : ''}>不需要（直選最終扣款）</option>
-                    <option value="credit_card" ${payMode === 'credit_card' ? 'selected' : ''}>揀選信用卡</option>
-                    <option value="bank" ${payMode === 'bank' ? 'selected' : ''}>銀行戶口 / 扣賬卡</option>
-                    <option value="balance" ${payMode === 'balance' ? 'selected' : ''}>戶口結餘（扣銀包）</option>
+                  <label class="form-label" style="font-size:10.5px;">② 揀選付款方式（可改刪）</label>
+                  <select class="form-select ocr-paymode-select" data-idx="${idx}" data-route-key="payModes" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
+                    ${routeCfg.payModes.map(o => `<option value="${escapeHtml(o.value)}" ${payMode === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+                    ${(payMode && !pmOptMatch) ? `<option value="${escapeHtml(payMode)}" selected>${escapeHtml(payMode)}</option>` : ''}
                   </select>
                 </div>
               </div>
               <div class="form-row-2" style="gap:6px;margin-top:6px;">
                 <div>
-                  <label class="form-label" style="font-size:10.5px;">③ 中轉錢包（如 Alipay）</label>
-                  <select class="form-select ocr-bridge-select" data-idx="${idx}" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
-                    <option value="none" ${bridgeMode === 'none' ? 'selected' : ''}>不需要</option>
-                    <option value="alipay" ${bridgeMode === 'alipay' ? 'selected' : ''}>經 Alipay</option>
-                    <option value="apple_wallet" ${bridgeMode === 'apple_wallet' ? 'selected' : ''}>經 Apple Wallet</option>
+                  <label class="form-label" style="font-size:10.5px;">③ 中轉錢包（可改刪）</label>
+                  <select class="form-select ocr-bridge-select" data-idx="${idx}" data-route-key="bridges" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
+                    ${routeCfg.bridges.map(o => `<option value="${escapeHtml(o.value)}" ${bridgeMode === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+                    ${(bridgeMode && !brOptMatch) ? `<option value="${escapeHtml(bridgeMode)}" selected>${escapeHtml(bridgeMode)}</option>` : ''}
                   </select>
                 </div>
                 <div>
-                  <label class="form-label" style="font-size:10.5px;">④ 最終扣數戶口</label>
+                  <label class="form-label" style="font-size:10.5px;">④ 最終扣數戶口（我錢包）</label>
                   <select class="form-select ocr-cc-select" data-idx="${idx}" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
-                    ${payMode === 'none'
-                      ? allWalletPairs.map(x => `<option value="${x.sub.id}" ${x.sub.id === selectedTargetId ? 'selected' : ''}>${escapeHtml(x.wallet.name)} › ${escapeHtml(x.sub.name)}</option>`).join('')
-                      : targetSubs.map(sw => `<option value="${sw.id}" ${sw.id === selectedTargetId ? 'selected' : ''}>${payMode === 'credit_card' ? '💳' : (payMode === 'bank' ? '🏦' : '📱')} ${escapeHtml(sw.name)}</option>`).join('')
-                    }
+                    ${(ledger.wallets || []).map(w => `
+                      <optgroup label="${escapeHtml(w.name)}">
+                        ${(w.subs || []).map(sw => `<option value="${escapeHtml(sw.id)}" ${sw.id === selectedTargetId ? 'selected' : ''}>${escapeHtml(sw.name)}</option>`).join('')}
+                      </optgroup>
+                    `).join('')}
                   </select>
                 </div>
               </div>
@@ -8893,7 +8943,7 @@ document.addEventListener('click',function(event){
           state.favoriteSplitPeople = Array.from(new Set(names)).slice(0, 20);
           if (item && item.parsed) item.parsed.splitMembers = inputs.map(el => el.value.trim());
           saveState('⭐ 已儲存為常用分賬名單（' + state.favoriteSplitPeople.length + '人）');
-          renderOcrDrafts();
+          renderOcrDraftList();
         } else {
           showToast('請先填寫成員名稱');
         }
@@ -8907,7 +8957,7 @@ document.addEventListener('click',function(event){
           item.parsed.splitCount = Math.max(2, Math.min(20, favs.length));
           if (!Array.isArray(item.parsed.splitMembers)) item.parsed.splitMembers = [];
           favs.forEach((n, si) => { item.parsed.splitMembers[si] = n; });
-          renderOcrDrafts();
+          renderOcrDraftList();
           showToast('⭐ 已套用常用名單');
         }
         return;
@@ -8922,7 +8972,7 @@ document.addEventListener('click',function(event){
           if (slot === -1) slot = Math.max(0, inputs.length - 1);
           if (!Array.isArray(item.parsed.splitMembers)) item.parsed.splitMembers = [];
           item.parsed.splitMembers[slot] = nm;
-          renderOcrDrafts();
+          renderOcrDraftList();
         }
         return;
       }
@@ -10107,12 +10157,18 @@ document.addEventListener('click',function(event){
     }
   });
 
-  function openCustomSelectSheet(sel) {
+  function openCustomSelectSheet(sel, initialEditMode) {
     if (!sel || sel.disabled) return;
     const prev = document.getElementById('customSelectSheetOverlay');
     if (prev) prev.remove();
 
     const isDark = document.body.classList.contains('theme-dark');
+    const routeKey = sel.dataset.routeKey || '';
+    const selClass = routeKey === 'channels' ? 'ocr-channel-select' : (routeKey === 'payModes' ? 'ocr-paymode-select' : (routeKey === 'bridges' ? 'ocr-bridge-select' : ''));
+    const draftIdx = sel.dataset.idx !== undefined ? parseInt(sel.dataset.idx, 10) : -1;
+    let editMode = Boolean(initialEditMode && routeKey);
+    let inlinePrompt = null; // { mode: 'add'|'edit', optIndex: number, initial: string }
+
     const ov = document.createElement('div');
     ov.id = 'customSelectSheetOverlay';
     ov.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:14px;';
@@ -10123,61 +10179,212 @@ document.addEventListener('click',function(event){
       titleText = lbl.textContent.trim().slice(0, 28);
     }
 
-    const items = [];
-    Array.from(sel.children).forEach(child => {
-      if (child.tagName === 'OPTGROUP') {
-        items.push({ type: 'group', label: child.label || '' });
-        Array.from(child.children).forEach(opt => {
-          if (opt.tagName === 'OPTION') items.push({ type: 'opt', value: opt.value, label: opt.textContent.trim(), selected: opt.value === sel.value, disabled: opt.disabled });
-        });
-      } else if (child.tagName === 'OPTION') {
-        items.push({ type: 'opt', value: child.value, label: child.textContent.trim(), selected: child.value === sel.value, disabled: child.disabled });
+    function getLiveSelect() {
+      if (selClass && draftIdx >= 0) {
+        return document.querySelector('.' + selClass + '[data-idx="' + draftIdx + '"]') || sel;
       }
-    });
-
-    let optIdx = 0;
-    const rowsHtml = items.map(it => {
-      if (it.type === 'group') {
-        return `<div style="padding:6px 14px;font-size:11px;font-weight:900;color:${isDark ? '#94a3b8' : '#475569'};background:${isDark ? '#020617' : '#e2e8f0'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.label)}</div>`;
-      }
-      const zebra = (optIdx % 2 === 0) ? 'even' : 'odd';
-      optIdx++;
-      return `
-        <button type="button" class="custom-select-row ${zebra} ${it.selected ? 'selected' : ''}" data-cs-val="${escapeHtml(it.value)}" ${it.disabled ? 'disabled style="opacity:0.45;"' : ''}>
-          <span class="cs-label">${escapeHtml(it.label)}</span>
-          ${it.selected ? '<span style="flex-shrink:0;font-size:13px;">✓</span>' : ''}
-        </button>
-      `;
-    }).join('');
-
-    ov.innerHTML = `
-      <div style="width:100%;max-width:440px;max-height:76vh;background:${isDark ? '#1e293b' : '#ffffff'};border-radius:16px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.32);display:flex;flex-direction:column;">
-        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#0f172a;color:#fff;flex-shrink:0;">
-          <span style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">▾ ${escapeHtml(titleText)}</span>
-          <button type="button" id="closeCustomSelectSheetBtn" style="background:rgba(255,255,255,0.16);border:none;color:#fff;border-radius:999px;width:26px;height:26px;font-size:15px;font-weight:800;cursor:pointer;flex-shrink:0;">×</button>
-        </div>
-        <div id="customSelectSheetList" style="overflow-y:auto;flex:1;">
-          ${rowsHtml}
-        </div>
-      </div>
-    `;
-    document.body.appendChild(ov);
-
-    const selRow = ov.querySelector('.custom-select-row.selected');
-    if (selRow) {
-      requestAnimationFrame(() => selRow.scrollIntoView({ block: 'center' }));
+      return sel;
     }
+
+    function renderSheet() {
+      const liveSel = getLiveSelect();
+      const routeCfg = ensureOcrRouteConfig(state);
+      const routeList = routeKey ? (routeCfg[routeKey] || []) : null;
+
+      let rowsHtml = '';
+      if (routeList) {
+        rowsHtml = routeList.map((o, rIdx) => {
+          const zebra = (rIdx % 2 === 0) ? 'even' : 'odd';
+          const isSel = o.value === liveSel.value;
+          if (editMode) {
+            return `
+              <div class="custom-select-row ${zebra} ${isSel ? 'selected' : ''}" style="cursor:default;gap:6px;">
+                <span class="cs-label" style="flex:1;">${escapeHtml(o.label)}</span>
+                <button type="button" data-cs-edit="${rIdx}" style="border:1px solid #cbd5e1;background:${isDark ? '#334155' : '#ffffff'};color:${isDark ? '#f8fafc' : '#0f172a'};border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer;flex-shrink:0;">✏️ 改</button>
+                <button type="button" data-cs-del="${rIdx}" style="border:1px solid #fecaca;background:#fef2f2;color:#b91c1c;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer;flex-shrink:0;">🗑️</button>
+              </div>
+            `;
+          }
+          return `
+            <button type="button" class="custom-select-row ${zebra} ${isSel ? 'selected' : ''}" data-cs-val="${escapeHtml(o.value)}">
+              <span class="cs-label">${escapeHtml(o.label)}</span>
+              ${isSel ? '<span style="flex-shrink:0;font-size:13px;">✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      } else {
+        const items = [];
+        Array.from(liveSel.children).forEach(child => {
+          if (child.tagName === 'OPTGROUP') {
+            items.push({ type: 'group', label: child.label || '' });
+            Array.from(child.children).forEach(opt => {
+              if (opt.tagName === 'OPTION') items.push({ type: 'opt', value: opt.value, label: opt.textContent.trim(), selected: opt.value === liveSel.value, disabled: opt.disabled });
+            });
+          } else if (child.tagName === 'OPTION') {
+            items.push({ type: 'opt', value: child.value, label: child.textContent.trim(), selected: child.value === liveSel.value, disabled: child.disabled });
+          }
+        });
+        let optIdx = 0;
+        rowsHtml = items.map(it => {
+          if (it.type === 'group') {
+            return `<div style="padding:6px 14px;font-size:11px;font-weight:900;color:${isDark ? '#94a3b8' : '#475569'};background:${isDark ? '#020617' : '#e2e8f0'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.label)}</div>`;
+          }
+          const zebra = (optIdx % 2 === 0) ? 'even' : 'odd';
+          optIdx++;
+          return `
+            <button type="button" class="custom-select-row ${zebra} ${it.selected ? 'selected' : ''}" data-cs-val="${escapeHtml(it.value)}" ${it.disabled ? 'disabled style="opacity:0.45;"' : ''}>
+              <span class="cs-label">${escapeHtml(it.label)}</span>
+              ${it.selected ? '<span style="flex-shrink:0;font-size:13px;">✓</span>' : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const inlineBarHtml = inlinePrompt ? `
+        <div style="padding:10px 12px;background:${isDark ? '#0f172a' : '#eff6ff'};border-bottom:1px solid ${isDark ? '#334155' : '#bfdbfe'};display:flex;flex-direction:column;gap:6px;flex-shrink:0;">
+          <div style="font-size:11.5px;font-weight:800;color:${isDark ? '#93c5fd' : '#1e3a8a'};">${inlinePrompt.mode === 'add' ? '➕ 新增選項文字' : '✏️ 修改選項文字'}</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="csInlineTextInput" class="form-input" value="${escapeHtml(inlinePrompt.initial || '')}" placeholder="輸入文字..." style="flex:1;min-height:34px;padding:5px 9px;font-size:13px;" />
+            <button type="button" id="csInlineSaveBtn" style="border:none;background:#16a34a;color:#fff;border-radius:8px;padding:0 12px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;">確定</button>
+            <button type="button" id="csInlineCancelBtn" style="border:1px solid #cbd5e1;background:${isDark ? '#334155' : '#fff'};color:${isDark ? '#e2e8f0' : '#475569'};border-radius:8px;padding:0 10px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;">取消</button>
+          </div>
+        </div>
+      ` : '';
+
+      const footerHtml = routeKey ? `
+        <div style="padding:8px 12px;border-top:1px solid ${isDark ? '#334155' : '#e2e8f0'};background:${isDark ? '#0f172a' : '#f8fafc'};flex-shrink:0;">
+          <button type="button" id="addCustomSelectOptionBtn" style="width:100%;padding:8px 10px;border-radius:9px;border:1.5px dashed #3b82f6;background:${isDark ? '#1e293b' : '#eff6ff'};color:${isDark ? '#93c5fd' : '#1d4ed8'};font-size:12.5px;font-weight:800;cursor:pointer;">➕ 新增選項…</button>
+        </div>
+      ` : '';
+
+      ov.innerHTML = `
+        <div style="width:100%;max-width:440px;max-height:78vh;background:${isDark ? '#1e293b' : '#ffffff'};border-radius:16px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.32);display:flex;flex-direction:column;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 14px;background:#0f172a;color:#fff;flex-shrink:0;">
+            <span style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;">▾ ${escapeHtml(titleText)}</span>
+            ${routeKey ? `<button type="button" id="toggleEditCustomSelectBtn" style="background:${editMode ? '#16a34a' : 'rgba(255,255,255,0.16)'};border:none;color:#fff;border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;flex-shrink:0;">${editMode ? '✅ 完成' : '✏️ 改 / 刪'}</button>` : ''}
+            <button type="button" id="closeCustomSelectSheetBtn" style="background:rgba(255,255,255,0.16);border:none;color:#fff;border-radius:999px;width:26px;height:26px;font-size:15px;font-weight:800;cursor:pointer;flex-shrink:0;">×</button>
+          </div>
+          ${inlineBarHtml}
+          <div id="customSelectSheetList" style="overflow-y:auto;flex:1;">
+            ${rowsHtml}
+          </div>
+          ${footerHtml}
+        </div>
+      `;
+
+      if (inlinePrompt) {
+        const inp = ov.querySelector('#csInlineTextInput');
+        if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 30);
+      } else {
+        const selRow = ov.querySelector('.custom-select-row.selected');
+        if (selRow) requestAnimationFrame(() => selRow.scrollIntoView({ block: 'center' }));
+      }
+    }
+
+    renderSheet();
+    document.body.appendChild(ov);
 
     ov.addEventListener('click', (ev) => {
       if (ev.target === ov || ev.target.closest('#closeCustomSelectSheetBtn')) {
         ov.remove();
         return;
       }
-      const btn = ev.target.closest('.custom-select-row');
-      if (btn && !btn.disabled) {
-        sel.value = btn.dataset.csVal;
-        sel.dispatchEvent(new Event('change', { bubbles: true }));
-        ov.remove();
+      if (ev.target.closest('#toggleEditCustomSelectBtn')) {
+        editMode = !editMode;
+        inlinePrompt = null;
+        renderSheet();
+        return;
+      }
+      if (ev.target.closest('#addCustomSelectOptionBtn')) {
+        inlinePrompt = { mode: 'add', optIndex: -1, initial: '' };
+        renderSheet();
+        return;
+      }
+      if (ev.target.closest('#csInlineCancelBtn')) {
+        inlinePrompt = null;
+        renderSheet();
+        return;
+      }
+      if (ev.target.closest('#csInlineSaveBtn')) {
+        const inp = ov.querySelector('#csInlineTextInput');
+        const txt = inp ? inp.value.trim() : '';
+        if (!txt) { showToast('請輸入文字'); return; }
+        const routeCfg = ensureOcrRouteConfig(state);
+        const list = routeCfg[routeKey] || [];
+        if (inlinePrompt && inlinePrompt.mode === 'add') {
+          if (!list.some(o => o.value === txt || o.label === txt)) {
+            list.push({ value: txt, label: txt });
+          }
+          if (draftIdx >= 0 && ocrDraftItems[draftIdx] && ocrDraftItems[draftIdx].parsed) {
+            const p = ocrDraftItems[draftIdx].parsed;
+            if (routeKey === 'channels') p.channel = txt;
+            else if (routeKey === 'payModes') p.ocrPayMode = txt;
+            else if (routeKey === 'bridges') p.ocrBridgeMode = txt;
+          }
+          saveState('✅ 已新增選項：' + txt);
+          renderOcrDraftList();
+          if (editMode) {
+            inlinePrompt = null;
+            renderSheet();
+          } else {
+            ov.remove();
+          }
+        } else if (inlinePrompt && inlinePrompt.mode === 'edit') {
+          const itemObj = list[inlinePrompt.optIndex];
+          if (itemObj) {
+            const oldVal = itemObj.value;
+            itemObj.label = txt;
+            if (routeKey === 'channels' && oldVal !== '') {
+              itemObj.value = txt;
+              (ocrDraftItems || []).forEach(it => { if (it.parsed && it.parsed.channel === oldVal) it.parsed.channel = txt; });
+            }
+            saveState('✅ 已修改為：' + txt);
+            renderOcrDraftList();
+          }
+          inlinePrompt = null;
+          renderSheet();
+        }
+        return;
+      }
+      const editBtn = ev.target.closest('[data-cs-edit]');
+      if (editBtn && routeKey) {
+        const idx = parseInt(editBtn.dataset.csEdit, 10);
+        const list = ensureOcrRouteConfig(state)[routeKey] || [];
+        if (list[idx]) {
+          inlinePrompt = { mode: 'edit', optIndex: idx, initial: list[idx].label };
+          renderSheet();
+        }
+        return;
+      }
+      const delBtn = ev.target.closest('[data-cs-del]');
+      if (delBtn && routeKey) {
+        const idx = parseInt(delBtn.dataset.csDel, 10);
+        const list = ensureOcrRouteConfig(state)[routeKey] || [];
+        if (list.length <= 1) {
+          showToast('至少保留一個選項');
+          return;
+        }
+        const removed = list.splice(idx, 1)[0];
+        const fallbackVal = list[0] ? list[0].value : '';
+        (ocrDraftItems || []).forEach(it => {
+          if (!it.parsed) return;
+          if (routeKey === 'channels' && it.parsed.channel === removed.value) it.parsed.channel = fallbackVal;
+          if (routeKey === 'payModes' && it.parsed.ocrPayMode === removed.value) it.parsed.ocrPayMode = fallbackVal;
+          if (routeKey === 'bridges' && it.parsed.ocrBridgeMode === removed.value) it.parsed.ocrBridgeMode = fallbackVal;
+        });
+        saveState('🗑️ 已刪除選項：' + removed.label);
+        renderOcrDraftList();
+        renderSheet();
+        return;
+      }
+      if (!editMode) {
+        const btn = ev.target.closest('.custom-select-row');
+        if (btn && !btn.disabled) {
+          const liveSel = getLiveSelect();
+          liveSel.value = btn.dataset.csVal;
+          liveSel.dispatchEvent(new Event('change', { bubbles: true }));
+          ov.remove();
+        }
       }
     });
   }
@@ -10302,7 +10509,7 @@ document.addEventListener('click',function(event){
         p.catId = e.target.value;
         const cObj = (ledgerCur.categories || []).find(c => c.id === p.catId);
         p.subCat = (cObj && cObj.subs && cObj.subs[0]) ? cObj.subs[0] : '一般消費';
-        renderOcrDrafts();
+        renderOcrDraftList();
       } else {
         p.subCat = e.target.value;
       }
@@ -10324,7 +10531,7 @@ document.addEventListener('click',function(event){
               p.channel = chTrim;
               saveState('✅ 已新增使用途徑：' + chTrim);
             }
-            renderOcrDrafts();
+            renderOcrDraftList();
           });
           return;
         }
@@ -10347,12 +10554,17 @@ document.addEventListener('click',function(event){
       if (!e.target.classList.contains('ocr-feewaived-chk')) {
         p.feeWaived = Boolean(p.channel && /Alipay|WeChat|PayMe|Apple\s*Pay/i.test(p.channel) && mode === 'credit_card');
       }
-      if (mode === 'none') {
+      if (e.target.classList.contains('ocr-cc-select')) {
+        const pair = findSubWalletPair(e.target.value);
+        if (pair) {
+          p.walletId = pair.wallet.id;
+          p.subWalletId = pair.sub.id;
+          p.paymentDetail = (p.channel ? p.channel + ' › ' : '') + (bridge === 'apple_wallet' && mode !== 'balance' ? 'Apple Wallet › ' : '') + pair.sub.name + (p.feeWaived ? '（免手續費）' : '');
+        }
+      } else if (mode === 'none' || !['credit_card', 'bank', 'balance'].includes(mode)) {
         const allPairs = [];
         (ledgerCur.wallets || []).forEach(w => (w.subs || []).forEach(s => allPairs.push({ wallet: w, sub: s })));
-        const chosenId = e.target.classList.contains('ocr-cc-select')
-          ? e.target.value
-          : ((ccEl && allPairs.some(x => x.sub.id === ccEl.value)) ? ccEl.value : (ledgerCur.favoriteSubWalletId || (allPairs[0] && allPairs[0].sub.id)));
+        const chosenId = (ccEl && allPairs.some(x => x.sub.id === ccEl.value)) ? ccEl.value : (ledgerCur.favoriteSubWalletId || (allPairs[0] && allPairs[0].sub.id));
         const pair = allPairs.find(x => x.sub.id === chosenId);
         if (pair) {
           p.walletId = pair.wallet.id;
@@ -10365,9 +10577,7 @@ document.addEventListener('click',function(event){
           const subs = targetW.subs || [];
           const fav = ledgerCur.favoriteSubWalletId && subs.find(s => s.id === ledgerCur.favoriteSubWalletId);
           const matchedEw = (mode === 'balance' && p.channel) ? subs.find(s => s.name.toLowerCase().includes(p.channel.toLowerCase().split(' ')[0])) : null;
-          const chosenId = e.target.classList.contains('ocr-cc-select')
-            ? e.target.value
-            : ((ccEl && subs.some(s => s.id === ccEl.value)) ? ccEl.value : (matchedEw ? matchedEw.id : (fav ? fav.id : (subs[0] && subs[0].id))));
+          const chosenId = (ccEl && subs.some(s => s.id === ccEl.value)) ? ccEl.value : (matchedEw ? matchedEw.id : (fav ? fav.id : (subs[0] && subs[0].id)));
           if (chosenId) {
             p.walletId = targetW.id;
             p.subWalletId = chosenId;

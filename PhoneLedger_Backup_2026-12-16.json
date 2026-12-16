@@ -6,6 +6,62 @@
   "defaultStartLedger1": true,
   "autoJumpRecurring": true,
   "customPayChannels": [],
+  "ocrRouteConfig": {
+    "channels": [
+      {
+        "value": "",
+        "label": "直接付款"
+      },
+      {
+        "value": "AlipayHK",
+        "label": "AlipayHK / 支付寶"
+      },
+      {
+        "value": "WeChat Pay HK",
+        "label": "WeChat Pay HK"
+      },
+      {
+        "value": "Apple Pay",
+        "label": "Apple Pay"
+      },
+      {
+        "value": "PayMe",
+        "label": "PayMe"
+      }
+    ],
+    "payModes": [
+      {
+        "value": "none",
+        "label": "不需要（直選最終扣款）"
+      },
+      {
+        "value": "credit_card",
+        "label": "揀選信用卡"
+      },
+      {
+        "value": "bank",
+        "label": "銀行戶口 / 扣賬卡"
+      },
+      {
+        "value": "balance",
+        "label": "戶口結餘（扣銀包）"
+      }
+    ],
+    "bridges": [
+      {
+        "value": "none",
+        "label": "不需要"
+      },
+      {
+        "value": "alipay",
+        "label": "經 Alipay"
+      },
+      {
+        "value": "apple_wallet",
+        "label": "經 Apple Wallet"
+      }
+    ]
+  },
   "activeTab": "settings",
   "selectedCatFilter": "ALL",
   "selectedSubCatFilter": "ALL",
@@ -37,8 +93,8 @@
     "lastDismissedDate": ""
   },
   "backupMeta": {
-    "lastSavedAt": "2026-12-16 15:48:43",
-    "lastExportedAt": "2026-12-16 15:48:43",
+    "lastSavedAt": "2026-12-16 19:53:23",
+    "lastExportedAt": "2026-12-16 19:53:23",
     "lastImportedAt": ""
   },
   "urlLock": {
@@ -2603,5 +2659,5 @@
     "AUD": 5.0442
   },
   "fxLastSyncDate": "2026-12-16",
-  "fxLastSyncAt": "2026-12-16T07:48:32.656Z"
+  "fxLastSyncAt": "2026-12-16T11:53:13.283Z"
 }
