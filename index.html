@@ -4406,11 +4406,17 @@ document.addEventListener('click',function(event){
             const mems = Array.isArray(tx.split.members) && tx.split.members.length >= cnt ? tx.split.members.slice(0, cnt) : Array.from({ length: cnt }, (_, i) => (i === 0 ? '我' : '旅伴 ' + (i + 1)));
             const pIdx = Math.min(cnt - 1, Math.max(0, Number(tx.split.payerIndex) || 0));
             const pName = mems[pIdx] || tx.split.payerName || '我';
-            const per = tx.split.perPerson || ((Number(tx.amount) || 0) / cnt);
+            const freeMap = (tx.split.freeMap && typeof tx.split.freeMap === 'object') ? tx.split.freeMap : {};
+            const freeCnt = mems.filter((m, mi) => freeMap[(m || '').trim() || ('成員' + (mi + 1))]).length;
+            const payCnt = Math.max(1, cnt - freeCnt);
+            const per = (Number(tx.amount) || 0) / payCnt;
             const paidMap = (tx.split.paidMap && typeof tx.split.paidMap === 'object') ? tx.split.paidMap : {};
             const wLabel = (wallet ? wallet.name : '錢包') + ' › ' + (subWallet ? subWallet.name : '預設');
             const pills = mems.map((m, mi) => {
               const mKey = (m || '').trim() || ('成員' + (mi + 1));
+              if (freeMap[mKey]) {
+                return `<span class="tag" style="background:#fce7f3;color:#be185d;">🎂 ${escapeHtml(mKey)} 生日免費 $0</span>`;
+              }
               if (mi === pIdx) {
                 return `<span class="tag" style="background:#dcfce7;color:#166534;">👤 ${escapeHtml(mKey)} 自付(已由 ${escapeHtml(wLabel)} 扣款) ${state.hideAmounts ? '****' : fmtHKD(per)}</span>`;
               }
@@ -4480,13 +4486,16 @@ document.addEventListener('click',function(event){
         : Array.from({ length: count }, (_, i) => (ledger.splitMembers && ledger.splitMembers[i]) || ('旅伴 ' + (i + 1)));
       const payerIdx = Math.min(count - 1, Math.max(0, Number(tx.split.payerIndex) || 0));
       const payerName = (members[payerIdx] || tx.split.payerName || '我').trim() || '我';
-      const share = amt / count;
+      const freeMap = (tx.split.freeMap && typeof tx.split.freeMap === 'object') ? tx.split.freeMap : {};
+      const freeCnt = members.filter((m, mi) => freeMap[(m || '').trim() || ('成員' + (mi + 1))]).length;
+      const payCnt = Math.max(1, count - freeCnt);
+      const share = amt / payCnt;
       totalSplitAmt += amt;
       const wObj = (ledger.wallets || []).find(w => w.id === tx.walletId);
       const swObj = wObj ? (wObj.subs || []).find(sw => sw.id === tx.subWalletId) : null;
       const payFromLabel = (wObj ? wObj.name : '錢包') + ' › ' + (swObj ? swObj.name : '預設');
       if (!selfDeductMap[payerName]) selfDeductMap[payerName] = { total: 0, sources: new Set() };
-      selfDeductMap[payerName].total += share;
+      if (!freeMap[payerName]) selfDeductMap[payerName].total += share;
       selfDeductMap[payerName].sources.add(payFromLabel);
 
       if (!personStats[payerName]) personStats[payerName] = { spent: 0, prepaid: 0, unpaidOwed: 0, paidBack: 0 };
@@ -4496,6 +4505,7 @@ document.addEventListener('click',function(event){
         const key = (m || '').trim() || ('成員' + (mi + 1));
         allMemberSet.add(key);
         if (!personStats[key]) personStats[key] = { spent: 0, prepaid: 0, unpaidOwed: 0, paidBack: 0 };
+        if (freeMap[key]) return;
         personStats[key].spent += share;
         if (mi === payerIdx) return;
         const pk = key + '=>' + payerName;
@@ -7792,15 +7802,24 @@ document.addEventListener('click',function(event){
                 </div>
                 <label style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;font-weight:800;color:#1e293b;cursor:pointer;white-space:nowrap;">
                   <input type="checkbox" class="ocr-split-chk" data-idx="${idx}" ${p.splitEnabled ? 'checked' : ''} style="width:14px;height:14px;" />
-                  <span>👥 拆分賬單</span>
-                  <input type="number" min="2" max="20" class="form-input ocr-split-count" data-idx="${idx}" value="${splitCount}" style="width:44px;min-height:32px;padding:2px 4px;font-size:12.5px;text-align:center;" />
-                  <span>人</span>
+                  <span>👥 拆分</span>
+                  <select class="form-select ocr-split-count" data-idx="${idx}" style="width:auto;min-width:60px;min-height:30px;padding:3px 6px;font-size:12.5px;">
+                    ${Array.from({ length: 19 }, (_, ni) => {
+                      const n = ni + 2;
+                      return `<option value="${n}" ${n === splitCount ? 'selected' : ''}>${n} 人</option>`;
+                    }).join('')}
+                  </select>
                 </label>
               </div>
-              ${p.splitEnabled ? `
+              ${p.splitEnabled ? (() => {
+                const freeMap = (p.splitFree && typeof p.splitFree === 'object') ? p.splitFree : {};
+                const freeCnt = Array.from({ length: splitCount }, (_, si) => freeMap[si] ? 1 : 0).reduce((a, b) => a + b, 0);
+                const payCnt = Math.max(1, splitCount - freeCnt);
+                const perPayAmt = ((Number(p.amount) || 0) / payCnt).toFixed(2);
+                return `
                 <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;">
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;flex-wrap:nowrap;">
-                    <span style="font-size:11px;font-weight:800;color:#475569;white-space:nowrap;">👥 分賬成員</span>
+                    <span style="font-size:11px;font-weight:800;color:#475569;white-space:nowrap;">👥 分賬成員（可點選 🎂 生日免費）</span>
                     <button type="button" class="btn-outline" data-action="save-ocr-fav-split" data-idx="${idx}" style="padding:2px 8px;font-size:10px;border-color:#f59e0b;color:#b45309;background:#fffbeb;min-height:24px;flex-shrink:0;margin-left:auto;white-space:nowrap;">⭐ 設為常用</button>
                   </div>
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
@@ -7812,13 +7831,26 @@ document.addEventListener('click',function(event){
                     ${favList.length ? `<button type="button" class="btn-primary" data-action="apply-ocr-fav-split" data-idx="${idx}" style="padding:2px 8px;font-size:10px;min-height:24px;flex-shrink:0;margin-left:auto;white-space:nowrap;">⭐ 套用常用</button>` : ''}
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
-                    ${Array.from({ length: splitCount }, (_, si) => `<input type="text" class="form-input ocr-split-member-inp" data-idx="${idx}" data-midx="${si}" value="${escapeHtml(p.splitMembers[si] || '')}" placeholder="成員 ${si + 1}" style="height:32px;min-height:32px;padding:0 8px;font-size:12.5px;" />`).join('')}
+                    ${Array.from({ length: splitCount }, (_, si) => {
+                      const isFree = Boolean(freeMap[si]);
+                      return `
+                        <div style="display:flex;flex-direction:column;gap:3px;">
+                          <input type="text" class="form-input ocr-split-member-inp" data-idx="${idx}" data-midx="${si}" value="${escapeHtml(p.splitMembers[si] || '')}" placeholder="成員 ${si + 1}" style="height:32px;min-height:32px;padding:0 8px;font-size:12.5px;${isFree ? 'border-color:#f472b6;background:#fdf2f8;' : ''}" />
+                          <button type="button" data-action="toggle-ocr-split-free" data-idx="${idx}" data-midx="${si}"
+                            style="border:1px solid ${isFree ? '#f472b6' : '#cbd5e1'};background:${isFree ? '#fce7f3' : '#ffffff'};color:${isFree ? '#be185d' : '#64748b'};border-radius:999px;padding:2px 6px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                            ${isFree ? '🎂 生日免費 $0' : '🎂 生日免費'}
+                          </button>
+                        </div>
+                      `;
+                    }).join('')}
                   </div>
                   <div style="margin-top:6px;font-size:11px;font-weight:700;color:#64748b;text-align:left;">
-                    💡 每人 HK$${((Number(p.amount) || 0) / splitCount).toFixed(2)} · 自動入 Travel 結算
+                    ${freeCnt > 0
+                      ? `🎂 壽星免費 ${freeCnt} 人（$0）· 其餘 ${payCnt} 人每人 HK$${perPayAmt} · 自動入 Travel 結算`
+                      : `💡 每人 HK$${perPayAmt} · 自動入 Travel 結算`}
                   </div>
-                </div>
-              ` : ''}
+                </div>`;
+              })() : ''}
             </div>`;
         })()}
         <div class="form-group" style="margin-bottom:0;">
@@ -9179,6 +9211,17 @@ document.addEventListener('click',function(event){
         }
         return;
       }
+      if (action === 'toggle-ocr-split-free') {
+        const idx = parseInt(target.dataset.idx, 10);
+        const mi = parseInt(target.dataset.midx, 10);
+        const item = ocrDraftItems[idx];
+        if (item && item.parsed && !isNaN(mi)) {
+          if (!item.parsed.splitFree || typeof item.parsed.splitFree !== 'object') item.parsed.splitFree = {};
+          item.parsed.splitFree[mi] = !item.parsed.splitFree[mi];
+          renderOcrDraftList();
+        }
+        return;
+      }
       if (action === 'pick-ocr-fav-person') {
         const idx = parseInt(target.dataset.idx, 10);
         const nm = target.dataset.name || '';
@@ -9390,23 +9433,38 @@ document.addEventListener('click',function(event){
             paymentDetail: (item.parsed && item.parsed.paymentDetail) || (reParsed && reParsed.paymentDetail) || '',
             splitEnabled: Boolean(item.parsed && item.parsed.splitEnabled),
             splitCount: (item.parsed && item.parsed.splitEnabled) ? (item.parsed.splitCount || 3) : 1,
-            splitPerPerson: (item.parsed && item.parsed.splitEnabled) ? (Math.round((finalAmt / (item.parsed.splitCount || 3)) * 100) / 100) : 0,
-            split: (item.parsed && item.parsed.splitEnabled) ? {
-              enabled: true,
-              count: item.parsed.splitCount || 3,
-              payerIndex: 0,
-              members: Array.from({ length: item.parsed.splitCount || 3 }, (_, si) => {
+            splitPerPerson: (item.parsed && item.parsed.splitEnabled) ? (() => {
+              const cnt = item.parsed.splitCount || 3;
+              const fm = (item.parsed.splitFree && typeof item.parsed.splitFree === 'object') ? item.parsed.splitFree : {};
+              const fc = Array.from({ length: cnt }, (_, si) => fm[si] ? 1 : 0).reduce((a, b) => a + b, 0);
+              return Math.round((finalAmt / Math.max(1, cnt - fc)) * 100) / 100;
+            })() : 0,
+            split: (item.parsed && item.parsed.splitEnabled) ? (() => {
+              const cnt = item.parsed.splitCount || 3;
+              const fm = (item.parsed.splitFree && typeof item.parsed.splitFree === 'object') ? item.parsed.splitFree : {};
+              const freeMap = {};
+              const mems = Array.from({ length: cnt }, (_, si) => {
                 const inp = document.querySelector('.ocr-split-member-inp[data-idx="' + origIdx + '"][data-midx="' + si + '"]');
                 const mName = (inp && inp.value.trim()) || (item.parsed.splitMembers && item.parsed.splitMembers[si]) || (si === 0 ? '我' : '旅伴 ' + (si + 1));
+                if (fm[si]) freeMap[mName] = true;
                 if (mName && mName !== '我' && mName !== '成員' && !/^旅伴\s*\d+$/.test(mName) && Array.isArray(ledger.accounts) && !ledger.accounts.includes(mName)) {
                   const tIdx = ledger.accounts.indexOf('Travel');
                   const insAt = tIdx >= 0 ? tIdx : ledger.accounts.length;
                   ledger.accounts.splice(insAt, 0, mName);
                 }
                 return mName;
-              }),
-              perPerson: Math.round((finalAmt / (item.parsed.splitCount || 3)) * 100) / 100
-            } : null,
+              });
+              const fc = mems.filter(mn => freeMap[mn]).length;
+              const payCnt = Math.max(1, cnt - fc);
+              return {
+                enabled: true,
+                count: cnt,
+                payerIndex: 0,
+                members: mems,
+                freeMap,
+                perPerson: Math.round((finalAmt / payCnt) * 100) / 100
+              };
+            })() : null,
             note: maskSensitiveData(finalRaw || '圖片識別導入'),
             photos: (state.ocrSkipSavePhoto !== false) ? [] : [{
               title: finalTitle,
@@ -10841,7 +10899,7 @@ document.addEventListener('click',function(event){
           }
         }
       }
-      if (!e.target.classList.contains('ocr-split-count')) renderOcrDraftList();
+      renderOcrDraftList();
       return;
     }
     if (e.target.id === 'walletMainDropdown') {
