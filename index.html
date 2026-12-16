@@ -1746,6 +1746,41 @@ document.addEventListener('click',function(event){
     border-radius: 20px !important;
     border: 1px solid var(--border) !important;
   }
+  select:not([data-native-select="1"]) {
+    pointer-events: none;
+  }
+  .custom-select-row {
+    width: 100%;
+    text-align: left;
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .custom-select-row .cs-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .custom-select-row.even { background: #ffffff; }
+  .custom-select-row.odd { background: #f1f5f9; }
+  .custom-select-row.selected { background: #dbeafe !important; color: #1d4ed8 !important; font-weight: 900; }
+  body.theme-dark .custom-select-row { color: #f1f5f9; border-bottom-color: #334155; }
+  body.theme-dark .custom-select-row.even { background: #1e293b; }
+  body.theme-dark .custom-select-row.odd { background: #0f172a; }
+  body.theme-dark .custom-select-row.selected { background: #1e3a8a !important; color: #93c5fd !important; }
 </style>
 <script id="embeddedLocksScript">window.__EMBEDDED_LOCKS__={"urlLock":{"enabled":false,"passcode":""},"adminLock":{"enabled":false,"passcode":"","scope":"app"}};</script></head>
 <body>
@@ -1763,7 +1798,7 @@ document.addEventListener('click',function(event){
     <div class="brand-left">
       <button type="button" class="ledger-btn" data-action="open-ledger-modal">
         <span id="activeLedgerAvatar" style="display:inline-flex;align-items:center;border-radius:6px;overflow:hidden;"><span style="font-size:10px;line-height:1;">📒</span></span>
-        <span id="activeLedgerName">Ledger</span> ▾
+        <span id="activeLedgerName">Ledger A</span> ▾
       </button>
     </div>
     <div class="status-settings-group">
@@ -1954,48 +1989,48 @@ document.addEventListener('click',function(event){
         </details>
 
         <details class="card" style="padding:12px;margin-bottom:10px;">
-          <summary style="font-size:13px;font-weight:900;cursor:pointer;">💱 匯率表與各簽賬渠道差價（1¥=1.1687）</summary>
+          <summary style="font-size:13px;font-weight:900;cursor:pointer;">💱 匯率表與各簽賬渠道差價（100¥=116.80）</summary>
           <div style="margin-top:10px;">
             
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇨🇳 人民幣 RMB</span>
-                  <span style="font-weight:900;color:var(--primary);">1 RMB = HK$1.1687</span>
+                  <span style="font-weight:900;color:var(--primary);">100 RMB = HK$116.80</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇯🇵 日圓 JPY</span>
-                  <span style="font-weight:900;color:var(--primary);">1 JPY = HK$0.0484</span>
+                  <span style="font-weight:900;color:var(--primary);">100 JPY = HK$4.84</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇹🇼 台幣 TWD</span>
-                  <span style="font-weight:900;color:var(--primary);">1 TWD = HK$0.2369</span>
+                  <span style="font-weight:900;color:var(--primary);">100 TWD = HK$23.67</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇰🇷 韓元 KRW</span>
-                  <span style="font-weight:900;color:var(--primary);">1 KRW = HK$0.0059</span>
+                  <span style="font-weight:900;color:var(--primary);">100 KRW = HK$0.58</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇹🇭 泰銖 THB</span>
-                  <span style="font-weight:900;color:var(--primary);">1 THB = HK$0.2299</span>
+                  <span style="font-weight:900;color:var(--primary);">100 THB = HK$23.06</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇺🇸 美元 USD</span>
-                  <span style="font-weight:900;color:var(--primary);">1 USD = HK$7.8328</span>
+                  <span style="font-weight:900;color:var(--primary);">100 USD = HK$783.42</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇪🇺 歐元 EUR</span>
-                  <span style="font-weight:900;color:var(--primary);">1 EUR = HK$8.4189</span>
+                  <span style="font-weight:900;color:var(--primary);">100 EUR = HK$842.39</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇬🇧 英鎊 GBP</span>
-                  <span style="font-weight:900;color:var(--primary);">1 GBP = HK$10.0719</span>
+                  <span style="font-weight:900;color:var(--primary);">100 GBP = HK$1005.90</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇸🇬 新加坡元 SGD</span>
-                  <span style="font-weight:900;color:var(--primary);">1 SGD = HK$6.0307</span>
+                  <span style="font-weight:900;color:var(--primary);">100 SGD = HK$602.47</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇦🇺 澳元 AUD</span>
-                  <span style="font-weight:900;color:var(--primary);">1 AUD = HK$5.065</span>
+                  <span style="font-weight:900;color:var(--primary);">100 AUD = HK$504.42</span>
                 </div>
             <button type="button" class="btn-outline" style="width:100%;margin-top:10px;font-size:12px;" data-action="open-settings-detail" data-sec="rmb">⚙️ 修改基準匯率與渠道加成 % ›</button>
           </div>
@@ -2400,7 +2435,7 @@ document.addEventListener('click',function(event){
           saveState();
           renderAll();
           const inp = document.getElementById('setRmbRateInput');
-          if (inp) inp.value = getRmbRate();
+          if (inp) inp.value = (getRmbRate() * 100).toFixed(2);
         }
         return changed;
       })
@@ -3443,6 +3478,18 @@ document.addEventListener('click',function(event){
       }
     });
     syncWalletsStructureToAllLedgers(parsed.ledgers[0], parsed.ledgers);
+    let maxConfiguredIdx = 0;
+    parsed.ledgers.forEach((ld, idx) => {
+      if (!ld) return;
+      const isDefaultName = !ld.name || /^Ledger [A-J]( \(備用\))?$/.test(ld.name) || ld.name === '主賬戶';
+      const hasTx = Array.isArray(ld.transactions) && ld.transactions.length > 0;
+      if (!isDefaultName || hasTx) maxConfiguredIdx = Math.max(maxConfiguredIdx, idx);
+    });
+    if (!parsed.visibleLedgerCount || parsed.visibleLedgerCount < 1) {
+      parsed.visibleLedgerCount = Math.max(1, maxConfiguredIdx + 1);
+    } else if (maxConfiguredIdx + 1 > parsed.visibleLedgerCount) {
+      parsed.visibleLedgerCount = Math.min(parsed.ledgers.length, maxConfiguredIdx + 1);
+    }
     if (!parsed.dailyReminder) parsed.dailyReminder = { enabled: true, hour: 23, minute: 0, lastDismissedDate: '' };
     if (!parsed.brandTitle || parsed.brandTitle === '記賬Pro' || parsed.brandTitle === '記賬 Pro' || parsed.brandTitle === '自動記賬' || parsed.brandTitle === '手機記賬簿專業版' || parsed.brandTitle === 'PhoneLedger Pro') parsed.brandTitle = 'Phone Ledger Pro';
     if (!parsed.titleFontStyle) parsed.titleFontStyle = 'editorial';
@@ -4068,7 +4115,7 @@ document.addEventListener('click',function(event){
     const isTravel = ledger.activeAccount === 'Travel';
     const avEl = document.getElementById('activeLedgerAvatar');
     if (avEl) avEl.innerHTML = isTravel ? '✈️' : renderAvatarHtml(ledger.avatar, '📒', 18);
-    document.getElementById('activeLedgerName').textContent = isTravel ? (masterName + ' · Travel') : masterName;
+    document.getElementById('activeLedgerName').textContent = isTravel ? 'Travel' : (ledger.name || masterName);
     const brandEl = document.getElementById('brandTitle');
     if (brandEl) {
       brandEl.textContent = masterName + ' · ' + (state.brandTitle || 'Phone Ledger Pro');
@@ -4621,7 +4668,7 @@ document.addEventListener('click',function(event){
         </details>
 
         <details class="card" style="padding:12px;margin-bottom:10px;">
-          <summary style="font-size:13px;font-weight:900;cursor:pointer;">💱 匯率表與各簽賬渠道差價（1¥=${getRmbRate()}）</summary>
+          <summary style="font-size:13px;font-weight:900;cursor:pointer;">💱 匯率表與各簽賬渠道差價（100¥=${(getRmbRate() * 100).toFixed(2)}）</summary>
           <div style="margin-top:10px;">
             ${Object.keys(TRAVEL_CURRENCY_MAP).filter(c => c !== 'HKD').map(code => {
               const info = TRAVEL_CURRENCY_MAP[code];
@@ -4629,7 +4676,7 @@ document.addEventListener('click',function(event){
               return `
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">${info.label}</span>
-                  <span style="font-weight:900;color:var(--primary);">1 ${code} = HK$${rate}</span>
+                  <span style="font-weight:900;color:var(--primary);">100 ${code} = HK$${(rate * 100).toFixed(2)}</span>
                 </div>`;
             }).join('')}
             <button type="button" class="btn-outline" style="width:100%;margin-top:10px;font-size:12px;" data-action="open-settings-detail" data-sec="rmb">⚙️ 修改基準匯率與渠道加成 % ›</button>
@@ -5660,7 +5707,7 @@ document.addEventListener('click',function(event){
         <div class="ios-scroll-body">
           <div class="pro-bento-grid">
             ${renderTile('appearance', themeLabel)}
-            ${renderTile('rmb', '1¥=' + getRmbRate())}
+            ${renderTile('rmb', '100¥=' + (getRmbRate() * 100).toFixed(2))}
             ${renderTile('wallets', totalSubWallets + ' 個戶口')}
             ${renderTile('accounts', ledger.name)}
             ${renderTile('categories', ledger.categories.length + ' 類')}
@@ -6008,30 +6055,30 @@ document.addEventListener('click',function(event){
           ${state.fxLastSyncDate ? `<div style="margin-top:3px;color:#047857;font-weight:700;">🟢 上次自動／即時同步：${escapeHtml(state.fxLastSyncDate)}（已涵蓋 RMB 及旅遊外幣）</div>` : ''}
         </div>
         <div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:6px;align-items:center;margin-bottom:10px;">
-          <span style="font-size:12px;font-weight:800;white-space:nowrap;">基準 1¥=</span>
-          <input type="number" step="0.001" class="form-input setting-watch" id="setRmbRateInput" value="${getRmbRate()}" style="min-height:34px;padding:5px 7px;text-align:center;" />
+          <span style="font-size:12px;font-weight:800;white-space:nowrap;">基準 100¥=</span>
+          <input type="number" step="0.01" class="form-input setting-watch" id="setRmbRateInput" value="${(getRmbRate() * 100).toFixed(2)}" style="min-height:34px;padding:5px 7px;text-align:center;" />
           <span style="font-size:12px;font-weight:800;white-space:nowrap;">HK$</span>
           <button type="button" class="btn-outline" style="font-size:11px;padding:7px 8px;white-space:nowrap;" data-action="fetch-live-rmb-rate">🔄 即時</button>
           <button type="button" class="btn-green" style="font-size:11px;padding:7px 10px;white-space:nowrap;" data-action="save-rmb-rate">儲存</button>
         </div>
         <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;max-height:46vh;overflow-y:auto;">
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) 62px 72px;gap:6px;font-size:10px;font-weight:800;color:#64748b;padding-bottom:4px;border-bottom:1px solid #e2e8f0;">
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 62px 76px;gap:6px;font-size:10px;font-weight:800;color:#64748b;padding-bottom:4px;border-bottom:1px solid #e2e8f0;">
             <span>簽賬渠道 / 子戶口</span>
             <span style="text-align:center;">加成 %</span>
-            <span style="text-align:center;">固定匯率</span>
+            <span style="text-align:center;">固定匯率(百)</span>
           </div>
-          ${ledger.wallets.map(w => w.subs.map(sw => {
+          ${ledger.wallets.map(w => w.subs.map((sw, swIdx) => {
             const sp = getSubWalletSpreadPct(sw.id);
             const eff = getEffectiveRmbRate(sw.id);
-            const customVal = (sw.rmbCustomRate && Number(sw.rmbCustomRate) > 0) ? Number(sw.rmbCustomRate) : '';
+            const customVal = (sw.rmbCustomRate && Number(sw.rmbCustomRate) > 0) ? (Number(sw.rmbCustomRate) * 100).toFixed(2) : '';
             return `
-              <div style="display:grid;grid-template-columns:minmax(0,1fr) 62px 72px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #e2e8f0;font-size:11px;">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 62px 76px;gap:6px;align-items:center;padding:5px 6px;border-radius:6px;background:${swIdx % 2 === 0 ? '#ffffff' : '#f1f5f9'};font-size:11px;">
                 <div style="min-width:0;">
                   <div style="font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(sw.name)}</div>
-                  <div style="font-size:10px;color:#2563eb;font-weight:700;">1¥ = HK$${eff.toFixed(4)}</div>
+                  <div style="font-size:10px;color:#2563eb;font-weight:700;">100¥ = HK$${(eff * 100).toFixed(2)}</div>
                 </div>
                 <input type="number" step="0.05" class="form-input setting-watch set-sw-spread" data-walletid="${w.id}" data-subwalletid="${sw.id}" value="${sp}" style="min-height:30px;padding:4px 5px;font-size:11px;text-align:center;" />
-                <input type="number" step="0.0001" class="form-input setting-watch set-sw-customrate" data-walletid="${w.id}" data-subwalletid="${sw.id}" value="${customVal}" placeholder="自動" style="min-height:30px;padding:4px 5px;font-size:11px;text-align:center;" />
+                <input type="number" step="0.01" class="form-input setting-watch set-sw-customrate" data-walletid="${w.id}" data-subwalletid="${sw.id}" value="${customVal}" placeholder="自動" style="min-height:30px;padding:4px 5px;font-size:11px;text-align:center;" />
               </div>
             `;
           }).join('')).join('')}
@@ -6162,8 +6209,17 @@ document.addEventListener('click',function(event){
           <span style="min-width:0;flex:1;line-height:1.35;">💰 錢包、子戶口頭像與初始結餘<br><span style="font-size:11px;font-weight:700;color:#64748b;">（即時同步）</span></span>
           <button type="button" class="btn-primary" style="padding:5px 10px;font-size:10.5px;white-space:nowrap;flex-shrink:0;" data-action="add-main-wallet">+ 新增錢包類型</button>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:7px 10px;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;">
+            ${renderAvatarHtml(ledger.avatar, '📒', 24)}
+            <span style="font-size:12px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">當前戶口：${escapeHtml(ledger.name)}</span>
+          </div>
+          <select class="form-select" id="setWalletsSwitchLedgerSelect" style="width:auto;min-width:110px;max-width:155px;min-height:32px;padding:4px 8px;font-size:11.5px;font-weight:800;flex-shrink:0;">
+            ${state.ledgers.slice(0, state.visibleLedgerCount).map((ld, idx) => `<option value="${idx}" ${idx === state.activeLedgerIndex ? 'selected' : ''}>🔄 ${escapeHtml(ld.name)}</option>`).join('')}
+          </select>
+        </div>
         <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;margin-bottom:10px;">
-          <label class="form-label" style="font-size:11.5px;color:#92400e;margin-bottom:4px;">⭐ 常用付款戶口（可直選，或用 ↑↓ 排到第 1 位即自動預設）</label>
+          <label class="form-label" style="font-size:11.5px;color:#92400e;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">⭐ 常用付款戶口（可直選，或 ↑↓ 排第 1 位）</label>
           <select class="form-select" id="setFavoriteWalletSelect" style="font-size:12px;min-height:36px;">
             <option value="" ${!ledger.favoriteSubWalletId ? 'selected' : ''}>— 自動（不指定）—</option>
             ${ledger.wallets.map(w => (w.subs || []).map(s => `<option value="${s.id}" ${ledger.favoriteSubWalletId === s.id ? 'selected' : ''}>${escapeHtml(w.name)} › ${escapeHtml(s.name)}</option>`).join('')).join('')}
@@ -6173,46 +6229,46 @@ document.addEventListener('click',function(event){
           可點擊頭像更換相片或圖示，並直接修改各子戶口名稱及初始結餘，按下儲存後會同步更新「錢包戶口」同所有單據選項：
         </div>
         ${ledger.wallets.map((w, wIdx) => `
-          <div style="margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e2e8f0;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:6px;">
-              <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0;">
+          <div style="margin-bottom:8px;padding:7px 8px;border:1px solid #cbd5e1;border-radius:10px;background:${wIdx % 2 === 0 ? '#ffffff' : '#f1f5f9'};">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;gap:5px;padding:5px 7px;border-radius:8px;background:${wIdx % 2 === 0 ? '#eff6ff' : '#e2e8f0'};">
+              <div style="display:flex;align-items:center;gap:5px;flex:1;min-width:0;">
                 <button type="button" class="wallet-avatar-mini" title="更換主錢包圖像/相片"
                         data-action="open-avatar-picker" data-kind="wallet" data-id1="${w.id}" data-return="settings">
-                  ${renderAvatarHtml(w.avatar, getWalletDefaultEmoji(w.name), 28)}
+                  ${renderAvatarHtml(w.avatar, getWalletDefaultEmoji(w.name), 26)}
                 </button>
                 <input type="text" class="form-input setting-watch set-mainw-name-input"
-                       style="flex:1;min-width:0;padding:5px 8px;font-size:12px;font-weight:800;"
+                       style="flex:1;min-width:0;padding:4px 7px;font-size:12px;font-weight:800;min-height:32px;"
                        data-walletid="${w.id}"
                        value="${escapeHtml(w.name)}" />
               </div>
               <div style="display:flex;align-items:center;gap:3px;flex-shrink:0;">
-                <div style="width:46px;display:flex;justify-content:flex-end;gap:3px;flex-shrink:0;">
-                  ${wIdx > 0 ? `<button type="button" class="btn-outline" style="padding:3px 6px;font-size:10px;" title="上移" data-action="move-main-wallet" data-walletid="${w.id}" data-dir="-1">↑</button>` : ''}
-                  ${wIdx < ledger.wallets.length - 1 ? `<button type="button" class="btn-outline" style="padding:3px 6px;font-size:10px;" title="下移" data-action="move-main-wallet" data-walletid="${w.id}" data-dir="1">↓</button>` : ''}
+                <div style="width:44px;display:flex;justify-content:flex-end;gap:2px;flex-shrink:0;">
+                  ${wIdx > 0 ? `<button type="button" class="btn-outline" style="padding:3px 5px;font-size:10px;" title="上移" data-action="move-main-wallet" data-walletid="${w.id}" data-dir="-1">↑</button>` : ''}
+                  ${wIdx < ledger.wallets.length - 1 ? `<button type="button" class="btn-outline" style="padding:3px 5px;font-size:10px;" title="下移" data-action="move-main-wallet" data-walletid="${w.id}" data-dir="1">↓</button>` : ''}
                 </div>
-                <button type="button" class="btn-outline" style="padding:3px 8px;font-size:10px;white-space:nowrap;" data-action="add-sub-wallet" data-walletid="${w.id}">+ 子戶口</button>
-                ${ledger.wallets.length > 1 ? `<button type="button" class="btn-red" style="padding:3px 7px;font-size:10px;" title="刪除主錢包" data-action="del-main-wallet" data-walletid="${w.id}">🗑️</button>` : ''}
+                <button type="button" class="btn-outline" style="padding:3px 7px;font-size:10px;white-space:nowrap;" data-action="add-sub-wallet" data-walletid="${w.id}">+ 子戶口</button>
+                ${ledger.wallets.length > 1 ? `<button type="button" class="btn-red" style="padding:3px 6px;font-size:10px;" title="刪除主錢包" data-action="del-main-wallet" data-walletid="${w.id}">🗑️</button>` : ''}
               </div>
             </div>
             ${w.subs.map((s, sIdx) => `
-              <div style="display:flex;align-items:center;gap:5px;margin-bottom:6px;">
+              <div style="display:flex;align-items:center;gap:4px;flex-wrap:nowrap;margin-bottom:4px;padding:4px 6px;border-radius:7px;background:${sIdx % 2 === 0 ? '#ffffff' : '#e8eef5'};">
                 <button type="button" class="wallet-avatar-mini" title="更換頭像"
                         data-action="open-avatar-picker" data-kind="subwallet" data-id1="${w.id}" data-id2="${s.id}" data-return="settings">
-                  ${renderAvatarHtml(s.avatar, getWalletDefaultEmoji(w.name), 28, s.name)}
+                  ${renderAvatarHtml(s.avatar, getWalletDefaultEmoji(w.name), 26, s.name)}
                 </button>
                 <input type="text" class="form-input setting-watch set-subw-name-input"
-                       style="flex:1;min-width:0;padding:6px 8px;font-size:12px;"
+                       style="flex:1;min-width:0;padding:5px 7px;font-size:12px;min-height:32px;"
                        data-walletid="${w.id}" data-subwalletid="${s.id}"
                        value="${escapeHtml(s.name)}" />
                 <input type="number" step="0.01" class="form-input setting-watch set-bal-input"
-                       style="width:66px;padding:6px 6px;font-size:12px;text-align:center;flex-shrink:0;"
+                       style="width:62px;padding:5px 5px;font-size:12px;text-align:center;flex-shrink:0;min-height:32px;"
                        data-walletid="${w.id}" data-subwalletid="${s.id}"
                        value="${Number(s.initialBalance) || 0}" />
-                <div style="width:46px;display:flex;justify-content:flex-end;gap:3px;flex-shrink:0;">
-                  ${sIdx > 0 ? `<button type="button" class="btn-outline" style="padding:6px 6px;font-size:10px;" title="上移排位（第1位為預設）" data-action="move-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}" data-dir="-1">↑</button>` : ''}
-                  ${sIdx < w.subs.length - 1 ? `<button type="button" class="btn-outline" style="padding:6px 6px;font-size:10px;" title="下移排位" data-action="move-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}" data-dir="1">↓</button>` : ''}
+                <div style="width:44px;display:flex;justify-content:flex-end;gap:2px;flex-shrink:0;">
+                  ${sIdx > 0 ? `<button type="button" class="btn-outline" style="padding:5px 5px;font-size:10px;" title="上移排位（第1位為預設）" data-action="move-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}" data-dir="-1">↑</button>` : ''}
+                  ${sIdx < w.subs.length - 1 ? `<button type="button" class="btn-outline" style="padding:5px 5px;font-size:10px;" title="下移排位" data-action="move-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}" data-dir="1">↓</button>` : ''}
                 </div>
-                <button type="button" class="btn-red" style="padding:6px 7px;font-size:11px;flex-shrink:0;" title="刪除子戶口" data-action="del-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}">🗑️</button>
+                <button type="button" class="btn-red" style="padding:5px 6px;font-size:10.5px;flex-shrink:0;" title="刪除子戶口" data-action="del-sub-wallet" data-walletid="${w.id}" data-subwalletid="${s.id}">🗑️</button>
               </div>
             `).join('')}
           </div>
@@ -8216,10 +8272,13 @@ document.addEventListener('click',function(event){
             }
           }
         });
+        const mbSave = document.querySelector('#modalBackdrop .modal-box');
+        const prevScrollSave = mbSave ? mbSave.scrollTop : 0;
         syncWalletsStructureToAllLedgers(curLedger(), state.ledgers);
         saveState('✅ 已同步全部錢包名稱與初始結餘');
         openSettingsModal('wallets');
         renderAll();
+        requestAnimationFrame(() => { const mb2 = document.querySelector('#modalBackdrop .modal-box'); if (mb2) mb2.scrollTop = prevScrollSave; });
         return;
       }
       if (action === 'del-main-wallet') {
@@ -8230,11 +8289,14 @@ document.addEventListener('click',function(event){
         }
         const idx = ledger.wallets.findIndex(x => x.id === wid);
         if (idx >= 0) {
+          const mbDelM = document.querySelector('#modalBackdrop .modal-box');
+          const prevScrollDelM = mbDelM ? mbDelM.scrollTop : 0;
           const removed = ledger.wallets.splice(idx, 1)[0];
           syncWalletsStructureToAllLedgers(ledger, state.ledgers);
           saveState('🗑️ 已刪除主錢包「' + (removed ? removed.name : '') + '」');
           openSettingsModal('wallets');
           renderAll();
+          requestAnimationFrame(() => { const mb2 = document.querySelector('#modalBackdrop .modal-box'); if (mb2) mb2.scrollTop = prevScrollDelM; });
         }
         return;
       }
@@ -8291,11 +8353,14 @@ document.addEventListener('click',function(event){
           }
           const sIdx = w.subs.findIndex(x => x.id === swid);
           if (sIdx >= 0) {
+            const mbDelS = document.querySelector('#modalBackdrop .modal-box');
+            const prevScrollDelS = mbDelS ? mbDelS.scrollTop : 0;
             const removed = w.subs.splice(sIdx, 1)[0];
             syncWalletsStructureToAllLedgers(ledger, state.ledgers);
             saveState('🗑️ 已刪除子戶口「' + (removed ? removed.name : '') + '」');
             openSettingsModal('wallets');
             renderAll();
+            requestAnimationFrame(() => { const mb2 = document.querySelector('#modalBackdrop .modal-box'); if (mb2) mb2.scrollTop = prevScrollDelS; });
           }
         }
         return;
@@ -8317,9 +8382,9 @@ document.addEventListener('click',function(event){
         const inp = document.getElementById('setRmbRateInput');
         const val = parseFloat(inp ? inp.value : '');
         if (val > 0) {
-          state.rmbToHkdRate = Math.round(val * 10000) / 10000;
+          state.rmbToHkdRate = Math.round((val / 100) * 10000) / 10000;
           state.fxManualOverrideDate = getTodayDateStr();
-          saveState('💱 已儲存人民幣匯率：1 RMB = ' + state.rmbToHkdRate + ' HK$');
+          saveState('💱 已儲存人民幣匯率：100 RMB = ' + (state.rmbToHkdRate * 100).toFixed(2) + ' HK$');
         } else {
           showToast('請輸入有效匯率');
         }
@@ -8329,7 +8394,7 @@ document.addEventListener('click',function(event){
         showToast('🔄 正在同步最新實時匯率…');
         autoSyncLiveFxRatesOnStartup(true).then(ok => {
           if (ok) {
-            showToast('✅ 已更新實時匯率：1 RMB = ' + getRmbRate() + ' HK$（含旅遊外幣）');
+            showToast('✅ 已更新實時匯率：100 RMB = ' + (getRmbRate() * 100).toFixed(2) + ' HK$（含旅遊外幣）');
             openSettingsModal();
           } else {
             showToast('暫時無法取得即時匯率，沿用目前設定');
@@ -8351,9 +8416,10 @@ document.addEventListener('click',function(event){
           const sw = w ? w.subs.find(x => x.id === inp.dataset.subwalletid) : null;
           if (sw) {
             const v = parseFloat(inp.value);
-            sw.rmbCustomRate = (v > 0 && !isNaN(v)) ? Math.round(v * 10000) / 10000 : 0;
+            sw.rmbCustomRate = (v > 0 && !isNaN(v)) ? Math.round((v / 100) * 10000) / 10000 : 0;
           }
         });
+        syncWalletsStructureToAllLedgers(ledger, state.ledgers);
         saveState('✅ 已儲存各簽賬渠道人民幣匯率設定');
         openSettingsModal();
         return;
@@ -9123,6 +9189,8 @@ document.addEventListener('click',function(event){
       }
       if (action === 'add-main-wallet') {
         const fromWalletsTab = target.dataset.from === 'wallets-tab';
+        const mbAddM = document.querySelector('#modalBackdrop .modal-box');
+        const prevScrollAddM = mbAddM ? mbAddM.scrollTop : 0;
         openPromptDialog('新增錢包主項目名稱（例如：🏦 儲蓄戶口）', '', (name) => {
           if (name && name.trim()) {
             const wid = 'w_' + Date.now();
@@ -9139,7 +9207,10 @@ document.addEventListener('click',function(event){
             syncWalletsStructureToAllLedgers(ledger, state.ledgers);
             saveState('✅ 已新增錢包主項目');
             renderAll();
-            if (!fromWalletsTab) openSettingsModal('wallets');
+            if (!fromWalletsTab) {
+              openSettingsModal('wallets');
+              requestAnimationFrame(() => { const mb2 = document.querySelector('#modalBackdrop .modal-box'); if (mb2) mb2.scrollTop = prevScrollAddM; });
+            }
           }
         });
         return;
@@ -9764,6 +9835,9 @@ document.addEventListener('click',function(event){
       if (action === 'add-sub-wallet') {
         const w = ledger.wallets.find(x => x.id === target.dataset.walletid);
         if (!w) return;
+        const inWalletsSettings = Boolean(document.querySelector('.set-mainw-name-input'));
+        const mbAddS = document.querySelector('#modalBackdrop .modal-box');
+        const prevScrollAddS = mbAddS ? mbAddS.scrollTop : 0;
         openPromptDialog('在「' + w.name + '」新增子分頁名稱', '', (name) => {
           if (name && name.trim()) {
             const newId = 'ws_' + Date.now();
@@ -9772,7 +9846,18 @@ document.addEventListener('click',function(event){
             syncWalletsStructureToAllLedgers(ledger, state.ledgers);
             saveState('✅ 已新增子分頁');
             renderAll();
-            checkAndPromptInitialBalance(w.id, newId, () => renderAll());
+            checkAndPromptInitialBalance(w.id, newId, () => {
+              renderAll();
+              if (inWalletsSettings) {
+                state.settingsView = 'detail';
+                state.selectedSettingsSection = 'wallets';
+                openSettingsModal(false);
+                requestAnimationFrame(() => {
+                  const mb2 = document.querySelector('#modalBackdrop .modal-box');
+                  if (mb2) mb2.scrollTop = prevScrollAddS;
+                });
+              }
+            });
           }
         });
         return;
@@ -9892,8 +9977,116 @@ document.addEventListener('click',function(event){
     }
   });
 
+  function openCustomSelectSheet(sel) {
+    if (!sel || sel.disabled) return;
+    const prev = document.getElementById('customSelectSheetOverlay');
+    if (prev) prev.remove();
+
+    const isDark = document.body.classList.contains('theme-dark');
+    const ov = document.createElement('div');
+    ov.id = 'customSelectSheetOverlay';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.55);display:flex;align-items:center;justify-content:center;padding:14px;';
+
+    let titleText = '請選擇項目';
+    const lbl = sel.closest('.form-group')?.querySelector('.form-label') || sel.parentElement?.querySelector('.form-label');
+    if (lbl && lbl.textContent.trim()) {
+      titleText = lbl.textContent.trim().slice(0, 28);
+    }
+
+    const items = [];
+    Array.from(sel.children).forEach(child => {
+      if (child.tagName === 'OPTGROUP') {
+        items.push({ type: 'group', label: child.label || '' });
+        Array.from(child.children).forEach(opt => {
+          if (opt.tagName === 'OPTION') items.push({ type: 'opt', value: opt.value, label: opt.textContent.trim(), selected: opt.value === sel.value, disabled: opt.disabled });
+        });
+      } else if (child.tagName === 'OPTION') {
+        items.push({ type: 'opt', value: child.value, label: child.textContent.trim(), selected: child.value === sel.value, disabled: child.disabled });
+      }
+    });
+
+    let optIdx = 0;
+    const rowsHtml = items.map(it => {
+      if (it.type === 'group') {
+        return `<div style="padding:6px 14px;font-size:11px;font-weight:900;color:${isDark ? '#94a3b8' : '#475569'};background:${isDark ? '#020617' : '#e2e8f0'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(it.label)}</div>`;
+      }
+      const zebra = (optIdx % 2 === 0) ? 'even' : 'odd';
+      optIdx++;
+      return `
+        <button type="button" class="custom-select-row ${zebra} ${it.selected ? 'selected' : ''}" data-cs-val="${escapeHtml(it.value)}" ${it.disabled ? 'disabled style="opacity:0.45;"' : ''}>
+          <span class="cs-label">${escapeHtml(it.label)}</span>
+          ${it.selected ? '<span style="flex-shrink:0;font-size:13px;">✓</span>' : ''}
+        </button>
+      `;
+    }).join('');
+
+    ov.innerHTML = `
+      <div style="width:100%;max-width:440px;max-height:76vh;background:${isDark ? '#1e293b' : '#ffffff'};border-radius:16px;overflow:hidden;box-shadow:0 20px 45px rgba(0,0,0,0.32);display:flex;flex-direction:column;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#0f172a;color:#fff;flex-shrink:0;">
+          <span style="font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">▾ ${escapeHtml(titleText)}</span>
+          <button type="button" id="closeCustomSelectSheetBtn" style="background:rgba(255,255,255,0.16);border:none;color:#fff;border-radius:999px;width:26px;height:26px;font-size:15px;font-weight:800;cursor:pointer;flex-shrink:0;">×</button>
+        </div>
+        <div id="customSelectSheetList" style="overflow-y:auto;flex:1;">
+          ${rowsHtml}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    const selRow = ov.querySelector('.custom-select-row.selected');
+    if (selRow) {
+      requestAnimationFrame(() => selRow.scrollIntoView({ block: 'center' }));
+    }
+
+    ov.addEventListener('click', (ev) => {
+      if (ev.target === ov || ev.target.closest('#closeCustomSelectSheetBtn')) {
+        ov.remove();
+        return;
+      }
+      const btn = ev.target.closest('.custom-select-row');
+      if (btn && !btn.disabled) {
+        sel.value = btn.dataset.csVal;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        ov.remove();
+      }
+    });
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest('#customSelectSheetOverlay')) return;
+    const x = e.clientX, y = e.clientY;
+    if (typeof x !== 'number' || typeof y !== 'number') return;
+    const selects = Array.from(document.querySelectorAll('select:not([data-native-select="1"])'));
+    for (let i = selects.length - 1; i >= 0; i--) {
+      const sel = selects[i];
+      if (sel.disabled || sel.offsetParent === null) continue;
+      if (!sel.parentElement || (e.target !== sel.parentElement && !sel.parentElement.contains(e.target))) continue;
+      const r = sel.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2) {
+        e.preventDefault();
+        e.stopPropagation();
+        openCustomSelectSheet(sel);
+        return;
+      }
+    }
+  }, true);
+
   /* Dynamic Select & Unsaved Red-Dot Watcher */
   document.addEventListener('change', function(e) {
+    if (e.target && e.target.id === 'setWalletsSwitchLedgerSelect') {
+      const idx = Number(e.target.value) || 0;
+      const prevLd = state.ledgers[state.activeLedgerIndex || 0] || state.ledgers[0];
+      if (prevLd) syncWalletsStructureToAllLedgers(prevLd, state.ledgers);
+      state.activeLedgerIndex = idx;
+      const nextLd = state.ledgers[idx];
+      if (nextLd && nextLd.accounts && nextLd.accounts[idx] && nextLd.accounts[idx] !== 'Travel') {
+        nextLd.activeAccount = nextLd.accounts[idx];
+      }
+      saveState('🔄 已切換戶口：' + (nextLd ? nextLd.name : ''));
+      renderAll();
+      openSettingsModal('wallets');
+      return;
+    }
     if (e.target && e.target.id === 'setFavoriteWalletSelect') {
       curLedger().favoriteSubWalletId = e.target.value || '';
       saveState('⭐ 已設定本賬本常用付款戶口');
