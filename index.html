@@ -2908,11 +2908,13 @@ document.addEventListener('click',function(event){
       }
     }
     if (!amount) {
-      const negNums = [...text.matchAll(/(?:^|[\s\u4e00-\u9fff])[-—–]\s*(\d[\d,]*\.\d{2})(?=[\s\u4e00-\u9fff]|$)/g)].map(m => parseFloat(m[1].replace(/,/g, ''))).filter(v => !isNaN(v) && v > 0 && v < 1000000);
-      const plainNums = (text.match(/\b\d[\d,]*\.\d{2}\b/g) || []).map(n => parseFloat(n.replace(/,/g, ''))).filter(v => !isNaN(v) && v > 0 && v < 1000000);
-      const topNegIntMatch = text.match(/(?:^|\s)[-—–]\s*(\d{1,5})(?:\s*\.\s*(\d{1,2}))?(?=\s|$|支付|交易)/);
+      const rmbSymMatch = text.match(/(?:￥|¥|RMB|CNY)\s*(\d[\d,]*(?:\.\d{1,2})?)/i);
+      const rmbSymNum = (rmbSymMatch && rmbSymMatch[1]) ? parseFloat(rmbSymMatch[1].replace(/,/g, '')) : 0;
+      const negNums = [...text.matchAll(/(?:^|[\s\u4e00-\u9fff])[-—–]\s*(\d[\d,]*(?:\s*[.·]\s*\d{1,2}))(?=[\s\u4e00-\u9fff]|$)/g)].map(m => parseFloat(m[1].replace(/[,\s]/g, '').replace('·', '.'))).filter(v => !isNaN(v) && v > 0 && v < 1000000);
+      const plainNums = (text.match(/\b\d[\d,]*\.\d{1,2}\b/g) || []).map(n => parseFloat(n.replace(/,/g, ''))).filter(v => !isNaN(v) && v > 0 && v < 1000000);
+      const topNegIntMatch = text.match(/(?:^|\s)[-—–]\s*(\d{1,5})(?:\s*[.·]\s*(\d{1,2}))?(?=\s|$|支付|交易)/);
       const topNegInt = (topNegIntMatch && !/^20\d\d$/.test(topNegIntMatch[1])) ? parseFloat(topNegIntMatch[1] + (topNegIntMatch[2] ? '.' + topNegIntMatch[2] : '')) : 0;
-      const picked = negNums.length > 0 ? negNums[0] : (plainNums.length > 0 ? Math.max(...plainNums) : (topNegInt > 0 && topNegInt < 100000 ? topNegInt : 0));
+      const picked = negNums.length > 0 ? negNums[0] : (rmbSymNum > 0 && rmbSymNum < 1000000 ? rmbSymNum : (plainNums.length > 0 ? Math.max(...plainNums) : (topNegInt > 0 && topNegInt < 100000 ? topNegInt : 0)));
       if (picked > 0) {
         const isMainlandRmbReceipt = !hasExplicitHKD && /(?:美團|美团|微信支付|點都德|点都德|雀鳴|雀鸣|喜茶|消費場景|消费场景|下單時間|下单时间|下單平台|下单平台|賬單詳情|账单详情|親友代付|亲友代付|風雲音樂|风雲音乐|深圳|廣州|广州)/.test(text);
         if (isMainlandRmbReceipt) {
@@ -3107,15 +3109,24 @@ document.addEventListener('click',function(event){
       || (mlBillMatch && mlBillMatch[1] ? mlBillMatch[1].trim() : '')
       || cleanDaifuShop;
     const knownMerchantLine = bankTransferTitle || mlResolvedShop || smsMerchant || titleCandidates.find(l => translateHkMerchantToZh(l) !== l || /Olive\s*young|MLB|Starbucks|Pacific|McDonald|譚仔|大家樂|大快活|美心|萬寧|屈臣氏|惠康|百佳|Donki|AEON|7-Eleven/i.test(l));
-    let cleanTitle = memoMerchant || knownMerchantLine || (titleCandidates[0] || (addressLines[0] || text.replace(/\s+/g, ' ').trim()));
+    const validTitleCandidates = titleCandidates.filter(l => !/^(?:全羊)?(?:亲友|親友)代付[-—–A-Za-z0-9]*(?:的?(?:订单|訂單)?(?:支付|交易)成功)?/.test(l.trim()));
+    const sceneMatch = text.match(/(?:消费场景|消費場景)\s*[:：]?\s*([\u4e00-\u9fffA-Za-z0-9]{2,12})/);
+    const sceneFallback = sceneMatch && sceneMatch[1] ? (/美食|餐饮|餐飲/.test(sceneMatch[1]) ? '美團美食' : sceneMatch[1].trim()) : '';
+    let cleanTitle = memoMerchant || knownMerchantLine || (validTitleCandidates[0] || sceneFallback || (addressLines[0] || text.replace(/\s+/g, ' ').trim()));
     if (/^備註\s*[:：]?\s*/i.test(cleanTitle)) cleanTitle = cleanTitle.replace(/^備註\s*[:：]?\s*/i, '').trim();
-    cleanTitle = cleanTitle.replace(/[-—–]\s*\d+(?:\.\d+)?/g, '').replace(/(?:的?訂單支付成功|支付成功|交易成功|常見問題.*|常见问题.*)$/g, '').trim();
+    cleanTitle = cleanTitle
+      .replace(/(?:全羊)?(?:亲友|親友)代付[-—–A-Za-z0-9]*/g, '')
+      .replace(/[-—–]\s*\d+(?:\.\d+)?/g, '')
+      .replace(/[-—–]\s*[A-Za-z0-9]{6,}/g, '')
+      .replace(/(?:的?(?:订单|訂單)?(?:支付|交易)成功.*|常見問題.*|常见问题.*)$/g, '')
+      .trim();
+    if (!cleanTitle && sceneFallback) cleanTitle = sceneFallback;
     if (/点都德/.test(cleanTitle)) cleanTitle = cleanTitle.replace(/点都德/g, '點都德');
     if (/风云音乐会所/.test(cleanTitle)) cleanTitle = cleanTitle.replace(/风云音乐会所/g, '風雲音樂會所');
     cleanTitle = translateHkMerchantToZh(cleanTitle.replace(/\s+/g, ' ').trim());
     const hasDaifu = /亲友代付|親友代付/.test(text);
     const hasOrderDetailCue = hasDaifu || Boolean(mlResolvedShop) || /美团|美團|账单详情|賬單詳情|代金券|團購券|团购券|消费场景|消費場景/.test(text);
-    if (hasOrderDetailCue && cleanTitle && !cleanTitle.includes('/')) {
+    if (hasOrderDetailCue && !cleanTitle.includes('/')) {
       let detailTag = '';
       if (hasDaifu) {
         const dfPrefix = /WeChat|微信/i.test(text) ? 'Wechat ' : (/Alipay|支付寶/i.test(text) ? 'Alipay ' : '');
@@ -3125,7 +3136,7 @@ document.addEventListener('click',function(event){
       } else if (/團購券|团购券/.test(text)) {
         detailTag = '團購券';
       }
-      if (detailTag) cleanTitle = cleanTitle + ' / ' + detailTag;
+      if (detailTag) cleanTitle = cleanTitle ? (cleanTitle + ' / ' + detailTag) : detailTag;
     }
     if (cleanTitle.length > 38) cleanTitle = cleanTitle.slice(0, 38) + '…';
 
