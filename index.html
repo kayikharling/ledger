@@ -2241,7 +2241,7 @@ document.addEventListener('click',function(event){
   const DEFAULT_OCR_ROUTE_CONFIG = {
     channels: [
       { value: '', label: '直接付款' },
-      { value: 'AlipayHK', label: 'AlipayHK / 支付寶' },
+      { value: 'AlipayHK', label: 'Alipay HK' },
       { value: 'WeChat Pay HK', label: 'WeChat Pay HK' },
       { value: 'Apple Pay', label: 'Apple Pay' },
       { value: 'PayMe', label: 'PayMe' }
@@ -2274,6 +2274,9 @@ document.addEventListener('click',function(event){
         }
       });
     }
+    st.ocrRouteConfig.channels.forEach(o => {
+      if (o && o.value === 'AlipayHK' && (o.label === 'AlipayHK / 支付寶' || o.label === 'AlipayHK')) o.label = 'Alipay HK';
+    });
     if (Array.isArray(st.customPayChannels) && st.customPayChannels.length) {
       st.customPayChannels.forEach(cc => {
         const t = String(cc || '').trim();
@@ -2664,6 +2667,27 @@ document.addEventListener('click',function(event){
     return '';
   }
 
+  function toTraditionalZh(str) {
+    if (!str) return '';
+    const map = {
+      '专':'專','门':'門','鸽':'鴿','鸣':'鳴','点':'點','团':'團','账':'賬','单':'單',
+      '亲':'親','订':'訂','烧':'燒','烤':'烤','锅':'鍋','面':'麵','饭':'飯','馆':'館',
+      '湾':'灣','广':'廣','东':'東','龙':'龍','凤':'鳳','华':'華','国':'國','车':'車',
+      '乐':'樂','园':'園','电':'電','话':'話','网':'網','银':'銀','钱':'錢','宝':'寶',
+      '买':'買','卖':'賣','费':'費','号':'號','时':'時','间':'間','现':'現','实':'實',
+      '总':'總','计':'計','额':'額','汇':'匯','转':'轉','户':'戶','满':'滿','减':'減',
+      '领':'領','详':'詳','备':'備','铺':'舖','场':'場','区':'區','楼':'樓','层':'層',
+      '饮':'飲','茶':'茶','鱼':'魚','鸡':'雞','鸭':'鴨','鹅':'鵝','牛':'牛','猪':'豬',
+      '汤':'湯','粉':'粉','粥':'粥','饼':'餅','包':'包','饺':'餃','虾':'蝦','蟹':'蟹',
+      '鲜':'鮮','甜':'甜','辣':'辣','酸':'酸','捞':'撈','卤':'滷','煲':'煲','炖':'燉',
+      '风':'風','云':'雲','音':'音','会':'會','影':'影','戏':'戲','游':'遊','玩':'玩',
+      '闲':'閒','娱':'娛','购':'購','药':'藥','妆':'妝','护':'護','肤':'膚','发':'髮',
+      '铁':'鐵','巴':'巴','士':'士','车':'車','停':'停','充':'充','值':'值','宽':'寬',
+      '带':'帶','员':'員','券':'券','优':'優','惠':'惠','返':'返','利':'利','收':'收'
+    };
+    return String(str).replace(/[\u4e00-\u9fff]/g, ch => map[ch] || ch);
+  }
+
   function parseSingleNotification(rawLine, defaultSource, defaultSubWalletId) {
     const ledger = curLedger();
     const rawOriginal = (rawLine || '').trim();
@@ -2971,7 +2995,7 @@ document.addEventListener('click',function(event){
       else subCat = '其他收入';
     } else if (/E41|九巴|KMB|城巴|龍運|巴士/i.test(text)) {
       catId = 'cat_trans'; subCat = '巴士';
-    } else if (/港鐵|MTR|地鐵/i.test(text)) {
+    } else if (/港鐵|MTR|地鐵|地铁|打車|打车|網約車|网约车|滴滴/i.test(text)) {
       catId = 'cat_trans'; subCat = '港鐵';
     } else if (/的士|Taxi|Uber/i.test(text)) {
       catId = 'cat_trans'; subCat = '的士';
@@ -2997,17 +3021,17 @@ document.addEventListener('click',function(event){
       catId = 'cat_food'; subCat = '晚餐';
     } else if (/飲品|手搖|珍珠奶茶|台式飲/i.test(text)) {
       catId = 'cat_food'; subCat = '飲品外賣';
-    } else if (/外賣|Foodpanda|Keeta|Deliveroo|米線|麵|飯|餐廳|茶餐廳|燒味|點心|壽司|拉麵|WAN\s*KWA[IL]{1,2}\s*HEUNG|雲貴軒|譚仔|大家樂|大快活|美心|麥當勞|肯德基/i.test(text)) {
+    } else if (/外賣|外卖|Foodpanda|Keeta|Deliveroo|美食|餐飲|餐饮|米線|米线|麵|面|飯|饭|餐廳|餐厅|茶餐廳|茶餐厅|燒味|烧腊|點心|点心|壽司|寿司|拉麵|拉面|乳鴿|乳鸽|專門店|专门店|火鍋|火锅|燒烤|烧烤|烤肉|粵菜|粤菜|川菜|湘菜|日料|自助餐|奶茶|茶飲|茶饮|WAN\s*KWA[IL]{1,2}\s*HEUNG|雲貴軒|譚仔|大家樂|大快活|美心|麥當勞|肯德基/i.test(text)) {
       catId = 'cat_food';
       subCat = inferMealSubCatByTime(parsedDateStr ? parsedDateStr.slice(11) : getNowDateTimeStr().slice(11));
     } else if (/休閒|休闲|玩樂|玩乐|娛樂|娱乐|音樂會所|音乐会所|KTV|唱K|戲院|電影|Cinema|MCL|Broadway|Emperor|按摩|足浴|遊戲|Switch|Steam|PlayStation|迪士尼|海洋公園|主題樂園|卡拉OK/i.test(text)) {
       catId = 'cat_ent';
       subCat = /戲院|電影|Cinema|MCL|Broadway|Emperor/i.test(text) ? '電影戲院' : (/KTV|唱K|卡拉OK|音樂會所|音乐会所/i.test(text) ? 'KTV唱K' : (/按摩|足浴/i.test(text) ? '按摩足浴' : '遊戲玩樂'));
-    } else if (/美容|美甲|護膚|護理|修護|保養|髮型|理髮|洗剪吹|Salon|Spa|Olive\s*young|萬寧|屈臣氏|松本清|藥妝/i.test(text)) {
+    } else if (/美容|美甲|護膚|护肤|護理|护理|修護|保養|髮型|理髮|洗剪吹|Salon|Spa|Olive\s*young|萬寧|屈臣氏|松本清|藥妝|药妆|美妝|美妆/i.test(text)) {
       catId = 'cat_shop'; subCat = '個人護理';
     } else if (/淘寶|Taobao|拼多多|Panduo|Pinduoduo|WEIXIN\s*Pan/i.test(text)) {
       catId = 'cat_shop'; subCat = '網購淘寶';
-    } else if (/惠康|百佳|超市|759|Donki|AEON|7-Eleven|OK便利店|MLB|TAM'?S\s*SHOP|shopping|Goods\s*and\s*Services|免稅店|Duty\s*Free/i.test(text)) {
+    } else if (/惠康|百佳|超市|百貨|百货|便利店|購物|购物|網購|网购|京東|京东|759|Donki|AEON|7-Eleven|OK便利店|MLB|TAM'?S\s*SHOP|shopping|Goods\s*and\s*Services|免稅店|免税店|Duty\s*Free/i.test(text)) {
       catId = 'cat_shop'; subCat = '超市百貨';
     } else {
       const firstCat = ledger.categories[0];
@@ -3029,7 +3053,10 @@ document.addEventListener('click',function(event){
       if (/^\d{1,2}:\d{2}(?:\s|$)/.test(l) && (l.length <= 24 || /(?:5G|4G|LTE|Wi-?Fi|nll|ll|€|%|人|TEL|電話)/i.test(l))) return true;
       if (/^[a-z]{1,3}(?:\s+[a-z]{1,3})*(?:\s+[\u4e00-\u9fff])?$/i.test(l) && !/^(?:KFC|OK|MTR|CSL|HKT|AIA|DBS|BOC)$/i.test(l.trim())) return true;
       if (/^(?:訂單\s*詳情|打印訂單|店客多|返回|完成|關閉|分享|確定|取消|Muse|成功|外賣|堂食|自取|收據|發票|單號|日期|時間|數量|單價|金額|小計|合計|總計|找續|實付|本次實付|付款方式|訂單金額|獲得A\.?Point|商品說明|交易成功時間|交易號碼|商戶訂單號|備註|消費|nomemo|付款詳情|賬單詳情|電子收據|交易成功|支付成功)$/i.test(l)) return true;
-      if (/^(?:單號|收據編號|客戶卡號|客戶姓名|消費時間|打印時間|日期|時間|Tel|電話|震話|Fax|付款方式|支付方式|下单时间|下單時間|下单平台|下單平台|消费场景|消費場景|优惠推荐|優惠推薦|交易单号|商家单号|訂單金額|交易成功時間|交易號碼|商戶訂單號|獲得\s*A\.?\s*Point)\s*[:：]?/i.test(l)) return true;
+      if (/^(?:單號|收據編號|客戶卡號|客戶姓名|消費時間|打印時間|日期|時間|Tel|電話|震話|Fax|付款方式|支付方式|訂單金額|獲得\s*A\.?\s*Point)\s*[:：]?/i.test(l)) return true;
+      if (/(?:下单时间|下單時間|下单平台|下單平台|消费场景|消費場景|优惠推荐|優惠推薦|交易单号|交易單號|商家单号|商家單號|交易成功時間|交易號碼|商戶訂單號)/.test(l)) return true;
+      if (/^20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2}/.test(l)) return true;
+      if (/(?:的钱包|的錢包|余额\s*\d|餘額\s*\d|银行卡\s*\d|藥划算|药划算|笔笔返|筆筆返|返利待领取|返利待領取|先用后还额度|先用後還額度|查看原订单|查看原訂單|^收起$|^[\d,]+元$)/.test(l)) return true;
       if (/(?:支援商戶掃碼退款|交易查詢|對此訂單有疑問|匯出交易紀錄|最終付款方式以付款頁|你好\s*[A-Za-z]|你已於|完成以下交易|查看交易記錄詳情|如你沒有遞交|請致電|我們將為你即時跟進|香港第一數字銀行|用戶好評|國際權威傳媒|做壞規矩|做好銀行|銀行\s*\|\s*保險)/.test(l)) return true;
       if (/^\d{3,}$/.test(l.replace(/\s+/g, ''))) return true;
       if (/^[\W_\d\s:;-]{1,18}$/.test(l)) return true;
@@ -3082,7 +3109,7 @@ document.addEventListener('click',function(event){
     const parsedLocation = detectedPlace || (addressLines.length ? addressLines[0].slice(0, 40) : '');
     const memoMerchantMatch = text.match(/備註[ \t]*[:：]?[ \t]*([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff \t&-]{1,28})/);
     let memoMerchant = (memoMerchantMatch && memoMerchantMatch[1] && !/^(?:nomemo|無|none|n\/a)$/i.test(memoMerchantMatch[1].trim())) ? memoMerchantMatch[1].trim() : '';
-    memoMerchant = memoMerchant.replace(/(?:對此訂單|匯出交易|支援商戶|附加).*$/i, '').trim();
+    memoMerchant = memoMerchant.replace(/[-—–]?(?:美团|美團)App.*$/i, '').replace(/(?:對此訂單|匯出交易|支援商戶|附加).*$/i, '').trim();
     const isGarbledOcrLine = (l) => /[{}\[\]|\\§~^`]|\b[a-z]{1,2}[§\dA-Z]{2,}[a-z0-9]{3,}\b/.test(l)
       || (/^[A-Za-z0-9\s\W_]{8,}$/.test(l) && !/[\u4e00-\u9fff]/.test(l) && (l.match(/[^A-Za-z0-9\s.,&'-]/g) || []).length >= 2);
     const titleCandidates = lines.filter(l => !isNoiseLine(l) && !isAddressLine(l) && !isGarbledOcrLine(l) && !/(?:合計|總計|總額|小計|找續|HK\$|HKD|RMB|Ant\s*Bank|A\.\s*Point|對此訂單|匯出交易|支援商戶掃碼退款)/i.test(l));
@@ -3092,8 +3119,17 @@ document.addEventListener('click',function(event){
       ? ('ZA Bank ' + (txTypeMatch ? txTypeMatch[1].trim() : '轉賬') + (payeeMatch ? ' (' + payeeMatch[1].trim() + ')' : ''))
       : '';
     const mlDupShopMatch = text.match(/([A-Za-z0-9\u4e00-\u9fff]{2,14})\s*-\s*\1/);
-    const mlKnownShopMatch = text.match(/(点都德|點都德|喜茶|太二|海底撈|海底捞|探魚|探鱼|奈雪|霸王茶姬|瑞幸|木屋燒烤|八合里|費大廚|同仁四季|風雲音樂會所|风云音乐会所)/);
-    const mlBillMatch = text.match(/(?:全部账单|账单详情|全部賬單|賬單詳情)\s*([A-Za-z0-9\u4e00-\u9fff·&'\s]{2,24}?)\s*-\s*\d+\.\d{2}/)
+    const mlKnownShopMatch = text.match(/(雀鸣·乳鸽专门店|雀鳴·乳鴿專門店|点都德|點都德|喜茶|太二|海底撈|海底捞|探魚|探鱼|奈雪|霸王茶姬|瑞幸|木屋燒烤|八合里|費大廚|同仁四季|風雲音樂會所|风云音乐会所)/);
+    const mlLineBeforeAmt = (() => {
+      for (let li = 1; li < lines.length; li++) {
+        if (/^[-—–]?\s*\d[\d,]*\.\d{1,2}$/.test(lines[li])) {
+          const prev = lines[li - 1].trim();
+          if (prev && !isNoiseLine(prev) && !isGarbledOcrLine(prev) && prev.length >= 2) return prev;
+        }
+      }
+      return '';
+    })();
+    const mlBillMatch = text.match(/(?:全部账单|账单详情|全部賬單|賬單詳情)[\s\W]{0,12}([A-Za-z0-9\u4e00-\u9fff·&'\s]{2,24}?)\s*-\s*\d+\.\d{2}/)
       || text.match(/([A-Za-z0-9\u4e00-\u9fff·&'\s]{2,22}?)\s*-\s*\d+\.\d{2}\s*(?:支付成功|交易成功)/);
     const mlDaifuMatch = text.match(/([A-Za-z0-9\u4e00-\u9fff]{2,14}?)(?:亲友代付|親友代付)/);
     const cleanDaifuShop = (mlDaifuMatch && mlDaifuMatch[1] && !/^(?:全羊|全部|账单|賬單|订单|訂單)$/.test(mlDaifuMatch[1].trim())) ? mlDaifuMatch[1].trim() : '';
@@ -3104,9 +3140,11 @@ document.addEventListener('click',function(event){
       const pmPayee = text.match(/向\s+([A-Za-z0-9\u4e00-\u9fff\s.*-]{2,24}?)\s*(?:過數|轉賬|付款)/);
       if (pmPayee && pmPayee[1]) smsMerchant = 'PayMe 過數 (' + pmPayee[1].trim() + ')';
     }
+    const mlBillText = (mlBillMatch && mlBillMatch[1]) ? mlBillMatch[1].trim() : '';
     const mlResolvedShop = (mlKnownShopMatch && mlKnownShopMatch[1])
       || (mlDupShopMatch && mlDupShopMatch[1])
-      || (mlBillMatch && mlBillMatch[1] ? mlBillMatch[1].trim() : '')
+      || (mlBillText.replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, '').length >= 2 ? mlBillText : '')
+      || mlLineBeforeAmt
       || cleanDaifuShop;
     const knownMerchantLine = bankTransferTitle || mlResolvedShop || smsMerchant || titleCandidates.find(l => translateHkMerchantToZh(l) !== l || /Olive\s*young|MLB|Starbucks|Pacific|McDonald|譚仔|大家樂|大快活|美心|萬寧|屈臣氏|惠康|百佳|Donki|AEON|7-Eleven/i.test(l));
     const validTitleCandidates = titleCandidates.filter(l => !/^(?:全羊)?(?:亲友|親友)代付[-—–A-Za-z0-9]*(?:的?(?:订单|訂單)?(?:支付|交易)成功)?/.test(l.trim()));
@@ -3115,15 +3153,18 @@ document.addEventListener('click',function(event){
     let cleanTitle = memoMerchant || knownMerchantLine || (validTitleCandidates[0] || sceneFallback || (addressLines[0] || text.replace(/\s+/g, ' ').trim()));
     if (/^備註\s*[:：]?\s*/i.test(cleanTitle)) cleanTitle = cleanTitle.replace(/^備註\s*[:：]?\s*/i, '').trim();
     cleanTitle = cleanTitle
-      .replace(/(?:全羊)?(?:亲友|親友)代付[-—–A-Za-z0-9]*/g, '')
+      .replace(/(?:全羊)?(?:亲友|親友)代付[\s\-—–−]*[A-Za-z0-9]*(?:的?(?:订单|訂單))?/g, '')
+      .replace(/^[\s\-—–−]*[A-Za-z0-9]{6,}(?:的?(?:订单|訂單))?$/g, '')
+      .replace(/[-—–]?(?:美团|美團)App.*$/i, '')
       .replace(/[-—–]\s*\d+(?:\.\d+)?/g, '')
       .replace(/[-—–]\s*[A-Za-z0-9]{6,}/g, '')
-      .replace(/(?:的?(?:订单|訂單)?(?:支付|交易)成功.*|常見問題.*|常见问题.*)$/g, '')
+      .replace(/(?:的?(?:订单|訂單)?(?:支付|交易)成功.*|的?(?:订单|訂單)$|常見問題.*|常见问题.*)$/g, '')
       .trim();
+    if (/(?:下单时间|下單時間|交易单号|交易單號|商家单号|商家單號|20\d{2}\s+\d{1,2}:\d{2})/.test(cleanTitle)) cleanTitle = '';
     if (!cleanTitle && sceneFallback) cleanTitle = sceneFallback;
     if (/点都德/.test(cleanTitle)) cleanTitle = cleanTitle.replace(/点都德/g, '點都德');
     if (/风云音乐会所/.test(cleanTitle)) cleanTitle = cleanTitle.replace(/风云音乐会所/g, '風雲音樂會所');
-    cleanTitle = translateHkMerchantToZh(cleanTitle.replace(/\s+/g, ' ').trim());
+    cleanTitle = toTraditionalZh(translateHkMerchantToZh(cleanTitle.replace(/\s+/g, ' ').trim()));
     const hasDaifu = /亲友代付|親友代付/.test(text);
     const hasOrderDetailCue = hasDaifu || Boolean(mlResolvedShop) || /美团|美團|账单详情|賬單詳情|代金券|團購券|团购券|消费场景|消費場景/.test(text);
     if (hasOrderDetailCue && !cleanTitle.includes('/')) {
@@ -4320,7 +4361,24 @@ document.addEventListener('click',function(event){
           <span class="tag tag-purple">${escapeHtml(wallet ? wallet.name : '錢包')} › ${escapeHtml(subWallet ? subWallet.name : '預設')}</span>
           ${(tx.currency && tx.currency !== 'HKD' && (tx.foreignAmount > 0 || tx.rmbAmount > 0)) ? `<span class="tag tag-amber">${tx.currency === 'RMB' ? '🇨🇳' : '💱'} ${state.hideAmounts ? '****' : (tx.currency + ' ' + Number(tx.foreignAmount || tx.rmbAmount).toFixed(2) + (tx.rateUsed > 0 ? ' × ' + Number(tx.rateUsed).toFixed(4) : '') + ' → ' + fmtHKD(tx.amount))}</span>` : ''}
           ${tx.installments > 1 ? `<span class="tag tag-blue">📆 分 ${tx.installments} 期 · 每期 ${fmtHKD((Number(tx.amount) || 0) / tx.installments)}</span>` : ''}
-          ${(tx.split && tx.split.enabled && tx.split.count >= 2) ? `<span class="tag" style="background:#e0f2fe;color:#0369a1;">👥 ${tx.split.count}人分賬 · ${escapeHtml(tx.split.payerName || '我')}先付 · 每人 ${state.hideAmounts ? '****' : fmtHKD(tx.split.perPerson || ((Number(tx.amount) || 0) / tx.split.count))}</span>` : ''}
+          ${(tx.split && tx.split.enabled && tx.split.count >= 2) ? (() => {
+            const cnt = Math.min(20, Math.max(2, Number(tx.split.count) || 2));
+            const mems = Array.isArray(tx.split.members) && tx.split.members.length >= cnt ? tx.split.members.slice(0, cnt) : Array.from({ length: cnt }, (_, i) => (i === 0 ? '我' : '旅伴 ' + (i + 1)));
+            const pIdx = Math.min(cnt - 1, Math.max(0, Number(tx.split.payerIndex) || 0));
+            const pName = mems[pIdx] || tx.split.payerName || '我';
+            const per = tx.split.perPerson || ((Number(tx.amount) || 0) / cnt);
+            const paidMap = (tx.split.paidMap && typeof tx.split.paidMap === 'object') ? tx.split.paidMap : {};
+            const wLabel = (wallet ? wallet.name : '錢包') + ' › ' + (subWallet ? subWallet.name : '預設');
+            const pills = mems.map((m, mi) => {
+              const mKey = (m || '').trim() || ('成員' + (mi + 1));
+              if (mi === pIdx) {
+                return `<span class="tag" style="background:#dcfce7;color:#166534;">👤 ${escapeHtml(mKey)} 自付(已由 ${escapeHtml(wLabel)} 扣款) ${state.hideAmounts ? '****' : fmtHKD(per)}</span>`;
+              }
+              const isPaid = Boolean(paidMap[mKey]);
+              return `<button type="button" class="tag" data-action="toggle-tx-split-paid" data-txid="${tx.id}" data-member="${escapeHtml(mKey)}" style="cursor:pointer;border:1px solid ${isPaid ? '#86efac' : '#fcd34d'};background:${isPaid ? '#dcfce7' : '#fef3c7'};color:${isPaid ? '#166534' : '#92400e'};">${isPaid ? '✅' : '⏳'} ${escapeHtml(mKey)} ${isPaid ? '已付款' : '未付'} ${state.hideAmounts ? '****' : fmtHKD(per)}</button>`;
+            }).join('');
+            return `<span class="tag" style="background:#e0f2fe;color:#0369a1;">👥 ${cnt}人分賬 · ${escapeHtml(pName)}先付 · 每人 ${state.hideAmounts ? '****' : fmtHKD(per)}</span>` + pills;
+          })() : ''}
           ${(tx.mergedCount > 1 || tx.amountVerified) ? `<span class="tag" style="background:#dcfce7;color:#166534;">🔗 已合併 ${tx.mergedCount || 2} 則通知（金額一致）</span>` : ''}
           ${photoCount > 0 ? `<button type="button" class="tag tag-slate" data-action="open-photos" data-txid="${tx.id}">🖼️ 查看單據相片 (${photoCount}張)</button>` : ''}
         </div>
@@ -4357,8 +4415,12 @@ document.addEventListener('click',function(event){
       `;
     }
 
-    const netMap = {};
+    const netUnpaidMap = {};
+    const pairStats = {}; // "from=>to" -> { from, to, unpaid, paid }
+    const selfDeductMap = {}; // payerName -> { total, sources: Set }
     let totalSplitAmt = 0;
+    const allMemberSet = new Set();
+
     confirmedSplits.forEach(tx => {
       const amt = Number(tx.amount) || 0;
       const count = Math.min(20, Math.max(2, Number(tx.split.count) || 2));
@@ -4366,53 +4428,85 @@ document.addEventListener('click',function(event){
         ? tx.split.members.slice(0, count)
         : Array.from({ length: count }, (_, i) => (ledger.splitMembers && ledger.splitMembers[i]) || ('旅伴 ' + (i + 1)));
       const payerIdx = Math.min(count - 1, Math.max(0, Number(tx.split.payerIndex) || 0));
-      const payerName = members[payerIdx] || tx.split.payerName || '我';
+      const payerName = (members[payerIdx] || tx.split.payerName || '我').trim() || '我';
       const share = amt / count;
       totalSplitAmt += amt;
-      netMap[payerName] = (netMap[payerName] || 0) + amt;
-      members.forEach(m => {
-        const key = (m || '').trim() || '成員';
-        netMap[key] = (netMap[key] || 0) - share;
+      const wObj = (ledger.wallets || []).find(w => w.id === tx.walletId);
+      const swObj = wObj ? (wObj.subs || []).find(sw => sw.id === tx.subWalletId) : null;
+      const payFromLabel = (wObj ? wObj.name : '錢包') + ' › ' + (swObj ? swObj.name : '預設');
+      if (!selfDeductMap[payerName]) selfDeductMap[payerName] = { total: 0, sources: new Set() };
+      selfDeductMap[payerName].total += share;
+      selfDeductMap[payerName].sources.add(payFromLabel);
+
+      const paidMap = (tx.split.paidMap && typeof tx.split.paidMap === 'object') ? tx.split.paidMap : {};
+      members.forEach((m, mi) => {
+        const key = (m || '').trim() || ('成員' + (mi + 1));
+        allMemberSet.add(key);
+        if (mi === payerIdx) return;
+        const pk = key + '=>' + payerName;
+        if (!pairStats[pk]) pairStats[pk] = { from: key, to: payerName, unpaid: 0, paid: 0 };
+        if (paidMap[key]) {
+          pairStats[pk].paid += share;
+        } else {
+          pairStats[pk].unpaid += share;
+          netUnpaidMap[payerName] = (netUnpaidMap[payerName] || 0) + share;
+          netUnpaidMap[key] = (netUnpaidMap[key] || 0) - share;
+        }
       });
     });
 
-    const debtors = [];
-    const creditors = [];
-    Object.keys(netMap).forEach(name => {
-      const bal = Math.round(netMap[name] * 100) / 100;
-      if (bal < -0.01) debtors.push({ name, amt: -bal });
-      else if (bal > 0.01) creditors.push({ name, amt: bal });
-    });
-    debtors.sort((a, b) => b.amt - a.amt);
-    creditors.sort((a, b) => b.amt - a.amt);
-
-    const transfers = [];
-    let di = 0, ci = 0;
-    while (di < debtors.length && ci < creditors.length) {
-      const pay = Math.min(debtors[di].amt, creditors[ci].amt);
-      if (pay > 0.01) {
-        transfers.push({ from: debtors[di].name, to: creditors[ci].name, amt: Math.round(pay * 100) / 100 });
-      }
-      debtors[di].amt -= pay;
-      creditors[ci].amt -= pay;
-      if (debtors[di].amt <= 0.01) di++;
-      if (creditors[ci].amt <= 0.01) ci++;
-    }
+    const rows = Object.values(pairStats).map(r => ({
+      from: r.from,
+      to: r.to,
+      unpaid: Math.round(r.unpaid * 100) / 100,
+      paid: Math.round(r.paid * 100) / 100
+    }));
+    const totalUnpaid = rows.reduce((s, r) => s + r.unpaid, 0);
+    const totalPaidBack = rows.reduce((s, r) => s + r.paid, 0);
 
     return `
       <div class="card" style="background:linear-gradient(135deg,#f0f9ff 0%,#ffffff 100%);border:1px solid #bae6fd;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:13px;font-weight:800;color:#0369a1;">✈️ 旅行分賬結算（${Object.keys(netMap).length} 人 · ${confirmedSplits.length} 筆）</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:13px;font-weight:800;color:#0369a1;">✈️ 旅行分賬結算（${allMemberSet.size} 人 · ${confirmedSplits.length} 筆）</span>
           <span style="font-size:12px;font-weight:800;color:#0f172a;">總分賬 ${state.hideAmounts ? '****' : fmtHKD(totalSplitAmt)}</span>
         </div>
-        ${transfers.length === 0 ? `<div style="font-size:11px;color:#16a34a;font-weight:700;">✅ 各人賬目已平，暫無需轉賬！</div>` : `
-          <div style="display:flex;flex-direction:column;gap:4px;">
-            ${transfers.map(tr => `
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;background:#ffffff;border:1px solid #e0f2fe;border-radius:8px;padding:6px 8px;">
-                <span><b>${escapeHtml(tr.from)}</b> → 應付給 <b>${escapeHtml(tr.to)}</b></span>
-                <span style="font-weight:800;color:#2563eb;">${state.hideAmounts ? '****' : fmtHKD(tr.amt)}</span>
+        <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:6px;">
+          ${Object.keys(selfDeductMap).map(pn => {
+            const info = selfDeductMap[pn];
+            const srcTxt = Array.from(info.sources).join('、');
+            return `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;background:#ecfdf5;border:1px solid #86efac;border-radius:8px;padding:6px 8px;color:#166534;">
+                <div style="min-width:0;">
+                  <div><b>👤 ${escapeHtml(pn)} 自付（已自己扣款）</b></div>
+                  <div style="font-size:10px;color:#15803d;">💳 付款賬單：${escapeHtml(srcTxt)}</div>
+                </div>
+                <span style="font-weight:900;flex-shrink:0;">${state.hideAmounts ? '****' : fmtHKD(info.total)}</span>
               </div>
-            `).join('')}
+            `;
+          }).join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:800;color:#475569;margin-bottom:4px;">
+          <span>👥 分帳戶口收款狀態（點選切換 已付款 / 未付）</span>
+          <span>尚欠 <b style="color:#b45309;">${state.hideAmounts ? '****' : fmtHKD(totalUnpaid)}</b> · 已收 <b style="color:#16a34a;">${state.hideAmounts ? '****' : fmtHKD(totalPaidBack)}</b></span>
+        </div>
+        ${rows.length === 0 ? `<div style="font-size:11px;color:#16a34a;font-weight:700;">✅ 各人賬目已平，暫無需轉賬！</div>` : `
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            ${rows.map(r => {
+              const allPaid = r.unpaid <= 0.01;
+              const showAmt = allPaid ? r.paid : r.unpaid;
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11px;background:#ffffff;border:1px solid ${allPaid ? '#86efac' : '#e0f2fe'};border-radius:8px;padding:6px 8px;">
+                  <span><b>${escapeHtml(r.from)}</b> → 應付給 <b>${escapeHtml(r.to)}</b></span>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                    <span style="font-weight:800;color:${allPaid ? '#16a34a' : '#2563eb'};${allPaid ? 'opacity:0.85;' : ''}">${state.hideAmounts ? '****' : fmtHKD(showAmt)}</span>
+                    <button type="button" data-action="toggle-split-pair-paid" data-from="${escapeHtml(r.from)}" data-to="${escapeHtml(r.to)}" data-paid="${allPaid ? '1' : '0'}"
+                      style="border:1px solid ${allPaid ? '#86efac' : '#fcd34d'};background:${allPaid ? '#dcfce7' : '#fef3c7'};color:${allPaid ? '#166534' : '#92400e'};border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800;cursor:pointer;">
+                      ${allPaid ? '✅ 已付款' : '⏳ 未付'}
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
           </div>
         `}
       </div>
@@ -7191,6 +7285,8 @@ document.addEventListener('click',function(event){
       [/(HKD|HK\$|CNY|RMB)\s*(\d)\s+(\d+\.\d{2})/gi, '$1 $2$3'],
       [/(\d)\s+(\.\d{2})\b/g, '$1$2'],
       [/(\d),(\d{2})(?!\d)/g, '$1.$2'],
+      [/([—–−-])\s*(\d{1,5})\s*[.,·。]\s*(\d{2})/g, '-$2.$3'],
+      [/([—–−-])\s*(\d{1,5})\s+(\d{2})(?=\s|$|[\u4e00-\u9fff])/g, '-$2.$3'],
       [/[灌溫漢淮濰]豐/g, '滙豐'],
       [/HK[S5]+\$/gi, 'HK$'],
       [/匯豐/g, '滙豐'],
@@ -7220,31 +7316,15 @@ document.addEventListener('click',function(event){
   }
 
   function formatOcrDisplayText(raw) {
-    const lines = String(raw || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    if (!lines.length) return '';
-    const out = [];
-    const keyLineRe = /^(---|狀態[:：]|HSBC|AlipayHK|PayMe|Apple\s*Pay|Octopus|八達通|WeChat|微信|交易|商戶|訂單|商品|匯率|付款|金額|總計|HK\$|HKD|CNY|RMB|\d{1,2}\/\d{1,2}\/\d{2,4}|\d{4}-\d{2}-\d{2})/i;
-    for (let i = 0; i < lines.length; i++) {
-      const cur = lines[i];
-      if (!out.length) {
-        out.push(cur);
-        continue;
-      }
-      const prev = out[out.length - 1];
-      if (cur === '---' || prev === '---') {
-        out.push(cur);
-      } else if (keyLineRe.test(cur)) {
-        out.push(cur);
-      } else if (!/[。！？.!?]$/.test(prev) && prev.length < 38) {
-        const joiner = (/[A-Za-z0-9]$/.test(prev) && /^[A-Za-z0-9]/.test(cur)) ? ' ' : '';
-        out[out.length - 1] = prev + joiner + cur;
-      } else if (cur.length <= 4 && !/[:：]$/.test(prev)) {
-        out[out.length - 1] = prev + cur;
-      } else {
-        out.push(cur);
-      }
-    }
-    return out.join('\n');
+    let text = String(raw || '').trim();
+    if (!text) return '';
+    // Break after punctuation marks (except decimals/times) and before key receipt labels
+    text = text
+      .replace(/([。！？!?；;>》])(?!\s*\n)/g, '$1\n')
+      .replace(/([，,])(?!\d{3}|\s*\n)/g, '$1\n')
+      .replace(/\s+(?=(?:支付方式|付款方式|下單時間|下单时间|下單平台|下单平台|消費場景|消费场景|優惠推薦|优惠推荐|交易單號|交易单号|商家單號|商家单号|訂單詳情|订单详情|常見問題|常见问题|訂單金額|商品說明|備註|交易成功時間|交易號碼|商戶訂單號))/g, '\n');
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    return lines.join('\n');
   }
 
   async function ensureTesseractLoaded() {
@@ -7302,7 +7382,47 @@ document.addEventListener('click',function(event){
         txt = txt.split(/[\r\n]+/).map(line =>
           line.replace(/([\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '$1').replace(/\s{2,}/g, ' ').trim()
         ).filter(Boolean).join('\n');
-        return fixOcrChineseText(txt);
+        txt = fixOcrChineseText(txt);
+        try {
+          const checkAmt = parseSingleNotification(txt, '');
+          if ((!checkAmt || !checkAmt.amount || checkAmt.amount <= 0) && typeof window.Tesseract.createWorker === 'function') {
+            const cropUrl = await new Promise((resolve) => {
+              const img = new Image();
+              img.onload = () => {
+                try {
+                  const sx = Math.round(img.width * 0.10);
+                  const sy = Math.round(img.height * 0.14);
+                  const sw = Math.max(40, Math.round(img.width * 0.80));
+                  const sh = Math.max(40, Math.round(img.height * 0.38));
+                  const c = document.createElement('canvas');
+                  c.width = sw; c.height = sh;
+                  const ctx = c.getContext('2d');
+                  ctx.fillStyle = '#ffffff';
+                  ctx.fillRect(0, 0, sw, sh);
+                  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+                  const imgData = ctx.getImageData(0, 0, sw, sh);
+                  const d = imgData.data;
+                  for (let i = 0; i < d.length; i += 4) {
+                    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    const v = lum < 165 ? 0 : 255;
+                    d[i] = d[i + 1] = d[i + 2] = v;
+                  }
+                  ctx.putImageData(imgData, 0, 0);
+                  resolve(c.toDataURL('image/png'));
+                } catch (ce) { resolve(''); }
+              };
+              img.onerror = () => resolve('');
+              img.src = dataUrl;
+            });
+            if (cropUrl) {
+              const worker = await Promise.race([getReusableOcrWorker(), timeoutPromise]);
+              const cropRes = await Promise.race([worker.recognize(cropUrl, {}, { text: true, blocks: false, hocr: false, tsv: false }), timeoutPromise]);
+              const cropTxt = fixOcrChineseText((cropRes && cropRes.data && cropRes.data.text) ? cropRes.data.text.trim() : '');
+              if (cropTxt) txt = cropTxt + '\n' + txt;
+            }
+          }
+        } catch (ce2) {}
+        return txt;
       }
     } catch (e) {
       console.warn('OCR recognize aborted/fallback:', e);
@@ -7547,7 +7667,7 @@ document.addEventListener('click',function(event){
               <div class="form-row-2" style="gap:6px;">
                 <div>
                   <label class="form-label" style="font-size:10.5px;">① 使用途徑（可改刪）</label>
-                  <select class="form-select ocr-channel-select" data-idx="${idx}" data-route-key="channels" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
+                  <select class="form-select ocr-channel-select" data-idx="${idx}" data-route-key="channels" style="font-size:12.5px;padding:5px 8px;min-height:36px;">
                     ${routeCfg.channels.map(o => {
                       const isSel = (o.value === ch) || (o.value === 'AlipayHK' && /AlipayHK|支付寶/i.test(ch)) || (o.value === 'WeChat Pay HK' && /WeChat/i.test(ch));
                       return `<option value="${escapeHtml(o.value)}" ${isSel ? 'selected' : ''}>${escapeHtml(o.label)}</option>`;
@@ -7557,7 +7677,7 @@ document.addEventListener('click',function(event){
                 </div>
                 <div>
                   <label class="form-label" style="font-size:10.5px;">② 揀選付款方式（可改刪）</label>
-                  <select class="form-select ocr-paymode-select" data-idx="${idx}" data-route-key="payModes" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
+                  <select class="form-select ocr-paymode-select" data-idx="${idx}" data-route-key="payModes" style="font-size:12.5px;padding:5px 8px;min-height:36px;">
                     ${routeCfg.payModes.map(o => `<option value="${escapeHtml(o.value)}" ${payMode === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
                     ${(payMode && !pmOptMatch) ? `<option value="${escapeHtml(payMode)}" selected>${escapeHtml(payMode)}</option>` : ''}
                   </select>
@@ -7566,14 +7686,14 @@ document.addEventListener('click',function(event){
               <div class="form-row-2" style="gap:6px;margin-top:6px;">
                 <div>
                   <label class="form-label" style="font-size:10.5px;">③ 中轉錢包（可改刪）</label>
-                  <select class="form-select ocr-bridge-select" data-idx="${idx}" data-route-key="bridges" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
+                  <select class="form-select ocr-bridge-select" data-idx="${idx}" data-route-key="bridges" style="font-size:12.5px;padding:5px 8px;min-height:36px;">
                     ${routeCfg.bridges.map(o => `<option value="${escapeHtml(o.value)}" ${bridgeMode === o.value ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
                     ${(bridgeMode && !brOptMatch) ? `<option value="${escapeHtml(bridgeMode)}" selected>${escapeHtml(bridgeMode)}</option>` : ''}
                   </select>
                 </div>
                 <div>
                   <label class="form-label" style="font-size:10.5px;">④ 最終扣數戶口（我錢包）</label>
-                  <select class="form-select ocr-cc-select" data-idx="${idx}" style="font-size:11.5px;padding:5px 7px;min-height:34px;">
+                  <select class="form-select ocr-cc-select" data-idx="${idx}" style="font-size:12.5px;padding:5px 8px;min-height:36px;">
                     ${(ledger.wallets || []).map(w => `
                       <optgroup label="${escapeHtml(w.name)}">
                         ${(w.subs || []).map(sw => `<option value="${escapeHtml(sw.id)}" ${sw.id === selectedTargetId ? 'selected' : ''}>${escapeHtml(sw.name)}</option>`).join('')}
@@ -7582,34 +7702,39 @@ document.addEventListener('click',function(event){
                   </select>
                 </div>
               </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;padding-top:6px;border-top:1px dashed #cbd5e1;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:5px;">
-                  <span style="font-size:11px;font-weight:800;color:#475569;">📒 歸屬：</span>
-                  <select class="form-select ocr-account-select" data-idx="${idx}" style="width:auto;min-height:28px;padding:2px 6px;font-size:11px;">
+              <div class="form-row-2" style="gap:8px;margin-top:7px;padding-top:6px;border-top:1px dashed #cbd5e1;align-items:center;">
+                <div style="display:flex;align-items:center;gap:5px;min-width:0;">
+                  <span style="font-size:10.5px;font-weight:800;color:#475569;white-space:nowrap;flex-shrink:0;">📒 歸屬</span>
+                  <select class="form-select ocr-account-select" data-idx="${idx}" style="flex:1;min-width:0;width:100%;min-height:32px;padding:4px 8px;font-size:12.5px;">
                     ${accList.map(a => `<option value="${escapeHtml(a)}" ${a === curAcc ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}
                   </select>
                 </div>
-                <label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#1e293b;cursor:pointer;">
+                <label style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;font-weight:800;color:#1e293b;cursor:pointer;white-space:nowrap;">
                   <input type="checkbox" class="ocr-split-chk" data-idx="${idx}" ${p.splitEnabled ? 'checked' : ''} style="width:14px;height:14px;" />
                   <span>👥 拆分賬單</span>
-                  <input type="number" min="2" max="20" class="form-input ocr-split-count" data-idx="${idx}" value="${splitCount}" style="width:46px;min-height:26px;padding:2px 4px;font-size:11px;text-align:center;" />
+                  <input type="number" min="2" max="20" class="form-input ocr-split-count" data-idx="${idx}" value="${splitCount}" style="width:44px;min-height:32px;padding:2px 4px;font-size:12.5px;text-align:center;" />
                   <span>人</span>
                 </label>
               </div>
               ${p.splitEnabled ? `
                 <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #cbd5e1;">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px;flex-wrap:wrap;">
-                    <span style="font-size:10.5px;font-weight:800;color:#475569;">👥 分賬成員（預設 3 人）</span>
-                    <button type="button" class="btn-outline" data-action="save-ocr-fav-split" data-idx="${idx}" style="padding:2px 7px;font-size:10px;border-color:#f59e0b;color:#b45309;background:#fffbeb;min-height:22px;">⭐ 設為常用</button>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;flex-wrap:nowrap;">
+                    <span style="font-size:11px;font-weight:800;color:#475569;white-space:nowrap;">👥 分賬成員</span>
+                    <button type="button" class="btn-outline" data-action="save-ocr-fav-split" data-idx="${idx}" style="padding:2px 8px;font-size:10px;border-color:#f59e0b;color:#b45309;background:#fffbeb;min-height:24px;flex-shrink:0;margin-left:auto;white-space:nowrap;">⭐ 設為常用</button>
                   </div>
-                  <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px;">
-                    ${favList.length ? `
-                      <button type="button" class="btn-primary" data-action="apply-ocr-fav-split" data-idx="${idx}" style="padding:2px 7px;font-size:10px;min-height:22px;">⭐ 套用常用</button>
-                      ${favList.map(fn => `<button type="button" class="btn-outline" data-action="pick-ocr-fav-person" data-idx="${idx}" data-name="${escapeHtml(fn)}" style="padding:2px 7px;font-size:10px;border-radius:999px;background:#fef3c7;border-color:#fcd34d;color:#92400e;min-height:22px;">+ ${escapeHtml(fn)}</button>`).join('')}
-                    ` : '<span style="font-size:10px;color:#64748b;">💡 填好人名後按「⭐ 設為常用」，下次可直接點選</span>'}
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;margin-bottom:6px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;flex:1;min-width:0;">
+                      ${favList.length
+                        ? favList.map(fn => `<button type="button" class="btn-outline" data-action="pick-ocr-fav-person" data-idx="${idx}" data-name="${escapeHtml(fn)}" style="padding:2px 7px;font-size:10px;border-radius:999px;background:#fef3c7;border-color:#fcd34d;color:#92400e;min-height:22px;">+ ${escapeHtml(fn)}</button>`).join('')
+                        : '<span style="font-size:10px;color:#64748b;">💡 填好人名後按「⭐ 設為常用」，下次可直接點選</span>'}
+                    </div>
+                    ${favList.length ? `<button type="button" class="btn-primary" data-action="apply-ocr-fav-split" data-idx="${idx}" style="padding:2px 8px;font-size:10px;min-height:24px;flex-shrink:0;margin-left:auto;white-space:nowrap;">⭐ 套用常用</button>` : ''}
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
-                    ${Array.from({ length: splitCount }, (_, si) => `<input type="text" class="form-input ocr-split-member-inp" data-idx="${idx}" data-midx="${si}" value="${escapeHtml(p.splitMembers[si] || '')}" placeholder="成員 ${si + 1}" style="height:30px;min-height:30px;padding:0 6px;font-size:11px;" />`).join('')}
+                    ${Array.from({ length: splitCount }, (_, si) => `<input type="text" class="form-input ocr-split-member-inp" data-idx="${idx}" data-midx="${si}" value="${escapeHtml(p.splitMembers[si] || '')}" placeholder="成員 ${si + 1}" style="height:32px;min-height:32px;padding:0 8px;font-size:12.5px;" />`).join('')}
+                  </div>
+                  <div style="margin-top:6px;font-size:11px;font-weight:700;color:#64748b;text-align:left;">
+                    💡 每人 HK$${((Number(p.amount) || 0) / splitCount).toFixed(2)} · 自動入 Travel 結算
                   </div>
                 </div>
               ` : ''}
@@ -7617,7 +7742,7 @@ document.addEventListener('click',function(event){
         })()}
         <div class="form-group" style="margin-bottom:0;">
           <label class="form-label">識別文字 / 備註（通知通告已自動連貫）</label>
-          <textarea class="form-textarea ocr-raw-input" rows="5" style="min-height:118px;font-size:12px;line-height:1.45;" data-idx="${idx}" placeholder="OCR 識別內容">${escapeHtml(formatOcrDisplayText(item.rawText))}</textarea>
+          <textarea class="form-textarea ocr-raw-input" rows="5" style="min-height:124px;font-size:12.5px;line-height:1.5;" data-idx="${idx}" placeholder="OCR 識別內容">${escapeHtml(formatOcrDisplayText(item.rawText))}</textarea>
         </div>
       </div>
     `).join('');
@@ -7632,7 +7757,7 @@ document.addEventListener('click',function(event){
       </div>
       <div class="ocr-dropzone" data-action="trigger-ocr-files">
         <div style="font-size:28px;margin-bottom:4px;">📷</div>
-        <div style="font-size:13px;font-weight:800;color:#1e3a8a;">點擊選擇收據相片 / 付款截圖（每次最多 6 張）</div>
+        <div style="font-size:13px;font-weight:800;color:#1e3a8a;">點擊選擇收據相片 / 付款截圖（每次最多 10 張）</div>
         <div style="font-size:10.5px;color:#475569;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">自動識別金額、商戶、時間與付款方式（跳過重複）</div>
         <input type="file" id="ocrFileInput" accept="image/*" multiple style="display:none;" />
       </div>
@@ -9091,6 +9216,38 @@ document.addEventListener('click',function(event){
         }
         return;
       }
+      if (action === 'toggle-tx-split-paid') {
+        const txId = target.dataset.txid;
+        const member = target.dataset.member || '';
+        const tx = (ledger.transactions || []).find(t => t.id === txId);
+        if (tx && tx.split && member) {
+          if (!tx.split.paidMap || typeof tx.split.paidMap !== 'object') tx.split.paidMap = {};
+          tx.split.paidMap[member] = !tx.split.paidMap[member];
+          saveState((tx.split.paidMap[member] ? '✅ 已標記「' : '⏳ 已改為「') + member + (tx.split.paidMap[member] ? '」已付款' : '」未付'));
+          renderMain();
+        }
+        return;
+      }
+      if (action === 'toggle-split-pair-paid') {
+        const fromM = target.dataset.from || '';
+        const toM = target.dataset.to || '';
+        const wasPaid = target.dataset.paid === '1';
+        const nextPaid = !wasPaid;
+        (ledger.transactions || []).forEach(tx => {
+          if (tx.status !== 'confirmed' || tx.account !== ledger.activeAccount || tx.type === 'income' || !tx.split || !tx.split.enabled) return;
+          const cnt = Math.min(20, Math.max(2, Number(tx.split.count) || 2));
+          const mems = Array.isArray(tx.split.members) ? tx.split.members.slice(0, cnt) : [];
+          const pIdx = Math.min(cnt - 1, Math.max(0, Number(tx.split.payerIndex) || 0));
+          const pName = (mems[pIdx] || tx.split.payerName || '我').trim() || '我';
+          if (pName === toM && mems.some(m => ((m || '').trim() === fromM))) {
+            if (!tx.split.paidMap || typeof tx.split.paidMap !== 'object') tx.split.paidMap = {};
+            tx.split.paidMap[fromM] = nextPaid;
+          }
+        });
+        saveState((nextPaid ? '✅ 已標記「' : '⏳ 已改為「') + fromM + (nextPaid ? '」已付款' : '」未付'));
+        renderMain();
+        return;
+      }
       if (action === 'confirm-ocr-import') {
         const skipChk = document.getElementById('ocrSkipSavePhotoChk');
         if (skipChk) state.ocrSkipSavePhoto = Boolean(skipChk.checked);
@@ -9158,8 +9315,14 @@ document.addEventListener('click',function(event){
               count: item.parsed.splitCount || 3,
               payerIndex: 0,
               members: Array.from({ length: item.parsed.splitCount || 3 }, (_, si) => {
-                const inp = document.querySelector('.ocr-split-member-inp[data-idx="' + idx + '"][data-midx="' + si + '"]');
-                return (inp && inp.value.trim()) || (item.parsed.splitMembers && item.parsed.splitMembers[si]) || (si === 0 ? '我' : '旅伴 ' + (si + 1));
+                const inp = document.querySelector('.ocr-split-member-inp[data-idx="' + origIdx + '"][data-midx="' + si + '"]');
+                const mName = (inp && inp.value.trim()) || (item.parsed.splitMembers && item.parsed.splitMembers[si]) || (si === 0 ? '我' : '旅伴 ' + (si + 1));
+                if (mName && mName !== '我' && mName !== '成員' && !/^旅伴\s*\d+$/.test(mName) && Array.isArray(ledger.accounts) && !ledger.accounts.includes(mName)) {
+                  const tIdx = ledger.accounts.indexOf('Travel');
+                  const insAt = tIdx >= 0 ? tIdx : ledger.accounts.length;
+                  ledger.accounts.splice(insAt, 0, mName);
+                }
+                return mName;
               }),
               perPerson: Math.round((finalAmt / (item.parsed.splitCount || 3)) * 100) / 100
             } : null,
@@ -11012,9 +11175,9 @@ document.addEventListener('click',function(event){
   document.addEventListener('change', async function(e) {
     if (e.target.id === 'ocrFileInput' && e.target.files && e.target.files.length > 0) {
       let files = Array.from(e.target.files);
-      if (files.length > 6) {
-        files = files.slice(0, 6);
-        showToast('⚠️ 一次最多只可上傳 6 張截圖，已選取前 6 張');
+      if (files.length > 10) {
+        files = files.slice(0, 10);
+        showToast('⚠️ 一次最多只可上傳 10 張截圖，已選取前 10 張');
       }
       const statusBox = document.getElementById('ocrStatusBox');
       const statusText = document.getElementById('ocrStatusText');
