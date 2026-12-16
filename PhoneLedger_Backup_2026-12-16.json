@@ -3,6 +3,9 @@
   "brandTitle": "Phone Ledger Pro",
   "activeLedgerIndex": 0,
   "visibleLedgerCount": 1,
+  "defaultStartLedger1": true,
+  "autoJumpRecurring": true,
+  "customPayChannels": [],
   "activeTab": "settings",
   "selectedCatFilter": "ALL",
   "selectedSubCatFilter": "ALL",
@@ -10,7 +13,7 @@
   "selectedSubWalletId": "ws_oct_wallet",
   "selectedSettingsSection": "backup",
   "settingsView": "detail",
-  "installGateDone": false,
+  "installGateDone": true,
   "favoriteSplitPeople": [],
   "installTests": {
     "sms": false,
@@ -34,8 +37,8 @@
     "lastDismissedDate": ""
   },
   "backupMeta": {
-    "lastSavedAt": "2026-12-16 12:02:57",
-    "lastExportedAt": "2026-12-16 12:02:57",
+    "lastSavedAt": "2026-12-16 15:48:43",
+    "lastExportedAt": "2026-12-16 15:48:43",
     "lastImportedAt": ""
   },
   "urlLock": {
@@ -134,6 +137,17 @@
             "超市百貨",
             "個人護理",
             "家居用品"
+          ]
+        },
+        {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
           ]
         },
         {
@@ -378,6 +392,17 @@
           ]
         },
         {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
+          ]
+        },
+        {
           "id": "cat_bill",
           "name": "固定月費",
           "subs": [
@@ -616,6 +641,17 @@
             "超市百貨",
             "個人護理",
             "家居用品"
+          ]
+        },
+        {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
           ]
         },
         {
@@ -860,6 +896,17 @@
           ]
         },
         {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
+          ]
+        },
+        {
           "id": "cat_bill",
           "name": "固定月費",
           "subs": [
@@ -1098,6 +1145,17 @@
             "超市百貨",
             "個人護理",
             "家居用品"
+          ]
+        },
+        {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
           ]
         },
         {
@@ -1342,6 +1400,17 @@
           ]
         },
         {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
+          ]
+        },
+        {
           "id": "cat_bill",
           "name": "固定月費",
           "subs": [
@@ -1580,6 +1649,17 @@
             "超市百貨",
             "個人護理",
             "家居用品"
+          ]
+        },
+        {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
           ]
         },
         {
@@ -1824,6 +1904,17 @@
           ]
         },
         {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
+          ]
+        },
+        {
           "id": "cat_bill",
           "name": "固定月費",
           "subs": [
@@ -2062,6 +2153,17 @@
             "超市百貨",
             "個人護理",
             "家居用品"
+          ]
+        },
+        {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
           ]
         },
         {
@@ -2306,6 +2408,17 @@
           ]
         },
         {
+          "id": "cat_ent",
+          "name": "消閑娛樂",
+          "subs": [
+            "電影戲院",
+            "KTV唱K",
+            "按摩足浴",
+            "遊戲玩樂",
+            "旅遊景點"
+          ]
+        },
+        {
           "id": "cat_bill",
           "name": "固定月費",
           "subs": [
@@ -2490,5 +2603,5 @@
     "AUD": 5.0442
   },
   "fxLastSyncDate": "2026-12-16",
-  "fxLastSyncAt": "2026-12-16T04:02:14.144Z"
+  "fxLastSyncAt": "2026-12-16T07:48:32.656Z"
 }
