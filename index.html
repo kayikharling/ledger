@@ -1989,20 +1989,20 @@ document.addEventListener('click',function(event){
         </details>
 
         <details class="card" style="padding:12px;margin-bottom:10px;">
-          <summary style="font-size:13px;font-weight:900;cursor:pointer;">💱 匯率表與各簽賬渠道差價（100¥=116.80）</summary>
+          <summary style="font-size:13px;font-weight:900;cursor:pointer;">💱 匯率表與各簽賬渠道差價（100¥=116.74）</summary>
           <div style="margin-top:10px;">
             
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇨🇳 人民幣 RMB</span>
-                  <span style="font-weight:900;color:var(--primary);">100 RMB = HK$116.80</span>
+                  <span style="font-weight:900;color:var(--primary);">100 RMB = HK$116.74</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇯🇵 日圓 JPY</span>
-                  <span style="font-weight:900;color:var(--primary);">100 JPY = HK$4.84</span>
+                  <span style="font-weight:900;color:var(--primary);">100 JPY = HK$4.83</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇹🇼 台幣 TWD</span>
-                  <span style="font-weight:900;color:var(--primary);">100 TWD = HK$23.67</span>
+                  <span style="font-weight:900;color:var(--primary);">100 TWD = HK$23.66</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇰🇷 韓元 KRW</span>
@@ -2010,27 +2010,27 @@ document.addEventListener('click',function(event){
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇹🇭 泰銖 THB</span>
-                  <span style="font-weight:900;color:var(--primary);">100 THB = HK$23.06</span>
+                  <span style="font-weight:900;color:var(--primary);">100 THB = HK$23.05</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇺🇸 美元 USD</span>
-                  <span style="font-weight:900;color:var(--primary);">100 USD = HK$783.42</span>
+                  <span style="font-weight:900;color:var(--primary);">100 USD = HK$783.51</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇪🇺 歐元 EUR</span>
-                  <span style="font-weight:900;color:var(--primary);">100 EUR = HK$842.39</span>
+                  <span style="font-weight:900;color:var(--primary);">100 EUR = HK$837.20</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇬🇧 英鎊 GBP</span>
-                  <span style="font-weight:900;color:var(--primary);">100 GBP = HK$1005.90</span>
+                  <span style="font-weight:900;color:var(--primary);">100 GBP = HK$999.76</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇸🇬 新加坡元 SGD</span>
-                  <span style="font-weight:900;color:var(--primary);">100 SGD = HK$602.47</span>
+                  <span style="font-weight:900;color:var(--primary);">100 SGD = HK$601.17</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--border);font-size:12px;">
                   <span style="font-weight:700;">🇦🇺 澳元 AUD</span>
-                  <span style="font-weight:900;color:var(--primary);">100 AUD = HK$504.42</span>
+                  <span style="font-weight:900;color:var(--primary);">100 AUD = HK$500.91</span>
                 </div>
             <button type="button" class="btn-outline" style="width:100%;margin-top:10px;font-size:12px;" data-action="open-settings-detail" data-sec="rmb">⚙️ 修改基準匯率與渠道加成 % ›</button>
           </div>
@@ -2098,9 +2098,132 @@ document.addEventListener('click',function(event){
 </div>
 
 <script>
-(function() {
+(async function() {
   const STORAGE_KEY = 'phoneledger_pro_v36_state_v1';
+  const IMPORT_QUEUE_KEY = STORAGE_KEY + '_import_queue_v1';
+  const IDB_NAME = 'phoneledger-pro-storage-v1';
+  const IDB_STORE = 'state';
+  const IDB_STATE_KEY = 'current';
+  let _lastStateRaw = '';
+  let _rawStateOverride = '';
+  let _stateStoredInIndexedDb = false;
+  let _storageHydrationFailed = false;
+  let _idbWriteChain = Promise.resolve();
+  let _idbDbPromise = null;
+  let _pendingExternalState = false;
+  let _syncChannel = null;
+  try {
+    if ('BroadcastChannel' in window) _syncChannel = new BroadcastChannel('phoneledger-sync-v1');
+  } catch (e) { _syncChannel = null; }
   const APP_BUILD_UPDATED_AT = '2026-12-14 06:30';
+
+
+  function _isIndexedDbPointer(raw) {
+    try {
+      const parsed = raw ? JSON.parse(raw) : null;
+      return Boolean(parsed && parsed.__phoneLedgerStorage === 'indexeddb-v1');
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _openIndexedDb() {
+    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
+    if (_idbDbPromise) return _idbDbPromise;
+    _idbDbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(IDB_NAME, 1);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error('IndexedDB open failed'));
+      request.onblocked = () => reject(new Error('IndexedDB blocked'));
+    }).catch(err => {
+      _idbDbPromise = null;
+      throw err;
+    });
+    return _idbDbPromise;
+  }
+
+  async function _idbGetStateRecord() {
+    const db = await _openIndexedDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const request = tx.objectStore(IDB_STORE).get(IDB_STATE_KEY);
+      request.onsuccess = () => resolve(request.result || null);
+      request.onerror = () => reject(request.error || new Error('IndexedDB read failed'));
+    });
+  }
+
+  function _idbPutStateRecord(rawState, savedAtMs) {
+    const write = async () => {
+      const db = await _openIndexedDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put({
+          raw: rawState,
+          savedAtMs: savedAtMs || Date.now(),
+          bytes: rawState.length
+        }, IDB_STATE_KEY);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
+      });
+      if (navigator.storage && navigator.storage.persist) {
+        try { await navigator.storage.persist(); } catch (e) {}
+      }
+      return true;
+    };
+    _idbWriteChain = _idbWriteChain.catch(() => false).then(write);
+    return _idbWriteChain;
+  }
+
+  function _stateSavedAtMs(raw) {
+    try {
+      const parsed = raw ? JSON.parse(raw) : null;
+      const text = parsed && parsed.backupMeta && parsed.backupMeta.lastSavedAt;
+      const ms = text ? Date.parse(String(text).replace(' ', 'T')) : 0;
+      return Number.isFinite(ms) ? ms : 0;
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  async function _hydrateStateFromIndexedDb() {
+    let localRaw = '';
+    try { localRaw = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) {}
+    const pointer = _isIndexedDbPointer(localRaw);
+    let record = null;
+    try {
+      record = await _idbGetStateRecord();
+    } catch (e) {
+      if (pointer) _storageHydrationFailed = true;
+      return false;
+    }
+    if (record && typeof record.raw === 'string' && record.raw) {
+      const localMs = pointer ? 0 : _stateSavedAtMs(localRaw);
+      const recordMs = Number(record.savedAtMs) || _stateSavedAtMs(record.raw);
+      if (pointer || !localRaw || recordMs > localMs) {
+        _rawStateOverride = record.raw;
+        _stateStoredInIndexedDb = true;
+        loadState();
+        _rawStateOverride = '';
+        _lastStateRaw = record.raw;
+        return true;
+      }
+    }
+    if (pointer) {
+      _storageHydrationFailed = true;
+      return false;
+    }
+    if (localRaw && !record) {
+      // First run of the storage fix: copy the existing local ledger into
+      // IndexedDB without changing any ledger content or wording.
+      try { await _idbPutStateRecord(localRaw, _stateSavedAtMs(localRaw) || Date.now()); } catch (e) {}
+    }
+    return false;
+  }
 
   const THEME_PALETTES = [
     { id: 'blue_sunset', name: '藍色夕陽', light: { bg: '#eff6ff', card: '#ffffff', text: '#0f172a', muted: '#475569', border: '#bfdbfe', primary: '#1d4ed8' }, dark: { bg: '#0b1324', card: '#141f38', text: '#f8fafc', muted: '#94a3b8', border: '#243554', primary: '#60a5fa' } },
@@ -2719,6 +2842,53 @@ document.addEventListener('click',function(event){
       '进':'進','出':'出','起':'起','落':'落','升':'升','降':'降','增':'增','加':'加',
       '减':'減','乘':'乘','除':'除','算':'算','数':'數','字':'字','文':'文','语':'語',
       '言':'言','简':'簡','繁':'繁','体':'體','中':'中','英':'英','港':'港','澳':'澳',
+      '台':'臺','兑':'兌','证':'證','验':'驗','储':'儲','余':'餘','缴':'繳','据':'據',
+      '络':'絡','应':'應','软':'軟','维':'維','级':'級','运':'運','营':'營','经':'經',
+      '销':'銷','热':'熱','址':'址','邮':'郵','众':'眾','饿':'餓','评':'評','携':'攜',
+      '飞':'飛','腾':'騰','讯':'訊','里':'裡','节':'節','荣':'榮','耀':'耀','庆':'慶',
+      '汉':'漢','苏':'蘇','郑':'鄭','青':'青','岛':'島','厦':'廈','宁':'寧','福':'福',
+      '尔':'爾','滨':'濱','沉':'沈','阳':'陽','济':'濟','莞':'莞','佛':'佛','头':'頭',
+      '远':'遠','揭':'揭','顺':'順','座':'座','订':'訂','餐':'餐','厅':'廳','店':'店',
+      '锅':'鍋','粥':'粥','粉':'粉','菜':'菜','肉':'肉','蛋':'蛋','奶':'奶','甜':'甜',
+      '点':'點','糕':'糕','包':'包','酥':'酥','酱':'醬','醋':'醋','盐':'鹽','糖':'糖',
+      '辣':'辣','酸':'酸','麻':'麻','香':'香','烤':'烤','炸':'炸','蒸':'蒸','煮':'煮',
+      '炒':'炒','拌':'拌','冰':'冰','冻':'凍','烫':'燙','温':'溫','清':'清','浓':'濃',
+      '纯':'純','鲜':'鮮','活':'活','熟':'熟','生':'生','新':'新','旧':'舊','单':'單',
+      '双':'雙','三':'三','四':'四','五':'五','六':'六','七':'七','八':'八','九':'九',
+      '零':'零','百':'百','千':'千','万':'萬','亿':'億','两':'兩','个':'個','张':'張',
+      '份':'份','碗':'碗','杯':'杯','盘':'盤','碟':'碟','壶':'壺','瓶':'瓶','罐':'罐',
+      '盒':'盒','袋':'袋','包':'包','套':'套','组':'組','款':'款','种':'種','样':'樣',
+      '装':'裝','件':'件','颗':'顆','粒':'粒','根':'根','串':'串','块':'塊','片':'片',
+      '条':'條','只':'隻','头':'頭','尾':'尾','克':'克','两':'兩','斤':'斤','升':'升',
+      '码':'碼','号':'號','楼':'樓','层':'層','室':'室','间':'間','铺':'舖','摊':'攤',
+      '柜':'櫃','台':'臺','桌':'桌','位':'位','排':'排','队':'隊','等':'等','候':'候',
+      '预':'預','约':'約','留':'留','取消':'取消','改':'改','换':'換','退':'退','赔':'賠',
+      '偿':'償','补':'補','贴':'貼','券':'券','红':'紅','包':'包','卡':'卡','币':'幣',
+      '汇':'匯','率':'率','折':'折','扣':'扣','免':'免','费':'費','赠':'贈','送':'送',
+      '奖':'獎','励':'勵','积':'積','分':'分','会':'會','员':'員','专':'專','享':'享',
+      '礼':'禮','品':'品','限':'限','时':'時','抢':'搶','购':'購','秒':'秒','杀':'殺',
+      '团':'團','购':'購','拼':'拼','单':'單','满':'滿','减':'減','立':'立','返':'返',
+      '现':'現','金':'金','账':'賬','户':'戶','余':'餘','额':'額','支':'支','付':'付',
+      '收':'收','款':'款','转':'轉','账':'賬','充':'充','值':'值','提':'提','现':'現',
+      '绑':'綁','定':'定','解':'解','绑':'綁','授':'授','权':'權','登':'登','录':'錄',
+      '注':'註','册':'冊','密':'密','码':'碼','指':'指','纹':'紋','人':'人','脸':'臉',
+      '识':'識','别':'別','安':'安','全':'全','保':'保','障':'障','风':'風','险':'險',
+      '提':'提','示':'示','错':'錯','误':'誤','异':'異','常':'常','超':'超','时':'時',
+      '网':'網','络':'絡','连':'連','接':'接','断':'斷','开':'開','重':'重','试':'試',
+      '刷':'刷','新':'新','加':'加','载':'載','中':'中','请':'請','稍':'稍','后':'後',
+      '成':'成','功':'功','失':'失','败':'敗','完':'完','成':'成','待':'待','处':'處',
+      '理':'理','已':'已','发':'發','货':'貨','配':'配','送':'送','骑':'騎','手':'手',
+      '达':'達','签':'簽','收':'收','评':'評','价':'價','晒':'曬','图':'圖','追':'追',
+      '评':'評','举':'舉','报':'報','投':'投','诉':'訴','售':'售','后':'後','联':'聯',
+      '系':'係','商':'商','家':'家','客':'客','服':'服','电':'電','话':'話','在':'在',
+      '线':'線','咨':'諮','询':'詢','留':'留','言':'言','反':'反','馈':'饋','建':'建',
+      '议':'議','帮':'幫','助':'助','常':'常','见':'見','问':'問','题':'題','规':'規',
+      '则':'則','协':'協','议':'議','隐':'隱','私':'私','政':'政','策':'策','声':'聲',
+      '明':'明','版':'版','权':'權','所':'所','有':'有','关':'關','于':'於','我':'我',
+      '们':'們','设':'設','置':'置','通':'通','用':'用','语':'語','言':'言','字':'字',
+      '体':'體','大':'大','小':'小','夜':'夜','间':'間','模':'模','式':'式','清':'清',
+      '除':'除','缓':'緩','存':'存','检':'檢','查':'查','更':'更','新':'新','退':'退',
+      '出':'出','账':'賬','号':'號',
       '台':'臺','京':'京','沪':'滬','深':'深','圳':'圳','穗':'穗','苏':'蘇','杭':'杭',
       '宁':'寧','厦':'廈','蓉':'蓉','渝':'渝','汉':'漢','津':'津','青':'青','岛':'島',
       '连':'連','沈':'沈','阳':'陽','哈':'哈','尔':'爾','滨':'濱','长':'長','春':'春',
@@ -2727,6 +2897,96 @@ document.addEventListener('click',function(event){
     };
     return String(str).replace(/[\u4e00-\u9fff]/g, ch => map[ch] || ch);
   }
+
+  const COMMON_MERCHANT_DIRECTORY = [
+    // 🇭🇰 香港（參考 OpenRice 及日常消費）
+    { re: /大家樂|Cafe\s*de\s*Coral/i, name: '大家樂', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /大快活|Fairwood/i, name: '大快活', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /美心\s*MX|Maxim'?s\s*MX/i, name: '美心MX', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /譚仔三哥|TamJai\s*SamGor/i, name: '譚仔三哥米線', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /譚仔|TamJai/i, name: '譚仔雲南米線', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /壽司郎|Sushiro/i, name: '壽司郎', loc: '香港', catId: 'cat_food', subCat: '晚餐' },
+    { re: /元氣壽司|Genki\s*Sushi/i, name: '元氣壽司', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /薩莉亞|Saizeriya/i, name: '薩莉亞', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /太興|Tai\s*Hing/i, name: '太興', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /翠華|Tsui\s*Wah/i, name: '翠華餐廳', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /敏華冰廳|Men\s*Wah/i, name: '敏華冰廳', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /南記粉麵|Nam\s*Kee/i, name: '南記粉麵', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /添好運|Tim\s*Ho\s*Wan/i, name: '添好運', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /稻香|Tao\s*Heung/i, name: '稻香', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /一樂燒鵝|Yat\s*Lok/i, name: '一樂燒鵝', loc: '香港', catId: 'cat_food', subCat: '' },
+    { re: /Bakehouse/i, name: 'Bakehouse', loc: '香港', catId: 'cat_food', subCat: '下午茶' },
+    { re: /Hashtag\s*B/i, name: 'Hashtag B', loc: '香港', catId: 'cat_food', subCat: '下午茶' },
+    { re: /Lady\s*M/i, name: 'Lady M', loc: '香港', catId: 'cat_food', subCat: '下午茶' },
+    { re: /Pacific\s*Coffee/i, name: 'Pacific Coffee', loc: '香港', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /Comebuytea|COMEBUY/i, name: 'COMEBUYTEA', loc: '香港', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /萬寧|Mannings/i, name: '萬寧', loc: '香港', catId: 'cat_shop', subCat: '個人護理' },
+    { re: /屈臣氏|Watsons/i, name: '屈臣氏', loc: '香港', catId: 'cat_shop', subCat: '個人護理' },
+    { re: /惠康|Wellcome/i, name: '惠康', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /百佳|PARKnSHOP/i, name: '百佳', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /Don\s*Don\s*Donki|Donki|驚安/i, name: 'DON DON DONKI', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /一田|YATA/i, name: '一田百貨', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /崇光|SOGO/i, name: 'SOGO 崇光百貨', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /OK便利店|Circle\s*K/i, name: 'OK便利店', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /7-Eleven|7-11/i, name: '7-Eleven', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /AEON|吉之島/i, name: 'AEON', loc: '香港', catId: 'cat_shop', subCat: '超市百貨' },
+    // 🇰🇷 韓國（常見餐飲、美妝、購物、便利店）
+    { re: /Olive\s*Young|올리브영/i, name: 'Olive Young', loc: '韓國首爾', catId: 'cat_shop', subCat: '個人護理', travel: true },
+    { re: /Artbox|아트박스/i, name: 'ARTBOX', loc: '韓國首爾', catId: 'cat_shop', subCat: '日常購物', travel: true },
+    { re: /Musinsa|무신사/i, name: 'MUSINSA', loc: '韓國首爾', catId: 'cat_shop', subCat: '日常購物', travel: true },
+    { re: /Matin\s*Kim|마뗑킴/i, name: 'Matin Kim', loc: '韓國首爾', catId: 'cat_shop', subCat: '日常購物', travel: true },
+    { re: /Tamburins|탬버린즈/i, name: 'TAMBURINS', loc: '韓國首爾', catId: 'cat_shop', subCat: '個人護理', travel: true },
+    { re: /Gentle\s*Monster|젠틀몬스터/i, name: 'GENTLE MONSTER', loc: '韓國首爾', catId: 'cat_shop', subCat: '日常購物', travel: true },
+    { re: /London\s*Bagel|런던베이글/i, name: 'London Bagel Museum', loc: '韓國首爾', catId: 'cat_food', subCat: '早餐', travel: true },
+    { re: /BHC\s*Chicken|BHC/i, name: 'BHC 炸雞', loc: '韓國首爾', catId: 'cat_food', subCat: '晚餐', travel: true },
+    { re: /Kyochon|橋村|교촌치킨/i, name: '橋村炸雞 (Kyochon)', loc: '韓國首爾', catId: 'cat_food', subCat: '晚餐', travel: true },
+    { re: /陳玉華|진옥화/i, name: '陳玉華一隻雞', loc: '韓國首爾・東大門', catId: 'cat_food', subCat: '晚餐', travel: true },
+    { re: /明洞餃子|명동교자/i, name: '明洞餃子', loc: '韓國首爾・明洞', catId: 'cat_food', subCat: '', travel: true },
+    { re: /本粥|Bonjuk|본죽/i, name: '本粥 (Bonjuk)', loc: '韓國首爾', catId: 'cat_food', subCat: '早餐', travel: true },
+    { re: /Isaac\s*Toast|이삭토스트/i, name: 'Isaac Toast', loc: '韓國首爾', catId: 'cat_food', subCat: '早餐', travel: true },
+    { re: /Egg\s*Drop|에그드랍/i, name: 'EGG DROP', loc: '韓國首爾', catId: 'cat_food', subCat: '早餐', travel: true },
+    { re: /Mega\s*Coffee|메가커피/i, name: 'MEGA COFFEE', loc: '韓國首爾', catId: 'cat_food', subCat: '飲品外賣', travel: true },
+    { re: /Compose\s*Coffee|컴포즈/i, name: 'Compose Coffee', loc: '韓國首爾', catId: 'cat_food', subCat: '飲品外賣', travel: true },
+    { re: /Ediya|이디야/i, name: 'EDIYA COFFEE', loc: '韓國首爾', catId: 'cat_food', subCat: '飲品外賣', travel: true },
+    { re: /Twosome\s*Place|투썸플레이스/i, name: 'A Twosome Place', loc: '韓國首爾', catId: 'cat_food', subCat: '下午茶', travel: true },
+    { re: /Lotte\s*Mart|樂天超市|롯데마트/i, name: 'Lotte Mart 樂天超市', loc: '韓國首爾', catId: 'cat_shop', subCat: '超市百貨', travel: true },
+    { re: /The\s*Hyundai|더현대|現代百貨/i, name: '現代百貨 The Hyundai', loc: '韓國首爾', catId: 'cat_shop', subCat: '超市百貨', travel: true },
+    { re: /GS25|CU\s*便利店|Emart24|이마트24/i, name: '韓國便利店', loc: '韓國首爾', catId: 'cat_shop', subCat: '超市百貨', travel: true },
+    // 🇨🇳 大陸（參考美團／深圳廣州熱門餐飲、玩樂及超市）
+    { re: /(?:[雀售省][鸣鳴]?[·.,•\s-]{0,3})?乳[鸽鴿][专專][门門]店/, name: '雀鳴·乳鴿專門店', loc: '內地・深圳', catId: 'cat_food', subCat: '' },
+    { re: /点都德|點都德/, name: '點都德', loc: '內地・深圳', catId: 'cat_food', subCat: '' },
+    { re: /喜茶\s*[（(][^）)\r\n]{2,16}[）)]/, name: '', loc: '內地・深圳', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /喜茶|HEYTEA/i, name: '喜茶', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /奈雪/, name: '奈雪的茶', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /霸王茶姬|CHAGEE/i, name: '霸王茶姬', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /瑞幸|Luckin/i, name: '瑞幸咖啡', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /茶百道/, name: '茶百道', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /古茗/, name: '古茗', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /滬上阿姨|沪上阿姨/, name: '滬上阿姨', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /蜜雪冰城/, name: '蜜雪冰城', loc: '內地', catId: 'cat_food', subCat: '飲品外賣' },
+    { re: /太二/, name: '太二酸菜魚', loc: '內地', catId: 'cat_food', subCat: '' },
+    { re: /海底撈|海底捞/, name: '海底撈', loc: '內地', catId: 'cat_food', subCat: '晚餐' },
+    { re: /探魚|探鱼/, name: '探魚', loc: '內地', catId: 'cat_food', subCat: '' },
+    { re: /木屋燒烤|木屋烧烤/, name: '木屋燒烤', loc: '內地・深圳', catId: 'cat_food', subCat: '晚餐' },
+    { re: /八合里/, name: '八合里牛肉火鍋', loc: '內地', catId: 'cat_food', subCat: '' },
+    { re: /費大廚|费大厨/, name: '費大廚辣椒炒肉', loc: '內地', catId: 'cat_food', subCat: '' },
+    { re: /同仁四季/, name: '同仁四季椰子雞', loc: '內地・深圳', catId: 'cat_food', subCat: '' },
+    { re: /潤園四季|润园四季/, name: '潤園四季椰子雞', loc: '內地・深圳', catId: 'cat_food', subCat: '' },
+    { re: /陶陶居/, name: '陶陶居', loc: '內地・廣州', catId: 'cat_food', subCat: '' },
+    { re: /蘩樓|蘩楼/, name: '蘩樓', loc: '內地・深圳', catId: 'cat_food', subCat: '' },
+    { re: /蔡瀾|蔡澜/, name: '蔡瀾港式點心', loc: '內地', catId: 'cat_food', subCat: '' },
+    { re: /農耕記|农耕记/, name: '農耕記', loc: '內地', catId: 'cat_food', subCat: '' },
+    { re: /西塔老太太/, name: '西塔老太太', loc: '內地', catId: 'cat_food', subCat: '晚餐' },
+    { re: /蛙來噠|蛙来哒/, name: '蛙來噠', loc: '內地', catId: 'cat_food', subCat: '晚餐' },
+    { re: /風雲音樂會所|风云音乐会所/, name: '風雲音樂會所', loc: '內地・深圳', catId: 'cat_ent', subCat: 'KTV唱K' },
+    { re: /純K|纯K/i, name: '純K', loc: '內地・深圳', catId: 'cat_ent', subCat: 'KTV唱K' },
+    { re: /魅KTV/i, name: '魅KTV', loc: '內地', catId: 'cat_ent', subCat: 'KTV唱K' },
+    { re: /盒馬|盒马/, name: '盒馬鮮生', loc: '內地', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /山姆會員|山姆会员|Sam'?s\s*Club/i, name: '山姆會員商店', loc: '內地・深圳', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /開市客|开市客|Costco/i, name: '開市客 Costco', loc: '內地', catId: 'cat_shop', subCat: '超市百貨' },
+    { re: /KKV/i, name: 'KKV', loc: '內地', catId: 'cat_shop', subCat: '日常購物' },
+    { re: /名創優品|名创优品|MINISO/i, name: '名創優品 MINISO', loc: '內地', catId: 'cat_shop', subCat: '日常購物' }
+  ];
 
   function parseSingleNotification(rawLine, defaultSource, defaultSubWalletId) {
     const ledger = curLedger();
@@ -2799,8 +3059,9 @@ document.addEventListener('click',function(event){
     const payLineMatch = text.match(/付款方式[ \t]*[:：]?[ \t]*([^\r\n]+)/i);
     const payMethodRaw = payLineMatch ? payLineMatch[1].trim() : '';
     const isAlipayReceipt = /AlipayHK|ALIPAY|支付寶|支付宝|Ant\s*Bank|螞蟻銀行|A\.?\s*Point|港幣餘額|餘額結餘|商戶訂單號支援商戶掃碼退款|成功付款方式\s*APPLEPAY|訂單金額.*匯率|交易成功時間.*交易號碼/is.test(text);
+    const isWeChatReceipt = !isAlipayReceipt && /WeChat|微信|賬單服務|账单服务|本服務由財付通|本服务由财付通|申請電子憑證|申请电子凭证|在此商戶的交易|在此商户的交易|發起群組收款|发起群组收款|收單機構|收单机构|對訂單有疑惑|对订单有疑惑/i.test(text);
     const hasApplePaySignal = /APPLEPAY|Apple\s*Pay|Apple\s*Wallet/i.test(payMethodRaw + ' ' + text);
-    const cardDigitsMatch = (payMethodRaw || text).match(/(?:\*{2,}|尾號|結尾\s*|卡號[^\d]{0,6})(\d{4})\b/);
+    const cardDigitsMatch = (payMethodRaw || text).match(/(?:\*{2,}|尾號|結尾\s*|卡號[^\d]{0,6}|(?:MASTERCARD|VISA|AMEX|UNIONPAY|信用卡)\s*[（(])(\d{4})\b/i);
     const cardLast4 = cardDigitsMatch ? cardDigitsMatch[1] : '';
     const matchedByDigits = cardLast4 ? findSubByRegex(new RegExp(cardLast4)) : null;
     let paymentDetail = payMethodRaw || '';
@@ -2812,7 +3073,7 @@ document.addEventListener('click',function(event){
       subWalletId = matchedByDigits.subWalletId;
       const swFound = ledger.wallets.find(w => w.id === walletId)?.subs.find(s => s.id === subWalletId);
       if (isAlipayReceipt && swFound) {
-        ocrPayMode = hasApplePaySignal ? 'apple_wallet' : 'credit_card';
+        ocrPayMode = 'credit_card';
         feeWaived = true;
         paymentDetail = 'AlipayHK' + (hasApplePaySignal ? ' › Apple Pay' : '') + ' › ' + swFound.name + '（免手續費）';
       }
@@ -2850,18 +3111,18 @@ document.addEventListener('click',function(event){
       const matchedCc = matchCreditCardFromText(payMethodRaw + ' ' + text) || defaultKayiCc();
       walletId = matchedCc.walletId;
       subWalletId = matchedCc.subWalletId;
-      ocrPayMode = hasApplePaySignal ? 'apple_wallet' : 'credit_card';
+      ocrPayMode = 'credit_card';
       feeWaived = true;
       paymentDetail = 'AlipayHK' + (hasApplePaySignal ? ' › Apple Pay' : '') + ' › ' + (matchedCc.name || '信用卡') + '（免手續費）';
     } else if (/PayMe/i.test(text)) {
       walletId = 'w_ewallet'; subWalletId = 'ws_payme';
     } else if (isAlipayReceipt) {
       walletId = 'w_ewallet'; subWalletId = 'ws_alipay';
-    } else if (/WeChat|微信/i.test(text)) {
+    } else if (isWeChatReceipt) {
       const wcCc = matchCreditCardFromText(payMethodRaw + ' ' + text);
       if (wcCc) {
         walletId = wcCc.walletId; subWalletId = wcCc.subWalletId;
-        ocrPayMode = hasApplePaySignal ? 'apple_wallet' : 'credit_card';
+        ocrPayMode = 'credit_card';
         feeWaived = true;
         paymentDetail = 'WeChat Pay HK › ' + (wcCc.name || '信用卡') + '（免手續費）';
       } else {
@@ -3093,11 +3354,15 @@ document.addEventListener('click',function(event){
       if (/^\d{1,2}:\d{2}(?:\s|$)/.test(l) && (l.length <= 24 || /(?:5G|4G|LTE|Wi-?Fi|nll|ll|€|%|人|TEL|電話)/i.test(l))) return true;
       if (/^[a-z]{1,3}(?:\s+[a-z]{1,3})*(?:\s+[\u4e00-\u9fff])?$/i.test(l) && !/^(?:KFC|OK|MTR|CSL|HKT|AIA|DBS|BOC)$/i.test(l.trim())) return true;
       if (/^(?:訂單\s*詳情|打印訂單|店客多|返回|完成|關閉|分享|確定|取消|Muse|成功|外賣|堂食|自取|收據|發票|單號|日期|時間|數量|單價|金額|小計|合計|總計|找續|實付|本次實付|付款方式|訂單金額|獲得A\.?Point|商品說明|交易成功時間|交易號碼|商戶訂單號|備註|消費|nomemo|付款詳情|賬單詳情|電子收據|交易成功|支付成功)$/i.test(l)) return true;
-      if (/^(?:單號|收據編號|客戶卡號|客戶姓名|消費時間|打印時間|日期|時間|Tel|電話|震話|Fax|付款方式|支付方式|訂單金額|獲得\s*A\.?\s*Point)\s*[:：]?/i.test(l)) return true;
+      if (/^(?:[@✓✔•·*\s]*)?(?:交易成功|支付成功|成功|付款方式|支付方式|訂單金額|订单金额|匯率|汇率)(?:\s|$)/i.test(l)) return true;
+      if (/(?:付款方式\s*(?:APPLE\s*PAY|ALIPAY|WECHAT|信用卡)|^1\s*[A-Z]{3}\s*=\s*[\d.]+\s*HKD$)/i.test(l)) return true;
+      if (/^(?:單號|单号|訂單號|订单号|訂座號|订座号|訂單編號|订单编号|交易單號|交易单号|交易號碼|交易号码|商戶訂單號|商户订单号|商家單號|商家单号|收據編號|客戶卡號|客戶姓名|消費時間|打印時間|日期|時間|Tel|電話|震話|Fax|付款方式|支付方式|訂單金額|獲得\s*A\.?\s*Point|商品說明|商品说明|商品名稱|商品名称|商品詳情|商品详情|購買商品|购买商品|消費項目|消费项目|商品|產品|产品|規格|规格)\s*[:：]?/i.test(l)) return true;
+      if (/^(?:外?北京三快[在線线]科技有限公司|深圳[市]?騰訊計算機系統有限公司|支付寶\(中國\)網絡技術有限公司)$/.test(l)) return true;
       if (/(?:下单时间|下單時間|下单平台|下單平台|消费场景|消費場景|优惠推荐|優惠推薦|交易单号|交易單號|商家单号|商家單號|交易成功時間|交易號碼|商戶訂單號)/.test(l)) return true;
       if (/^20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2}/.test(l)) return true;
       if (/(?:的钱包|的錢包|余额\s*\d|餘額\s*\d|银行卡\s*\d|藥划算|药划算|笔笔返|筆筆返|返利待领取|返利待領取|先用后还额度|先用後還額度|查看原订单|查看原訂單|^收起$|^[\d,]+元$)/.test(l)) return true;
       if (/(?:支援商戶掃碼退款|交易查詢|對此訂單有疑問|匯出交易紀錄|最終付款方式以付款頁|你好\s*[A-Za-z]|你已於|完成以下交易|查看交易記錄詳情|如你沒有遞交|請致電|我們將為你即時跟進|香港第一數字銀行|用戶好評|國際權威傳媒|做壞規矩|做好銀行|銀行\s*\|\s*保險)/.test(l)) return true;
+      if (/(?:申請電子憑證|申请电子凭证|電子憑證|电子凭证|對訂單有疑惑|对订单有疑惑|商戶全稱|商户全称|收單機構|收单机构|賬單服務|账单服务|開發票|开发票|電子發票|电子发票|聯繫商戶|联系商户|在線客服|在线客服|本服務由.*提供|本服务由.*提供|常見問題|常见问题|往來交易|往来交易|該商戶的|该商户的|的交易目|目前狀態|目前状态|支付時間|支付时间|發起群組收款|发起群组收款|在此商戶的交易|在此商户的交易|北京[錢钱]袋[寶宝]|特[價价]外[賣卖][團团][購购]|小程序|交易[詳详]情|財付通|财付通|喜欢$|喜歡$|人喜欢|人喜歡)/.test(l)) return true;
       if (/^\d{3,}$/.test(l.replace(/\s+/g, ''))) return true;
       if (/^[\W_\d\s:;-]{1,18}$/.test(l)) return true;
       return l.replace(/[\s\d:.,¥￥$€£₩฿/-]/g, '').length < 2;
@@ -3129,7 +3394,20 @@ document.addEventListener('click',function(event){
       { re: /Mong\s*Kok|旺角/i, loc: '香港旺角', travel: false },
       { re: /Tsim\s*Sha\s*Tsui|尖沙咀/i, loc: '香港尖沙咀', travel: false },
       { re: /Causeway\s*Bay|銅鑼灣/i, loc: '香港銅鑼灣', travel: false },
-      { re: /Tung\s*Chung|東涌/i, loc: '香港東涌', travel: false }
+      { re: /Tung\s*Chung|東涌/i, loc: '香港東涌', travel: false },
+      { re: /深圳.*福田|福田水[圍围]/i, loc: '內地・深圳福田', travel: false },
+      { re: /深圳.*南山/i, loc: '內地・深圳南山', travel: false },
+      { re: /深圳.*[羅罗]湖/i, loc: '內地・深圳羅湖', travel: false },
+      { re: /深圳.*[寶宝]安/i, loc: '內地・深圳寶安', travel: false },
+      { re: /深圳.*[龍龙][華华]/i, loc: '內地・深圳龍華', travel: false },
+      { re: /深圳/i, loc: '內地・深圳', travel: false },
+      { re: /[廣广]州.*天河/i, loc: '內地・廣州天河', travel: false },
+      { re: /[廣广]州/i, loc: '內地・廣州', travel: false },
+      { re: /珠海/i, loc: '內地・珠海', travel: false },
+      { re: /[東东]莞/i, loc: '內地・東莞', travel: false },
+      { re: /佛山/i, loc: '內地・佛山', travel: false },
+      { re: /中山/i, loc: '內地・中山', travel: false },
+      { re: /惠州/i, loc: '內地・惠州', travel: false }
     ];
     let detectedPlace = '';
     let detectedTravelPlace = false;
@@ -3147,9 +3425,24 @@ document.addEventListener('click',function(event){
       else if (/\bTWD\b|新台幣|台幣/i.test(text)) { detectedPlace = '台灣'; detectedTravelPlace = true; }
     }
     const parsedLocation = detectedPlace || (addressLines.length ? addressLines[0].slice(0, 40) : '');
-    const memoMerchantMatch = text.match(/備註[ \t]*[:：]?[ \t]*([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff \t&-]{1,28})/);
-    let memoMerchant = (memoMerchantMatch && memoMerchantMatch[1] && !/^(?:nomemo|無|none|n\/a)$/i.test(memoMerchantMatch[1].trim())) ? memoMerchantMatch[1].trim() : '';
+    const labeledMerchantMatch = text.match(/(?:商戶名稱|商户名称|店舖名稱|店铺名称|門店名稱|门店名称|商家名稱|商家名称|(?:商戶|商户)(?!\s*(?:訂單|订单|訂座|订座|單號|单号|編號|编号|掃碼|扫码|退款))|收款方|門店|门店)\s*[:：]?\s*([A-Za-z\u4e00-\u9fff(（][^\r\n]{1,32})/);
+    let labeledMerchant = (labeledMerchantMatch && labeledMerchantMatch[1]) ? labeledMerchantMatch[1].trim() : '';
+    if (/^(?:訂單號|订单号|訂座號|订座号|訂單編號|订单编号|交易單號|交易单号|交易號碼|交易号码|商家單號|商家单号|單號|单号|編號|编号|北京三快|外北京三快|美團|美团|支付寶|支付宝|微信支付|nomemo|無|none|商品說明|商品说明|商品名稱|商品名称|支付方式|付款方式)/i.test(labeledMerchant) || /^\d{6,}$/.test(labeledMerchant)) {
+      labeledMerchant = '';
+    }
+    labeledMerchant = labeledMerchant.replace(/[-—–]?(?:美团|美團)App.*$/i, '').replace(/(?:對此訂單|匯出交易|支援商戶|附加).*$/i, '').trim();
+    const meituanAppShopMatch = text.match(/([A-Za-z0-9\u4e00-\u9fff·()（）]{2,24}?)[-—–](?:美团|美團)App/);
+    const meituanAppShop = (meituanAppShopMatch && meituanAppShopMatch[1] && !/^(?:商品說明|商品说明|備註|备注|訂單|订单|外賣|外卖|交易查詢|交易查询)/.test(meituanAppShopMatch[1].trim()))
+      ? meituanAppShopMatch[1].trim().replace(/^[\s.·。]+/, '')
+      : '';
+    const prodDescMatch = text.match(/(?:商品說明|商品说明)\s*[:：]?\s*([^\r\n]{2,40})/);
+    const prodDescVal = prodDescMatch && prodDescMatch[1] ? prodDescMatch[1].trim() : '';
+    const memoMerchantMatch = text.match(/備註[ \t]*[:：]?[ \t]*([A-Za-z\u4e00-\u9fff][A-Za-z0-9\u4e00-\u9fff·()（） \t&-]{1,28})/);
+    let memoMerchant = (memoMerchantMatch && memoMerchantMatch[1] && !/^(?:nomemo|無|none|n\/a|商品說明|商品说明)$/i.test(memoMerchantMatch[1].trim())) ? memoMerchantMatch[1].trim() : '';
     memoMerchant = memoMerchant.replace(/[-—–]?(?:美团|美團)App.*$/i, '').replace(/(?:對此訂單|匯出交易|支援商戶|附加).*$/i, '').trim();
+    if (/^(?:美团|美團)?收[银銀]\d*$/i.test(memoMerchant) || /收[银銀]\d{4,}/.test(memoMerchant) || (prodDescVal && memoMerchant === prodDescVal)) {
+      memoMerchant = '';
+    }
     const isGarbledOcrLine = (l) => /[{}\[\]|\\§~^`]|\b[a-z]{1,2}[§\dA-Z]{2,}[a-z0-9]{3,}\b/.test(l)
       || (/^[A-Za-z0-9\s\W_]{8,}$/.test(l) && !/[\u4e00-\u9fff]/.test(l) && (l.match(/[^A-Za-z0-9\s.,&'-]/g) || []).length >= 2);
     const titleCandidates = lines.filter(l => !isNoiseLine(l) && !isAddressLine(l) && !isGarbledOcrLine(l) && !/(?:合計|總計|總額|小計|找續|HK\$|HKD|RMB|Ant\s*Bank|A\.\s*Point|對此訂單|匯出交易|支援商戶掃碼退款)/i.test(l));
@@ -3159,10 +3452,10 @@ document.addEventListener('click',function(event){
       ? ('ZA Bank ' + (txTypeMatch ? txTypeMatch[1].trim() : '轉賬') + (payeeMatch ? ' (' + payeeMatch[1].trim() + ')' : ''))
       : '';
     const mlDupShopMatch = text.match(/([A-Za-z0-9\u4e00-\u9fff]{2,14})\s*-\s*\1/);
-    const mlKnownShopMatch = text.match(/(雀鸣·乳鸽专门店|雀鳴·乳鴿專門店|喜茶\([^)\r\n]{2,16}\)|点都德|點都德|喜茶|太二|海底撈|海底捞|探魚|探鱼|奈雪|霸王茶姬|瑞幸|木屋燒烤|八合里|費大廚|同仁四季|風雲音樂會所|风云音乐会所)/);
+    const mlKnownShopMatch = text.match(/((?:[雀售省][鸣鳴]?[·.,•\s-]{0,3})?乳[鸽鴿][专專][门門]店|喜茶\([^)\r\n]{2,16}\)|点都德|點都德|喜茶|太二|海底撈|海底捞|探魚|探鱼|奈雪|霸王茶姬|瑞幸|木屋燒烤|八合里|費大廚|同仁四季|風雲音樂會所|风云音乐会所)/);
     const mlLineBeforeAmt = (() => {
       for (let li = 1; li < lines.length; li++) {
-        if (/^[-—–]?\s*\d[\d,]*\.\d{1,2}$/.test(lines[li])) {
+        if (/^[-—–−]?\s*\d[\d,]*\.\d{1,2}(?:\s*(?:支付成功|交易成功))?$/.test(lines[li])) {
           const prev = lines[li - 1].trim();
           if (prev && !isNoiseLine(prev) && !isGarbledOcrLine(prev) && prev.length >= 2) return prev;
         }
@@ -3180,18 +3473,38 @@ document.addEventListener('click',function(event){
       const pmPayee = text.match(/向\s+([A-Za-z0-9\u4e00-\u9fff\s.*-]{2,24}?)\s*(?:過數|轉賬|付款)/);
       if (pmPayee && pmPayee[1]) smsMerchant = 'PayMe 過數 (' + pmPayee[1].trim() + ')';
     }
+    const dirHit = COMMON_MERCHANT_DIRECTORY.find(d => d.re.test(text));
+    if (dirHit) {
+      if (!detectedPlace && dirHit.loc) detectedPlace = dirHit.loc;
+      if (dirHit.travel) detectedTravelPlace = true;
+    }
     const mlBillText = (mlBillMatch && mlBillMatch[1]) ? mlBillMatch[1].trim() : '';
     const mlResolvedShop = (mlKnownShopMatch && mlKnownShopMatch[1])
+      || (dirHit && dirHit.name ? dirHit.name : '')
       || (mlDupShopMatch && mlDupShopMatch[1])
       || (mlBillText.replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, '').length >= 2 ? mlBillText : '')
       || mlLineBeforeAmt
       || cleanDaifuShop;
     const knownMerchantLine = bankTransferTitle || mlResolvedShop || smsMerchant || titleCandidates.find(l => translateHkMerchantToZh(l) !== l || /Olive\s*young|MLB|Starbucks|Pacific|McDonald|譚仔|大家樂|大快活|美心|萬寧|屈臣氏|惠康|百佳|Donki|AEON|7-Eleven/i.test(l));
-    const validTitleCandidates = titleCandidates.filter(l => !/^(?:全羊)?(?:亲友|親友)代付[-—–A-Za-z0-9]*(?:的?(?:订单|訂單)?(?:支付|交易)成功)?/.test(l.trim()));
+    const validTitleCandidates = titleCandidates.filter(l =>
+      !/^(?:全羊)?(?:亲友|親友)代付[-—–A-Za-z0-9]*(?:的?(?:订单|訂單)?(?:支付|交易)成功)?/.test(l.trim())
+      && !/^(?:商品說明|商品说明|商品名稱|商品名称|商品|產品|产品|訂單號|订单号|訂座號|订座号|交易單號|交易单号|交易號碼|交易号码|商戶訂單號|商户订单号|單號|单号|編號|编号|申請電子憑證|申请电子凭证|的交易)/.test(l.trim())
+      && !/(?:申請電子憑證|申请电子凭证|電子憑證|电子凭证|商戶全稱|商户全称|收單機構|收单机构)/.test(l.trim())
+    );
     const sceneMatch = text.match(/(?:消费场景|消費場景)\s*[:：]?\s*([\u4e00-\u9fffA-Za-z0-9]{2,12})/);
     const sceneFallback = sceneMatch && sceneMatch[1] ? (/美食|餐饮|餐飲/.test(sceneMatch[1]) ? '美團美食' : sceneMatch[1].trim()) : '';
-    let cleanTitle = memoMerchant || knownMerchantLine || (validTitleCandidates[0] || sceneFallback || (addressLines[0] || text.replace(/\s+/g, ' ').trim()));
-    if (/^備註\s*[:：]?\s*/i.test(cleanTitle)) cleanTitle = cleanTitle.replace(/^備註\s*[:：]?\s*/i, '').trim();
+    const shopLikeCandidate = validTitleCandidates.find(l => /(?:有限公司|專門店|專賣店|专门店|餐厅|餐廳|飯店|饭店|酒店|茶樓|茶楼|飲食|饮食|美食|會所|会所|百貨|百货|超市|商店|\([^)]*店\)|店$)/.test(l));
+    let cleanTitle = labeledMerchant || meituanAppShop || knownMerchantLine || shopLikeCandidate || validTitleCandidates[0] || memoMerchant || sceneFallback || (addressLines[0] || text.replace(/\s+/g, ' ').trim());
+    cleanTitle = cleanTitle
+      .replace(/^[@✓✔•·\s]+/, '')
+      .replace(/^外(?=(?:北京|上海|廣州|广州|深圳|東莞|东莞|珠海|佛山|中山|惠州|香港|澳門|澳门|重慶|重庆|成都|杭州|南京|武漢|武汉|蘇州|苏州))/, '')
+      .replace(/\s*[-—–−]?\s*(?:HKD|HK\$|RMB|CNY|JPY|KRW|TWD|USD|EUR|GBP|SGD|AUD|￥|¥|\$)\s*[\d,.\s].*$/i, '')
+      .replace(/\s*[-—–−]\s*\d[\d.,\s]*.*$/, '')
+      .replace(/\s*[@✓✔•·*<>]+\s*$/g, '')
+      .trim();
+    if (/^(?:備註|商品說明|商品说明|商品名稱|商品名称|商戶名稱|商户名称|商戶|商户)\s*[:：]?\s*/i.test(cleanTitle)) {
+      cleanTitle = cleanTitle.replace(/^(?:備註|商品說明|商品说明|商品名稱|商品名称|商戶名稱|商户名称|商戶|商户)\s*[:：]?\s*/i, '').trim();
+    }
     cleanTitle = cleanTitle
       .replace(/(?:全羊)?(?:亲友|親友)代付[\s\-—–−]*[A-Za-z0-9]*(?:的?(?:订单|訂單))?/g, '')
       .replace(/^[\s\-—–−]*[A-Za-z0-9]{6,}(?:的?(?:订单|訂單))?$/g, '')
@@ -3204,6 +3517,7 @@ document.addEventListener('click',function(event){
     if (!cleanTitle && sceneFallback) cleanTitle = sceneFallback;
     if (/点都德/.test(cleanTitle)) cleanTitle = cleanTitle.replace(/点都德/g, '點都德');
     if (/风云音乐会所/.test(cleanTitle)) cleanTitle = cleanTitle.replace(/风云音乐会所/g, '風雲音樂會所');
+    if (/乳[鸽鴿][专專][门門]店/.test(cleanTitle)) cleanTitle = '雀鳴·乳鴿專門店';
     cleanTitle = toTraditionalZh(translateHkMerchantToZh(cleanTitle.replace(/\s+/g, ' ').trim()));
     const hasDaifu = /亲友代付|親友代付/.test(text);
     const hasOrderDetailCue = hasDaifu || Boolean(mlResolvedShop) || /美团|美團|账单详情|賬單詳情|代金券|團購券|团购券|消费场景|消費場景/.test(text);
@@ -3288,7 +3602,7 @@ document.addEventListener('click',function(event){
       subWalletId,
       ocrPayMode,
       feeWaived,
-      channel: isAlipayReceipt ? 'AlipayHK' : (/WeChat|微信/i.test(text) ? 'WeChat Pay HK' : (/Apple\s*Pay/i.test(text) ? 'Apple Pay' : (/PayMe/i.test(text) ? 'PayMe' : (/Google\s*Pay|GPay/i.test(text) ? 'Google Pay' : (/Samsung\s*Pay/i.test(text) ? 'Samsung Pay' : ''))))),
+      channel: isAlipayReceipt ? 'AlipayHK' : (isWeChatReceipt ? 'WeChat Pay HK' : (/Apple\s*Pay/i.test(text) ? 'Apple Pay' : (/PayMe/i.test(text) ? 'PayMe' : (/Google\s*Pay|GPay/i.test(text) ? 'Google Pay' : (/Samsung\s*Pay/i.test(text) ? 'Samsung Pay' : ''))))),
       paymentDetail,
       note: maskSensitiveData(text),
       photos: []
@@ -3480,82 +3794,313 @@ document.addEventListener('click',function(event){
     );
   }
 
-  function handleUrlTriggersOnLoad() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const hash = window.location.hash;
-      const autoFlag = params.get('auto');
-      const rawText = params.get('text') || params.get('sms') || params.get('msg') || params.get('notifications') || '';
-      const paramTitle = params.get('title') || '';
-      const paramAmount = params.get('amount') || '';
-      const paramWallet = params.get('wallet') || '';
-      const paramSource = params.get('source') || 'iPhone 捷徑/短訊自動導入';
-      const paramAccount = params.get('account') || '';
-      const paramType = params.get('type') || '';
-      const paramLocation = (params.get('location') || params.get('loc') || '').trim();
-      const silentMode = params.get('silent') === '1';
-      const remindParam = params.get('remind');
+  function _importFingerprint(text) {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x01000193;
+    const str = String(text || '');
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+    }
+    return h1.toString(36) + '-' + h2.toString(36) + '-' + str.length;
+  }
 
-      let importedCount = 0;
-      const importedList = [];
+  function _readImportQueue() {
+    try {
+      const raw = localStorage.getItem(IMPORT_QUEUE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object') : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function _writeImportQueue(queue) {
+    try {
+      localStorage.setItem(IMPORT_QUEUE_KEY, JSON.stringify(Array.isArray(queue) ? queue : []));
+      if (_syncChannel) {
+        try { _syncChannel.postMessage({ type: 'import-queue' }); } catch (e) {}
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function _decodeImportText(value) {
+    let text = String(value || '');
+    // Some Shortcuts setups URL-encode twice. Decode only when the value still
+    // clearly looks encoded, so ordinary percent signs in a message stay intact.
+    for (let i = 0; i < 2; i++) {
+      if (!/%[0-9A-Fa-f]{2}/.test(text)) break;
+      try {
+        const decoded = decodeURIComponent(text.replace(/\+/g, ' '));
+        if (decoded === text) break;
+        text = decoded;
+      } catch (e) {
+        break;
+      }
+    }
+    return text;
+  }
+
+  function _decodeBase64UrlText(value) {
+    try {
+      const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
+      const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
+      const binary = atob(padded);
+      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+      return new TextDecoder('utf-8').decode(bytes);
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function _readImportParams() {
+    const merged = new URLSearchParams(window.location.search || '');
+    const hash = String(window.location.hash || '').replace(/^#/, '');
+    const hashQuery = hash.startsWith('import?')
+      ? hash.slice('import?'.length)
+      : (hash.includes('=') ? hash : '');
+    if (hashQuery) {
+      const hashParams = new URLSearchParams(hashQuery);
+      hashParams.forEach((value, key) => {
+        if (!merged.has(key)) merged.set(key, value);
+      });
+    }
+    return merged;
+  }
+
+  function _enqueueImportPayload(payload) {
+    if (!payload) return null;
+    const text = _decodeImportText(payload.text || '');
+    const title = _decodeImportText(payload.title || '');
+    const amount = String(payload.amount || '').trim();
+    if (!text.trim() && !title.trim() && !amount) return null;
+
+    const item = {
+      id: 'imp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+      fingerprint: _importFingerprint([payload.source || '', text, title, amount, payload.wallet || '', payload.account || ''].join('\n')),
+      text,
+      title,
+      amount,
+      wallet: payload.wallet || '',
+      source: payload.source || 'iPhone 捷徑/短訊自動導入',
+      account: payload.account || '',
+      type: payload.type || '',
+      location: payload.location || '',
+      silent: Boolean(payload.silent),
+      createdAt: new Date().toISOString(),
+      attempts: 0,
+      lastError: ''
+    };
+
+    const queue = _readImportQueue();
+    const existing = queue.find(q => q && q.fingerprint === item.fingerprint);
+    if (existing) return existing;
+    queue.push(item);
+    return _writeImportQueue(queue) ? item : item;
+  }
+
+  function _processImportQueue(options) {
+    const opts = options || {};
+    const queue = _readImportQueue();
+    if (!queue.length) return { importedCount: 0, mergedCount: 0, remaining: 0, importedList: [] };
+
+    const remaining = [];
+    const importedList = [];
+    let importedCount = 0;
+    let silentImportedList = [];
+    let silentMergedCount = 0;
+
+    queue.forEach(item => {
       const ledger = curLedger();
+      const beforeCount = importedCount;
+      const itemImported = [];
+      const rawText = String(item.text || '');
+      const paramSource = item.source || 'iPhone 捷徑/短訊自動導入';
+      const paramWallet = item.wallet || '';
 
       if (rawText.trim()) {
-        const lines = splitMultipleNotifications(rawText);
-        lines.reverse().forEach(line => {
+        splitMultipleNotifications(rawText).reverse().forEach(line => {
           const tx = parseSingleNotification(line, paramSource, paramWallet);
-          if (tx) {
-            if (paramAccount && ledger.accounts.includes(paramAccount)) tx.account = paramAccount;
-            if (paramType === 'income' || paramType === 'expense') tx.type = paramType;
-            if (paramLocation) tx.location = paramLocation;
-            const res = addOrMergePendingTx(ledger, tx);
-            importedList.push({ tx: res.tx, merged: res.merged });
-            importedCount++;
-          }
+          if (!tx) return;
+          if (item.account && ledger.accounts.includes(item.account)) tx.account = item.account;
+          if (item.type === 'income' || item.type === 'expense') tx.type = item.type;
+          if (item.location) tx.location = item.location;
+          const res = addOrMergePendingTx(ledger, tx);
+          itemImported.push({ tx: res.tx, merged: res.merged });
+          importedCount++;
         });
-      } else if (autoFlag === '1' || paramTitle || paramAmount) {
-        const fallbackLine = (paramTitle ? paramTitle + ' ' : '自動導入單據 ') + (paramAmount ? ('HK$' + paramAmount) : '');
+      } else if (item.title || item.amount) {
+        const fallbackLine = (item.title ? item.title + ' ' : '自動導入單據 ') + (item.amount ? ('HK$' + item.amount) : '');
         const tx = parseSingleNotification(fallbackLine, paramSource, paramWallet);
         if (tx) {
-          if (paramTitle) tx.title = paramTitle;
-          if (paramAmount) tx.amount = parseFloat(paramAmount) || tx.amount;
-          if (paramAccount && ledger.accounts.includes(paramAccount)) tx.account = paramAccount;
-          if (paramType === 'income' || paramType === 'expense') tx.type = paramType;
-          if (paramLocation) tx.location = paramLocation;
+          if (item.title) tx.title = item.title;
+          if (item.amount) tx.amount = parseFloat(item.amount) || tx.amount;
+          if (item.account && ledger.accounts.includes(item.account)) tx.account = item.account;
+          if (item.type === 'income' || item.type === 'expense') tx.type = item.type;
+          if (item.location) tx.location = item.location;
           const res = addOrMergePendingTx(ledger, tx);
-          importedList.push({ tx: res.tx, merged: res.merged });
+          itemImported.push({ tx: res.tx, merged: res.merged });
           importedCount++;
         }
       }
 
-      if (importedCount > 0) {
-        if (!paramLocation && state.autoLocation !== false) {
+      if (importedCount > beforeCount) {
+        importedList.push(...itemImported);
+        if (item.silent) {
+          silentImportedList.push(...itemImported);
+          silentMergedCount += itemImported.filter(x => x.merged).length;
+        }
+        if (!item.location && state.autoLocation !== false) {
           detectCurrentLocationLabel((label) => {
             let updated = false;
-            importedList.forEach(item => {
-              if (item && item.tx && !item.tx.location) {
-                item.tx.location = label;
+            itemImported.forEach(entry => {
+              if (entry && entry.tx && !entry.tx.location) {
+                entry.tx.location = label;
                 updated = true;
               }
             });
             if (updated) { saveState(); renderAll(); }
           }, true);
         }
-        state.activeTab = 'pending';
-        const mergedCount = importedList.filter(x => x.merged).length;
-        const msgText = mergedCount > 0
-          ? ('🔗 已自動導入並核對合併 ' + mergedCount + ' 筆相同金額通知')
-          : ('📥 已自動導入 ' + importedCount + ' 筆通知到待確認區');
-        saveState(msgText);
-        if (silentMode) {
-          window._silentImportDone = true;
-          setTimeout(() => showSilentImportBanner(importedList, mergedCount), 80);
+      } else {
+        item.attempts = (Number(item.attempts) || 0) + 1;
+        item.lastError = '未能識別訊息內容，已保留待下次開啟再試';
+        remaining.push(item);
+      }
+    });
+
+    const mergedCount = importedList.filter(x => x.merged).length;
+    if (importedCount > 0) {
+      state.activeTab = 'pending';
+      const msgText = mergedCount > 0
+        ? ('🔗 已自動導入並核對合併 ' + mergedCount + ' 筆相同金額通知')
+        : ('📥 已自動導入 ' + importedCount + ' 筆通知到待確認區');
+      const saved = saveState(msgText);
+      if (!saved) {
+        // Keep every payload if the ledger itself could not be saved.
+        _writeImportQueue(queue);
+        return { importedCount: 0, mergedCount: 0, remaining: queue.length, importedList: [] };
+      }
+      if (silentImportedList.length) {
+        window._silentImportDone = true;
+        setTimeout(() => showSilentImportBanner(silentImportedList, silentMergedCount), 80);
+      }
+    }
+
+    _writeImportQueue(remaining);
+    if (remaining.length && opts.notifyRemaining) {
+      showToast('⚠️ 有 ' + remaining.length + ' 筆訊息未能識別，已保留，唔會消失');
+    }
+    return { importedCount, mergedCount, remaining: remaining.length, importedList };
+  }
+
+  function _reloadExternalStateIfNeeded() {
+    let raw = '';
+    try { raw = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { return false; }
+    if (!raw || raw === _lastStateRaw) return false;
+    const modal = document.getElementById('modalBackdrop');
+    if (modal && modal.classList.contains('open')) {
+      _pendingExternalState = true;
+      return false;
+    }
+    _pendingExternalState = false;
+    if (_isIndexedDbPointer(raw)) {
+      _hydrateStateFromIndexedDb().then(() => {
+        renderAll();
+        _processImportQueue({ notifyRemaining: false });
+        renderAll();
+      }).catch(() => {});
+      return true;
+    }
+    loadState();
+    renderAll();
+    _processImportQueue({ notifyRemaining: false });
+    renderAll();
+    return true;
+  }
+
+  function _setupSyncListeners() {
+    window.addEventListener('storage', (event) => {
+      if (!event || event.key === IMPORT_QUEUE_KEY) {
+        _processImportQueue({ notifyRemaining: false });
+        renderAll();
+      } else if (event.key === STORAGE_KEY) {
+        _reloadExternalStateIfNeeded();
+      }
+    });
+    if (_syncChannel) {
+      _syncChannel.onmessage = (event) => {
+        const type = event && event.data && event.data.type;
+        if (type === 'import-queue') {
+          _processImportQueue({ notifyRemaining: false });
+          renderAll();
+        } else if (type === 'state') {
+          _reloadExternalStateIfNeeded();
         }
+      };
+    }
+    const resume = () => {
+      if (!_reloadExternalStateIfNeeded()) {
+        const result = _processImportQueue({ notifyRemaining: false });
+        if (result.importedCount > 0) renderAll();
+      }
+    };
+    window.addEventListener('pageshow', resume);
+    window.addEventListener('focus', resume);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resume();
+    });
+  }
+
+  function handleUrlTriggersOnLoad() {
+    try {
+      const params = _readImportParams();
+      const hash = window.location.hash;
+      const autoFlag = params.get('auto');
+      const textParts = []
+        .concat(params.getAll('text'))
+        .concat(params.getAll('sms'))
+        .concat(params.getAll('msg'))
+        .concat(params.getAll('notifications'))
+        .filter(Boolean);
+      let rawText = textParts.join('\n');
+      if (!rawText && params.get('payload')) rawText = _decodeBase64UrlText(params.get('payload'));
+      const paramTitle = params.get('title') || '';
+      const paramAmount = params.get('amount') || '';
+      const hasImportPayload = Boolean(rawText.trim() || paramTitle || paramAmount);
+
+      if (hasImportPayload) {
+        _enqueueImportPayload({
+          text: rawText,
+          title: paramTitle,
+          amount: paramAmount,
+          wallet: params.get('wallet') || '',
+          source: params.get('source') || 'iPhone 捷徑/短訊自動導入',
+          account: params.get('account') || '',
+          type: params.get('type') || '',
+          location: (params.get('location') || params.get('loc') || '').trim(),
+          silent: params.get('silent') === '1'
+        });
+        // The payload is now in the local import queue, so remove it from the
+        // address bar immediately. Reloading can no longer duplicate or lose it.
         if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname + (hash || ''));
+          const keepHash = hash === '#settings' || hash === '#daily-check' ? hash : '';
+          window.history.replaceState(null, '', window.location.pathname + keepHash);
+        }
+      } else if (autoFlag === '1') {
+        showToast('⚠️ 未收到訊息內容，請檢查捷徑有冇傳入 text');
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname);
         }
       }
 
+      _processImportQueue({ notifyRemaining: hasImportPayload });
+
+      const remindParam = params.get('remind');
       if (remindParam === '2300' || params.get('daily') === '1' || hash === '#daily-check') {
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', window.location.pathname);
@@ -3714,13 +4259,15 @@ document.addEventListener('click',function(event){
 
   function loadState() {
     try {
-      let raw = localStorage.getItem(STORAGE_KEY);
+      let raw = _rawStateOverride || localStorage.getItem(STORAGE_KEY);
+      if (_isIndexedDbPointer(raw)) raw = '';
+      _lastStateRaw = raw || '';
       if (!raw) {
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
           if (k && k.toLowerCase().includes('phoneledger')) {
             raw = localStorage.getItem(k);
-            if (raw) break;
+            if (raw) { _lastStateRaw = raw; break; }
           }
         }
       }
@@ -3864,6 +4411,11 @@ document.addEventListener('click',function(event){
   }
 
   function saveState(toastMsg) {
+    if (_storageHydrationFailed) {
+      setSyncStatus(false);
+      showToast('⚠️ 本機大容量儲存讀取失敗，請先匯入 JSON 備份，唔會覆寫原有資料');
+      return false;
+    }
     if (!state.backupMeta) state.backupMeta = { lastSavedAt: '', lastExportedAt: '', lastImportedAt: '' };
     state.backupMeta.lastSavedAt = getNowFullTimeStr();
     const updateSavedLabels = () => {
@@ -3873,27 +4425,73 @@ document.addEventListener('click',function(event){
       const syncSavedLbl = document.getElementById('syncLastSavedLabel');
       if (syncSavedLbl) syncSavedLbl.textContent = state.backupMeta.lastSavedAt;
     };
+    const broadcastSaved = () => {
+      if (_syncChannel) {
+        try { _syncChannel.postMessage({ type: 'state' }); } catch (e) {}
+      }
+    };
+
+    let rawState = '';
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      updateSavedLabels();
-      if (toastMsg) showToast(toastMsg);
+      rawState = JSON.stringify(state);
     } catch (e) {
+      setSyncStatus(false);
+      showToast('⚠️ 資料未能儲存，請先匯出 JSON 備份');
+      return false;
+    }
+
+    const savedAtMs = Date.now();
+    const idbWrite = ('indexedDB' in window)
+      ? _idbPutStateRecord(rawState, savedAtMs)
+      : Promise.reject(new Error('IndexedDB unavailable'));
+
+    let localSaved = false;
+    if (!_stateStoredInIndexedDb) {
       try {
-        (state.ledgers || []).forEach(ld => {
-          (ld.transactions || []).forEach(tx => {
-            if (tx && Array.isArray(tx.photos)) {
-              tx.photos.forEach(ph => { if (ph && ph.dataUrl && ph.dataUrl.length > 8000) ph.dataUrl = ''; });
-            }
-          });
-        });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        updateSavedLabels();
-        showToast((toastMsg ? toastMsg + '（已自動壓縮舊相片騰出空間）' : '⚠️ 已自動壓縮舊相片以確保紀錄完整儲存'));
-      } catch (e2) {
-        setSyncStatus(false);
-        showToast('⚠️ 瀏覽器空間已滿，請先匯出 JSON 備份');
+        localStorage.setItem(STORAGE_KEY, rawState);
+        localSaved = true;
+      } catch (e) {
+        localSaved = false;
       }
     }
+
+    if (localSaved) {
+      _lastStateRaw = rawState;
+      broadcastSaved();
+      updateSavedLabels();
+      if (toastMsg) showToast(toastMsg);
+      // Keep IndexedDB as the large-capacity copy as well. A later save that
+      // no longer fits localStorage can then switch over without deleting
+      // photos or any other ledger content.
+      idbWrite.catch(() => {});
+      return true;
+    }
+
+    if (!('indexedDB' in window)) {
+      setSyncStatus(false);
+      showToast('⚠️ 瀏覽器空間已滿，請先匯出 JSON 備份');
+      return false;
+    }
+
+    setSyncStatus(false);
+    idbWrite.then(() => {
+      _stateStoredInIndexedDb = true;
+      _lastStateRaw = rawState;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          __phoneLedgerStorage: 'indexeddb-v1',
+          savedAtMs,
+          bytes: rawState.length
+        }));
+      } catch (e) {}
+      broadcastSaved();
+      updateSavedLabels();
+      if (toastMsg) showToast(toastMsg);
+    }).catch(() => {
+      setSyncStatus(false);
+      showToast('⚠️ 瀏覽器空間已滿，請先匯出 JSON 備份');
+    });
+    return true;
   }
 
   function getBackupScheduleHelpers() {
@@ -6656,6 +7254,7 @@ document.addEventListener('click',function(event){
     const selSplitCount = exSplit && exSplit.count ? Math.min(20, Math.max(2, Number(exSplit.count))) : 3;
     const selSplitPayerIdx = exSplit && typeof exSplit.payerIndex === 'number' ? Math.min(selSplitCount - 1, Math.max(0, exSplit.payerIndex)) : 0;
     const selSplitMembers = Array.from({ length: 20 }, (_, i) => (exSplit && Array.isArray(exSplit.members) && exSplit.members[i]) ? exSplit.members[i] : (defaultMembers[i] || (i === 0 ? '我' : '旅伴 ' + (i + 1))));
+    const selSplitFreeMap = (exSplit && exSplit.freeMap && typeof exSplit.freeMap === 'object') ? Object.assign({}, exSplit.freeMap) : {};
     txModalPhotos = existing && Array.isArray(existing.photos) ? existing.photos.slice() : [];
     pendingMultiModalTxs = [];
 
@@ -6855,10 +7454,19 @@ document.addEventListener('click',function(event){
               `).join('')}
             ` : '<span style="font-size:10.5px;color:#64748b;">💡 填好常用朋友／家人名稱後按「⭐ 設為常用」，下次一撳即用</span>'}
           </div>
-          <div id="txSplitMembersGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:150px;overflow-y:auto;padding-right:2px;">
-            ${Array.from({ length: selSplitCount }, (_, i) => `
-              <input type="text" class="form-input tx-split-member-inp" data-member-idx="${i}" value="${escapeHtml(selSplitMembers[i])}" placeholder="成員 ${i + 1}" style="height:34px;min-height:34px;padding:0 8px;font-size:11px;" />
-            `).join('')}
+          <div id="txSplitMembersGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:190px;overflow-y:auto;padding-right:2px;">
+            ${Array.from({ length: selSplitCount }, (_, i) => {
+              const isFree = Boolean(selSplitFreeMap[i]);
+              return `
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                  <input type="text" class="form-input tx-split-member-inp" data-member-idx="${i}" value="${escapeHtml(selSplitMembers[i])}" placeholder="成員 ${i + 1}" style="height:34px;min-height:34px;padding:0 8px;font-size:11.5px;${isFree ? 'border-color:#f472b6;background:#fdf2f8;' : ''}" />
+                  <button type="button" class="tx-split-free-btn" data-action="toggle-tx-split-free" data-member-idx="${i}" data-free="${isFree ? '1' : '0'}"
+                    style="border:1px solid ${isFree ? '#f472b6' : '#cbd5e1'};background:${isFree ? '#fce7f3' : '#ffffff'};color:${isFree ? '#be185d' : '#64748b'};border-radius:999px;padding:2px 6px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                    ${isFree ? '🎂 生日免費 $0' : '🎂 生日免費'}
+                  </button>
+                </div>
+              `;
+            }).join('')}
           </div>
           <div id="txSplitPreview" style="margin-top:6px;font-size:11px;font-weight:800;color:#0369a1;"></div>
         </div>
@@ -7476,7 +8084,8 @@ document.addEventListener('click',function(event){
         txt = fixOcrChineseText(txt);
         try {
           const checkAmt = parseSingleNotification(txt, '');
-          if ((!checkAmt || !checkAmt.amount || checkAmt.amount <= 0) && typeof window.Tesseract.createWorker === 'function') {
+          const weakTitle = !checkAmt || !checkAmt.title || /^(?:美團美食|美团美食|美食|餐飲美食|日常購物|圖片單據|消費|美團|美团|購物|交易單號|訂單號|訂座號|\d+)/.test(String(checkAmt.title).trim());
+          if ((!checkAmt || !checkAmt.amount || checkAmt.amount <= 0 || weakTitle) && typeof window.Tesseract.createWorker === 'function') {
             const cropUrl = await new Promise((resolve) => {
               const img = new Image();
               img.onload = () => {
@@ -7484,7 +8093,7 @@ document.addEventListener('click',function(event){
                   const sx = Math.round(img.width * 0.10);
                   const sy = Math.round(img.height * 0.14);
                   const sw = Math.max(40, Math.round(img.width * 0.80));
-                  const sh = Math.max(40, Math.round(img.height * 0.38));
+                  const sh = Math.max(40, Math.round(img.height * 0.42));
                   const c = document.createElement('canvas');
                   c.width = sw; c.height = sh;
                   const ctx = c.getContext('2d');
@@ -7580,9 +8189,12 @@ document.addEventListener('click',function(event){
       return '';
     };
     const mergeBarHtml = ocrDraftItems.length >= 2 ? `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 10px;margin-bottom:8px;">
-        <span style="font-size:11px;font-weight:800;color:#1e3a8a;">🔗 勾選需要合併嘅圖片，再按右側合併：</span>
-        <button type="button" class="btn-primary" style="padding:4px 10px;font-size:11px;white-space:nowrap;flex-shrink:0;" data-action="merge-selected-ocr-drafts">🔗 合併已選</button>
+      <div style="display:flex;flex-direction:column;gap:6px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;margin-bottom:8px;">
+        <span style="font-size:11px;font-weight:800;color:#1e3a8a;">🔗 勾選需要合併嘅圖片，再揀合併模式：</span>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+          <button type="button" class="btn-primary" style="padding:6px 8px;font-size:11px;white-space:nowrap;" data-action="merge-selected-ocr-drafts" data-merge-mode="duplicate">🔁 重複單（取單筆）</button>
+          <button type="button" class="btn-outline" style="padding:6px 8px;font-size:11px;white-space:nowrap;border-color:#d97706;background:#fffbeb;color:#b45309;font-weight:800;" data-action="merge-selected-ocr-drafts" data-merge-mode="voucher_sum">🎟️ 代金券＋尾數（相加）</button>
+        </div>
       </div>
     ` : '';
     area.innerHTML = mergeBarHtml + ocrDraftItems.map((item, idx) => `
@@ -7600,9 +8212,9 @@ document.addEventListener('click',function(event){
         return 'border:2px solid ' + bds[idx % bds.length] + ';background:' + bgs[idx % bgs.length] + ';';
       })()}">
         ${item.mergedCount >= 2 ? `
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:#dcfce7;color:#15803d;border:1.5px solid #4ade80;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:11.5px;font-weight:900;">
-            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🔗 已合併 ${item.mergedCount} 張同筆賬單</span>
-            ${Array.isArray(item.sourceItems) && item.sourceItems.length >= 2 ? `<button type="button" class="btn-outline" style="padding:2px 8px;font-size:10.5px;background:#fff;border-color:#4ade80;color:#15803d;flex-shrink:0;" data-action="unmerge-ocr-draft" data-idx="${idx}">↩️ 拆開</button>` : ''}
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:${item.mergeMode === 'voucher_sum' ? '#fef3c7' : '#dcfce7'};color:${item.mergeMode === 'voucher_sum' ? '#b45309' : '#15803d'};border:1.5px solid ${item.mergeMode === 'voucher_sum' ? '#f59e0b' : '#4ade80'};border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:11.5px;font-weight:900;">
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.mergeMode === 'voucher_sum' ? `🎟️ 已合併 ${item.mergedCount} 張（代金券＋尾數相加）` : `🔁 已合併 ${item.mergedCount} 張同筆重複單`}</span>
+            ${Array.isArray(item.sourceItems) && item.sourceItems.length >= 2 ? `<button type="button" class="btn-outline" style="padding:2px 8px;font-size:10.5px;background:#fff;border-color:${item.mergeMode === 'voucher_sum' ? '#f59e0b' : '#4ade80'};color:${item.mergeMode === 'voucher_sum' ? '#b45309' : '#15803d'};flex-shrink:0;" data-action="unmerge-ocr-draft" data-idx="${idx}">↩️ 拆開</button>` : ''}
           </div>
         ` : ''}
         ${getDupNotice(item, idx)}
@@ -7693,7 +8305,7 @@ document.addEventListener('click',function(event){
         })()}
         ${(() => {
           const p = item.parsed || {};
-          const ch = p.channel || (/AlipayHK|支付寶/i.test(item.rawText || '') ? 'AlipayHK' : (/WeChat|微信/i.test(item.rawText || '') ? 'WeChat Pay HK' : (/APPLEPAY|Apple\s*Pay/i.test(item.rawText || '') ? 'Apple Pay' : '')));
+          const ch = p.channel || (/AlipayHK|支付寶|支付宝/i.test(item.rawText || '') ? 'AlipayHK' : (/WeChat|微信|財付通|财付通|申請電子憑證|申请电子凭证|賬單服務|账单服务|收單機構|收单机构/i.test(item.rawText || '') ? 'WeChat Pay HK' : (/APPLEPAY|Apple\s*Pay/i.test(item.rawText || '') ? 'Apple Pay' : '')));
           const ccWallet = ledger.wallets.find(w => /信用卡/.test(w.name) || w.id === 'w_cc');
           const bankWallet = ledger.wallets.find(w => /銀行/.test(w.name) || w.id === 'w_bank');
           const ewWallet = ledger.wallets.find(w => /電子錢包/.test(w.name) || w.id === 'w_ewallet');
@@ -7701,7 +8313,8 @@ document.addEventListener('click',function(event){
           const bankSubs = bankWallet ? (bankWallet.subs || []) : [];
           const ewSubs = ewWallet ? (ewWallet.subs || []) : [];
           const explicitWalletBal = /餘額|零錢|戶口結餘/.test(item.rawText || '');
-          const payMode = p.ocrPayMode || ((!explicitWalletBal && /Alipay|支付寶|WeChat|Apple\s*Pay/i.test(ch || item.rawText || '')) ? 'credit_card' : (p.walletId === 'w_cc' ? 'credit_card' : (p.walletId === 'w_bank' ? 'bank' : 'balance')));
+          const rawPm = (p.ocrPayMode && p.ocrPayMode !== 'apple_wallet') ? p.ocrPayMode : '';
+          const payMode = rawPm || ((!explicitWalletBal && /Alipay|支付寶|WeChat|Apple\s*Pay/i.test(ch || item.rawText || '')) ? 'credit_card' : (p.walletId === 'w_cc' ? 'credit_card' : (p.walletId === 'w_bank' ? 'bank' : 'balance')));
           const bridgeMode = p.ocrBridgeMode || ((/APPLEPAY|Apple\s*Pay/i.test(item.rawText || '') || ch === 'Apple Pay') ? 'apple_wallet' : 'none');
           const allWalletPairs = [];
           (ledger.wallets || []).forEach(w => (w.subs || []).forEach(s => allWalletPairs.push({ wallet: w, sub: s })));
@@ -7828,7 +8441,10 @@ document.addEventListener('click',function(event){
                         ? favList.map(fn => `<button type="button" class="btn-outline" data-action="pick-ocr-fav-person" data-idx="${idx}" data-name="${escapeHtml(fn)}" style="padding:2px 7px;font-size:10px;border-radius:999px;background:#fef3c7;border-color:#fcd34d;color:#92400e;min-height:22px;">+ ${escapeHtml(fn)}</button>`).join('')
                         : '<span style="font-size:10px;color:#64748b;">💡 填好人名後按「⭐ 設為常用」，下次可直接點選</span>'}
                     </div>
-                    ${favList.length ? `<button type="button" class="btn-primary" data-action="apply-ocr-fav-split" data-idx="${idx}" style="padding:2px 8px;font-size:10px;min-height:24px;flex-shrink:0;margin-left:auto;white-space:nowrap;">⭐ 套用常用</button>` : ''}
+                    <div style="display:flex;gap:4px;flex-shrink:0;margin-left:auto;">
+                      ${splitCount < 20 ? `<button type="button" class="btn-outline" data-action="add-ocr-split-person" data-idx="${idx}" style="padding:2px 7px;font-size:10px;min-height:24px;border-color:#0284c7;color:#0369a1;background:#f0f9ff;font-weight:800;white-space:nowrap;">＋ 加人</button>` : ''}
+                      ${favList.length ? `<button type="button" class="btn-primary" data-action="apply-ocr-fav-split" data-idx="${idx}" style="padding:2px 8px;font-size:10px;min-height:24px;white-space:nowrap;">⭐ 套用常用</button>` : ''}
+                    </div>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;">
                     ${Array.from({ length: splitCount }, (_, si) => {
@@ -7857,6 +8473,9 @@ document.addEventListener('click',function(event){
           <label class="form-label">識別文字 / 備註（通知通告已自動連貫）</label>
           <textarea class="form-textarea ocr-raw-input" rows="5" style="min-height:124px;font-size:12.5px;line-height:1.5;" data-idx="${idx}" placeholder="OCR 識別內容">${escapeHtml(formatOcrDisplayText(item.rawText))}</textarea>
         </div>
+        <button type="button" class="btn-green" data-action="import-single-ocr-draft" data-idx="${idx}" style="width:100%;margin-top:8px;padding:9px 12px;font-size:12.5px;font-weight:800;border-radius:10px;">
+          ✅ 此單 OK，直接上傳待確認區
+        </button>
       </div>
     `).join('');
   }
@@ -9187,11 +9806,37 @@ document.addEventListener('click',function(event){
         const idx = parseInt(target.dataset.idx, 10);
         const item = ocrDraftItems[idx];
         const inputs = Array.from(document.querySelectorAll('.ocr-split-member-inp[data-idx="' + idx + '"]'));
-        const names = inputs.map(el => el.value.trim()).filter(Boolean);
+        const curFree = (item && item.parsed && item.parsed.splitFree && typeof item.parsed.splitFree === 'object') ? item.parsed.splitFree : {};
+        const names = [];
+        const freeMap = {};
+        const freeNames = [];
+        inputs.forEach((el, si) => {
+          const nm = el.value.trim();
+          if (!nm || names.includes(nm)) return;
+          const ni = names.length;
+          if (ni >= 20) return;
+          names.push(nm);
+          if (curFree[si]) {
+            freeMap[ni] = true;
+            freeNames.push(nm);
+          }
+        });
         if (names.length) {
-          state.favoriteSplitPeople = Array.from(new Set(names)).slice(0, 20);
+          state.favoriteSplitPeople = names;
+          state.favoriteSplitFreeMap = freeMap;
+          state.favoriteSplitFreeNames = freeNames;
           if (item && item.parsed) item.parsed.splitMembers = inputs.map(el => el.value.trim());
-          saveState('⭐ 已儲存為常用分賬名單（' + state.favoriteSplitPeople.length + '人）');
+          // Auto-sync favorite names & birthday free settings to all other split-enabled draft cards
+          let syncedCnt = 0;
+          ocrDraftItems.forEach((other, oi) => {
+            if (oi === idx || !other || !other.parsed || !other.parsed.splitEnabled) return;
+            other.parsed.splitCount = Math.max(2, Math.min(20, names.length));
+            other.parsed.splitMembers = names.slice();
+            other.parsed.splitFree = Object.assign({}, freeMap);
+            syncedCnt++;
+          });
+          const bdayNote = freeNames.length ? (' · 生日免費：' + freeNames.join('、')) : '';
+          saveState('⭐ 已設為常用名單（' + names.length + '人' + bdayNote + '）' + (syncedCnt ? ('，並已同步更新 ' + syncedCnt + ' 筆分賬單據') : ''));
           renderOcrDraftList();
         } else {
           showToast('請先填寫成員名稱');
@@ -9202,12 +9847,28 @@ document.addEventListener('click',function(event){
         const idx = parseInt(target.dataset.idx, 10);
         const item = ocrDraftItems[idx];
         const favs = Array.isArray(state.favoriteSplitPeople) ? state.favoriteSplitPeople : [];
+        const favFree = (state.favoriteSplitFreeMap && typeof state.favoriteSplitFreeMap === 'object') ? state.favoriteSplitFreeMap : {};
         if (item && item.parsed && favs.length) {
           item.parsed.splitCount = Math.max(2, Math.min(20, favs.length));
-          if (!Array.isArray(item.parsed.splitMembers)) item.parsed.splitMembers = [];
-          favs.forEach((n, si) => { item.parsed.splitMembers[si] = n; });
+          item.parsed.splitMembers = favs.slice();
+          item.parsed.splitFree = Object.assign({}, favFree);
           renderOcrDraftList();
-          showToast('⭐ 已套用常用名單');
+          showToast('⭐ 已套用常用名單及生日設定');
+        }
+        return;
+      }
+      if (action === 'add-ocr-split-person') {
+        const idx = parseInt(target.dataset.idx, 10);
+        const item = ocrDraftItems[idx];
+        if (item && item.parsed) {
+          const curCnt = Math.max(2, Math.min(20, Number(item.parsed.splitCount) || 3));
+          if (curCnt < 20) {
+            item.parsed.splitCount = curCnt + 1;
+            if (!Array.isArray(item.parsed.splitMembers)) item.parsed.splitMembers = [];
+            if (!item.parsed.splitMembers[curCnt]) item.parsed.splitMembers[curCnt] = '旅伴 ' + (curCnt + 1);
+            renderOcrDraftList();
+            showToast('➕ 已新增第 ' + (curCnt + 1) + ' 位分賬成員');
+          }
         }
         return;
       }
@@ -9278,6 +9939,7 @@ document.addEventListener('click',function(event){
         return;
       }
       if (action === 'merge-selected-ocr-drafts') {
+        const mergeMode = target.dataset.mergeMode || 'duplicate';
         const pickedIndices = [];
         document.querySelectorAll('.ocr-merge-pick-chk').forEach(chk => {
           if (chk.checked) pickedIndices.push(Number(chk.dataset.idx));
@@ -9287,13 +9949,28 @@ document.addEventListener('click',function(event){
           return;
         }
         const group = pickedIndices.map(i => ocrDraftItems[i]).filter(Boolean);
-        const combinedRaw = group.map(g => g.rawText || '').filter(Boolean).join('\n---\n');
+        let combinedRaw = group.map(g => g.rawText || '').filter(Boolean).join('\n---\n');
         const base = group[0];
         const combinedParsed = parseSingleNotification(combinedRaw, '🖼️ 圖片自動識別導入') || JSON.parse(JSON.stringify(base.parsed || {}));
-        const explicitHkdItem = group.find(g => /訂單金額\s*(?:HKD|HK\$)|HK\$|HKD/i.test(g.rawText || '') && g.parsed && g.parsed.amount > 0);
-        if (explicitHkdItem) combinedParsed.amount = explicitHkdItem.parsed.amount;
-        const bestTitleItem = group.find(g => g.parsed && g.parsed.title && !/^(?:HK\$|AlipayHK|WEIXIN|圖片單據|未命名|支付方式)/i.test(g.parsed.title));
-        if (bestTitleItem) combinedParsed.title = bestTitleItem.parsed.title;
+        if (mergeMode === 'voucher_sum') {
+          const amtParts = group.map(g => Math.round((Number(g.parsed && g.parsed.amount) || 0) * 100) / 100).filter(v => v > 0);
+          const totalSum = Math.round(amtParts.reduce((s, v) => s + v, 0) * 100) / 100;
+          if (totalSum > 0) combinedParsed.amount = totalSum;
+          const breakdown = amtParts.map(v => 'HK$' + v.toFixed(2)).join(' + ');
+          combinedRaw = '🎟️ 代金券＋尾數合計：HK$' + totalSum.toFixed(2) + (amtParts.length ? '（明細：' + breakdown + '）' : '') + '\n' + combinedRaw;
+        } else {
+          const explicitHkdItem = group.find(g => /訂單金額\s*(?:HKD|HK\$)|HK\$|HKD/i.test(g.rawText || '') && g.parsed && g.parsed.amount > 0);
+          if (explicitHkdItem) combinedParsed.amount = explicitHkdItem.parsed.amount;
+        }
+        const bestTitleItem = group.find(g => g.parsed && g.parsed.title && !/^(?:HK\$|AlipayHK|WEIXIN|圖片單據|未命名|支付方式|美團美食|美食|代金券|團購券)/i.test(g.parsed.title))
+          || group.find(g => g.parsed && g.parsed.title && !/^(?:HK\$|AlipayHK|WEIXIN|圖片單據|未命名|支付方式)/i.test(g.parsed.title));
+        if (bestTitleItem) {
+          let tName = bestTitleItem.parsed.title;
+          if (mergeMode === 'voucher_sum' && !/代金券|尾數/.test(tName)) {
+            tName = tName.replace(/\s*\/\s*(?:代金券|團購券)$/, '') + ' / 代金券+尾數';
+          }
+          combinedParsed.title = tName;
+        }
         const ccItem = group.find(g => g.parsed && g.parsed.walletId === 'w_cc');
         if (ccItem) {
           combinedParsed.walletId = ccItem.parsed.walletId;
@@ -9307,6 +9984,7 @@ document.addEventListener('click',function(event){
           dataUrls: group.reduce((arr, g) => arr.concat(Array.isArray(g.dataUrls) ? g.dataUrls : (g.dataUrl ? [g.dataUrl] : [])), []),
           rawText: combinedRaw,
           ocrOk: group.some(g => g.ocrOk),
+          mergeMode: mergeMode,
           mergedCount: group.reduce((s, g) => s + (g.mergedCount || 1), 0),
           sourceItems: group.map(g => JSON.parse(JSON.stringify(g))),
           parsed: combinedParsed
@@ -9316,7 +9994,9 @@ document.addEventListener('click',function(event){
         remaining.splice(firstIdx, 0, mergedItem);
         ocrDraftItems = remaining;
         renderOcrDraftList();
-        showToast('🔗 已合併所選 ' + group.length + ' 張圖片為同一筆');
+        showToast(mergeMode === 'voucher_sum'
+          ? ('🎟️ 已將 ' + group.length + ' 張代金券＋尾數相加：HK$' + (Number(combinedParsed.amount) || 0).toFixed(2))
+          : ('🔁 已合併 ' + group.length + ' 張重複單為單筆記錄'));
         return;
       }
       if (action === 'unmerge-ocr-draft') {
@@ -9372,6 +10052,127 @@ document.addEventListener('click',function(event){
         renderMain();
         return;
       }
+      const pushOneOcrDraftToPending = (origIdx) => {
+        const item = ocrDraftItems[origIdx];
+        if (!item) return 'missing';
+        const titleEl = document.querySelector('.ocr-title-input[data-idx="' + origIdx + '"]');
+        const amtEl = document.querySelector('.ocr-amount-input[data-idx="' + origIdx + '"]');
+        const walEl = document.querySelector('.ocr-wallet-select[data-idx="' + origIdx + '"]');
+        const ccStep4El = document.querySelector('.ocr-cc-select[data-idx="' + origIdx + '"]');
+        const dateEl = document.querySelector('.ocr-date-input[data-idx="' + origIdx + '"]');
+        const timeEl = document.querySelector('.ocr-time-input[data-idx="' + origIdx + '"]');
+        const locEl = document.querySelector('.ocr-location-input[data-idx="' + origIdx + '"]');
+        const rawEl = document.querySelector('.ocr-raw-input[data-idx="' + origIdx + '"]');
+
+        const finalRaw = rawEl ? rawEl.value.trim() : item.rawText;
+        const reParsed = parseSingleNotification(finalRaw || (titleEl ? titleEl.value : '圖片單據'), '🖼️ 圖片自動識別導入');
+        const subWalletId = (ccStep4El && ccStep4El.value) ? ccStep4El.value : (walEl && walEl.value ? walEl.value : item.parsed.subWalletId);
+        let walletId = item.parsed.walletId;
+        for (const w of ledger.wallets) {
+          if (w.subs.some(s => s.id === subWalletId)) { walletId = w.id; break; }
+        }
+        const finalTitle = (titleEl && titleEl.value.trim()) ? titleEl.value.trim() : (reParsed ? reParsed.title : '圖片單據');
+        const finalAmt = amtEl ? (parseFloat(amtEl.value) || 0) : item.parsed.amount;
+        const dInput = dateEl ? dateEl.value.trim() : '';
+        const tInput = timeEl ? timeEl.value.trim() : '';
+        const finalDate = dInput ? (dInput + (tInput ? (' ' + tInput) : ' 00:00:00')) : ((reParsed && reParsed.date) ? reParsed.date : getNowDateTimeStr());
+
+        if (isDuplicateTx(ledger, { title: finalTitle, amount: finalAmt, date: finalDate })) {
+          return 'dup';
+        }
+
+        ledger.transactions.unshift({
+          id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+          status: 'pending',
+          type: reParsed ? reParsed.type : 'expense',
+          account: ((document.querySelector('.ocr-account-select[data-idx="' + origIdx + '"]') || {}).value) || ((item.parsed && item.parsed.account) ? item.parsed.account : ((reParsed && reParsed.account) ? reParsed.account : ledger.activeAccount)),
+          title: finalTitle,
+          amount: finalAmt,
+          currency: reParsed ? reParsed.currency : 'HKD',
+          foreignAmount: reParsed ? (reParsed.foreignAmount || 0) : 0,
+          rmbAmount: reParsed ? reParsed.rmbAmount : 0,
+          feeWaived: Boolean(item.parsed && item.parsed.feeWaived),
+          rateUsed: (reParsed && reParsed.currency && reParsed.currency !== 'HKD') ? getEffectiveFxRate(reParsed.currency, subWalletId, Boolean(item.parsed && item.parsed.feeWaived)) : (reParsed ? reParsed.rateUsed : 0),
+          location: (locEl && locEl.value.trim()) ? locEl.value.trim() : ((reParsed && reParsed.location) ? reParsed.location : ((item.parsed && item.parsed.location) || '')),
+          date: finalDate,
+          source: '🖼️ 圖片自動識別導入',
+          catId: ((document.querySelector('.ocr-cat-select[data-idx="' + origIdx + '"]') || {}).value) || (item.parsed && item.parsed.catId) || (reParsed ? reParsed.catId : ''),
+          subCat: ((document.querySelector('.ocr-subcat-select[data-idx="' + origIdx + '"]') || {}).value) || (item.parsed && item.parsed.subCat) || (reParsed ? reParsed.subCat : ''),
+          walletId,
+          subWalletId,
+          channel: (item.parsed && item.parsed.channel) || (reParsed && reParsed.channel) || '',
+          paymentDetail: (item.parsed && item.parsed.paymentDetail) || (reParsed && reParsed.paymentDetail) || '',
+          splitEnabled: Boolean(item.parsed && item.parsed.splitEnabled),
+          splitCount: (item.parsed && item.parsed.splitEnabled) ? (item.parsed.splitCount || 3) : 1,
+          splitPerPerson: (item.parsed && item.parsed.splitEnabled) ? (() => {
+            const cnt = item.parsed.splitCount || 3;
+            const fm = (item.parsed.splitFree && typeof item.parsed.splitFree === 'object') ? item.parsed.splitFree : {};
+            const fc = Array.from({ length: cnt }, (_, si) => fm[si] ? 1 : 0).reduce((a, b) => a + b, 0);
+            return Math.round((finalAmt / Math.max(1, cnt - fc)) * 100) / 100;
+          })() : 0,
+          split: (item.parsed && item.parsed.splitEnabled) ? (() => {
+            const cnt = item.parsed.splitCount || 3;
+            const fm = (item.parsed.splitFree && typeof item.parsed.splitFree === 'object') ? item.parsed.splitFree : {};
+            const freeMap = {};
+            const mems = Array.from({ length: cnt }, (_, si) => {
+              const inp = document.querySelector('.ocr-split-member-inp[data-idx="' + origIdx + '"][data-midx="' + si + '"]');
+              const mName = (inp && inp.value.trim()) || (item.parsed.splitMembers && item.parsed.splitMembers[si]) || (si === 0 ? '我' : '旅伴 ' + (si + 1));
+              if (fm[si]) freeMap[mName] = true;
+              if (mName && mName !== '我' && mName !== '成員' && !/^旅伴\s*\d+$/.test(mName) && Array.isArray(ledger.accounts) && !ledger.accounts.includes(mName)) {
+                const tIdx = ledger.accounts.indexOf('Travel');
+                const insAt = tIdx >= 0 ? tIdx : ledger.accounts.length;
+                ledger.accounts.splice(insAt, 0, mName);
+              }
+              return mName;
+            });
+            const fc = mems.filter(mn => freeMap[mn]).length;
+            const payCnt = Math.max(1, cnt - fc);
+            return {
+              enabled: true,
+              count: cnt,
+              payerIndex: 0,
+              members: mems,
+              freeMap,
+              perPerson: Math.round((finalAmt / payCnt) * 100) / 100
+            };
+          })() : null,
+          note: maskSensitiveData(finalRaw || '圖片識別導入'),
+          photos: (state.ocrSkipSavePhoto !== false) ? [] : [{
+            title: finalTitle,
+            amount: fmtHKD(finalAmt),
+            desc: maskSensitiveData(finalRaw ? finalRaw.slice(0, 80) : '收據圖片'),
+            dataUrl: item.dataUrl
+          }]
+        });
+        return 'ok';
+      };
+
+      if (action === 'import-single-ocr-draft') {
+        const skipChk = document.getElementById('ocrSkipSavePhotoChk');
+        if (skipChk) state.ocrSkipSavePhoto = Boolean(skipChk.checked);
+        const idx = parseInt(target.dataset.idx, 10);
+        if (isNaN(idx) || idx < 0 || idx >= ocrDraftItems.length) return;
+        const result = pushOneOcrDraftToPending(idx);
+        if (result === 'dup') {
+          showToast('⚠️ 呢筆單據已存在（重複付款）');
+          return;
+        }
+        ocrDraftItems.splice(idx, 1);
+        if (ocrDraftItems.length === 0) {
+          state.activeTab = 'pending';
+          closeModal();
+          saveState('✅ 已上傳最後 1 筆單據去待確認區');
+          renderAll();
+        } else {
+          saveState('✅ 已上傳 1 筆單據去待確認區（尚餘 ' + ocrDraftItems.length + ' 筆）');
+          renderAll();
+          renderOcrDraftList();
+          const st = document.getElementById('ocrStatusText');
+          if (st) st.textContent = '尚餘 ' + ocrDraftItems.length + ' 筆待核對圖片';
+        }
+        return;
+      }
+
       if (action === 'confirm-ocr-import') {
         const skipChk = document.getElementById('ocrSkipSavePhotoChk');
         if (skipChk) state.ocrSkipSavePhoto = Boolean(skipChk.checked);
@@ -9381,100 +10182,11 @@ document.addEventListener('click',function(event){
         }
         let imported = 0;
         let skippedDup = 0;
-        ocrDraftItems.slice().reverse().forEach((item, idx) => {
-          const origIdx = ocrDraftItems.length - 1 - idx;
-          const titleEl = document.querySelector('.ocr-title-input[data-idx="' + origIdx + '"]');
-          const amtEl = document.querySelector('.ocr-amount-input[data-idx="' + origIdx + '"]');
-          const walEl = document.querySelector('.ocr-wallet-select[data-idx="' + origIdx + '"]');
-          const ccStep4El = document.querySelector('.ocr-cc-select[data-idx="' + origIdx + '"]');
-          const dateEl = document.querySelector('.ocr-date-input[data-idx="' + origIdx + '"]');
-          const timeEl = document.querySelector('.ocr-time-input[data-idx="' + origIdx + '"]');
-          const locEl = document.querySelector('.ocr-location-input[data-idx="' + origIdx + '"]');
-          const rawEl = document.querySelector('.ocr-raw-input[data-idx="' + origIdx + '"]');
-
-          const finalRaw = rawEl ? rawEl.value.trim() : item.rawText;
-          const reParsed = parseSingleNotification(finalRaw || (titleEl ? titleEl.value : '圖片單據'), '🖼️ 圖片自動識別導入');
-          const subWalletId = (ccStep4El && ccStep4El.value) ? ccStep4El.value : (walEl && walEl.value ? walEl.value : item.parsed.subWalletId);
-          let walletId = item.parsed.walletId;
-          for (const w of ledger.wallets) {
-            if (w.subs.some(s => s.id === subWalletId)) { walletId = w.id; break; }
-          }
-          const finalTitle = (titleEl && titleEl.value.trim()) ? titleEl.value.trim() : (reParsed ? reParsed.title : '圖片單據');
-          const finalAmt = amtEl ? (parseFloat(amtEl.value) || 0) : item.parsed.amount;
-          const dInput = dateEl ? dateEl.value.trim() : '';
-          const tInput = timeEl ? timeEl.value.trim() : '';
-          const finalDate = dInput ? (dInput + (tInput ? (' ' + tInput) : ' 00:00:00')) : ((reParsed && reParsed.date) ? reParsed.date : getNowDateTimeStr());
-
-          if (isDuplicateTx(ledger, { title: finalTitle, amount: finalAmt, date: finalDate })) {
-            skippedDup++;
-            return;
-          }
-
-          ledger.transactions.unshift({
-            id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
-            status: 'pending',
-            type: reParsed ? reParsed.type : 'expense',
-            account: ((document.querySelector('.ocr-account-select[data-idx="' + origIdx + '"]') || {}).value) || ((item.parsed && item.parsed.account) ? item.parsed.account : ((reParsed && reParsed.account) ? reParsed.account : ledger.activeAccount)),
-            title: finalTitle,
-            amount: finalAmt,
-            currency: reParsed ? reParsed.currency : 'HKD',
-            foreignAmount: reParsed ? (reParsed.foreignAmount || 0) : 0,
-            rmbAmount: reParsed ? reParsed.rmbAmount : 0,
-            feeWaived: Boolean(item.parsed && item.parsed.feeWaived),
-            rateUsed: (reParsed && reParsed.currency && reParsed.currency !== 'HKD') ? getEffectiveFxRate(reParsed.currency, subWalletId, Boolean(item.parsed && item.parsed.feeWaived)) : (reParsed ? reParsed.rateUsed : 0),
-            location: (locEl && locEl.value.trim()) ? locEl.value.trim() : ((reParsed && reParsed.location) ? reParsed.location : ((item.parsed && item.parsed.location) || '')),
-            date: finalDate,
-            source: '🖼️ 圖片自動識別導入',
-            catId: ((document.querySelector('.ocr-cat-select[data-idx="' + origIdx + '"]') || {}).value) || (item.parsed && item.parsed.catId) || (reParsed ? reParsed.catId : ''),
-            subCat: ((document.querySelector('.ocr-subcat-select[data-idx="' + origIdx + '"]') || {}).value) || (item.parsed && item.parsed.subCat) || (reParsed ? reParsed.subCat : ''),
-            walletId,
-            subWalletId,
-            channel: (item.parsed && item.parsed.channel) || (reParsed && reParsed.channel) || '',
-            paymentDetail: (item.parsed && item.parsed.paymentDetail) || (reParsed && reParsed.paymentDetail) || '',
-            splitEnabled: Boolean(item.parsed && item.parsed.splitEnabled),
-            splitCount: (item.parsed && item.parsed.splitEnabled) ? (item.parsed.splitCount || 3) : 1,
-            splitPerPerson: (item.parsed && item.parsed.splitEnabled) ? (() => {
-              const cnt = item.parsed.splitCount || 3;
-              const fm = (item.parsed.splitFree && typeof item.parsed.splitFree === 'object') ? item.parsed.splitFree : {};
-              const fc = Array.from({ length: cnt }, (_, si) => fm[si] ? 1 : 0).reduce((a, b) => a + b, 0);
-              return Math.round((finalAmt / Math.max(1, cnt - fc)) * 100) / 100;
-            })() : 0,
-            split: (item.parsed && item.parsed.splitEnabled) ? (() => {
-              const cnt = item.parsed.splitCount || 3;
-              const fm = (item.parsed.splitFree && typeof item.parsed.splitFree === 'object') ? item.parsed.splitFree : {};
-              const freeMap = {};
-              const mems = Array.from({ length: cnt }, (_, si) => {
-                const inp = document.querySelector('.ocr-split-member-inp[data-idx="' + origIdx + '"][data-midx="' + si + '"]');
-                const mName = (inp && inp.value.trim()) || (item.parsed.splitMembers && item.parsed.splitMembers[si]) || (si === 0 ? '我' : '旅伴 ' + (si + 1));
-                if (fm[si]) freeMap[mName] = true;
-                if (mName && mName !== '我' && mName !== '成員' && !/^旅伴\s*\d+$/.test(mName) && Array.isArray(ledger.accounts) && !ledger.accounts.includes(mName)) {
-                  const tIdx = ledger.accounts.indexOf('Travel');
-                  const insAt = tIdx >= 0 ? tIdx : ledger.accounts.length;
-                  ledger.accounts.splice(insAt, 0, mName);
-                }
-                return mName;
-              });
-              const fc = mems.filter(mn => freeMap[mn]).length;
-              const payCnt = Math.max(1, cnt - fc);
-              return {
-                enabled: true,
-                count: cnt,
-                payerIndex: 0,
-                members: mems,
-                freeMap,
-                perPerson: Math.round((finalAmt / payCnt) * 100) / 100
-              };
-            })() : null,
-            note: maskSensitiveData(finalRaw || '圖片識別導入'),
-            photos: (state.ocrSkipSavePhoto !== false) ? [] : [{
-              title: finalTitle,
-              amount: fmtHKD(finalAmt),
-              desc: maskSensitiveData(finalRaw ? finalRaw.slice(0, 80) : '收據圖片'),
-              dataUrl: item.dataUrl
-            }]
-          });
-          imported++;
-        });
+        for (let origIdx = ocrDraftItems.length - 1; origIdx >= 0; origIdx--) {
+          const result = pushOneOcrDraftToPending(origIdx);
+          if (result === 'ok') imported++;
+          else if (result === 'dup') skippedDup++;
+        }
         state.activeTab = 'pending';
         closeModal();
         saveState('🖼️ 已導入 ' + imported + ' 筆待確認單據' + (skippedDup ? '（已跳過 ' + skippedDup + ' 筆重複付款）' : ''));
@@ -9638,6 +10350,23 @@ document.addEventListener('click',function(event){
           slot.value = fn;
           refreshTxSplitPreview();
         }
+        return;
+      }
+      if (action === 'toggle-tx-split-free') {
+        const isFree = target.dataset.free === '1';
+        const nextFree = !isFree;
+        target.dataset.free = nextFree ? '1' : '0';
+        target.style.borderColor = nextFree ? '#f472b6' : '#cbd5e1';
+        target.style.background = nextFree ? '#fce7f3' : '#ffffff';
+        target.style.color = nextFree ? '#be185d' : '#64748b';
+        target.textContent = nextFree ? '🎂 生日免費 $0' : '🎂 生日免費';
+        const midx = target.dataset.memberIdx;
+        const inp = document.querySelector(`.tx-split-member-inp[data-member-idx="${midx}"]`);
+        if (inp) {
+          inp.style.borderColor = nextFree ? '#f472b6' : '';
+          inp.style.background = nextFree ? '#fdf2f8' : '';
+        }
+        refreshTxSplitPreview();
         return;
       }
       if (action === 'remove-fav-split-person') {
@@ -10027,21 +10756,30 @@ document.addEventListener('click',function(event){
           const splitCount = Math.min(20, Math.max(2, parseInt((document.getElementById('txSplitCountSelect') || {}).value, 10) || 2));
           const payerIdx = Math.min(splitCount - 1, Math.max(0, parseInt((document.getElementById('txSplitPayerSelect') || {}).value, 10) || 0));
           const memberInputs = Array.from(document.querySelectorAll('.tx-split-member-inp'));
+          const freeBtns = Array.from(document.querySelectorAll('.tx-split-free-btn'));
           const members = [];
+          const freeMap = {};
+          let freeCnt = 0;
           if (!Array.isArray(ledger.splitMembers)) ledger.splitMembers = [];
           for (let si = 0; si < splitCount; si++) {
             const rawName = (memberInputs[si] ? memberInputs[si].value : (ledger.splitMembers[si] || '')).trim();
             const finalName = rawName || (si === 0 ? '我' : '旅伴 ' + (si + 1));
             members.push(finalName);
             ledger.splitMembers[si] = finalName;
+            if (freeBtns[si] && freeBtns[si].dataset.free === '1') {
+              freeMap[si] = true;
+              freeCnt++;
+            }
           }
+          const payCnt = Math.max(1, splitCount - freeCnt);
           splitData = {
             enabled: true,
             count: splitCount,
             payerIndex: payerIdx,
             payerName: members[payerIdx] || members[0],
             members: members,
-            perPerson: Math.round((amount / splitCount) * 100) / 100
+            freeMap: freeMap,
+            perPerson: Math.round((amount / payCnt) * 100) / 100
           };
         }
 
@@ -10854,7 +11592,17 @@ document.addEventListener('click',function(event){
       if (e.target.classList.contains('ocr-bridge-select')) p.ocrBridgeMode = e.target.value;
       if (e.target.classList.contains('ocr-feewaived-chk')) p.feeWaived = Boolean(e.target.checked);
       if (e.target.classList.contains('ocr-account-select')) p.account = e.target.value;
-      if (e.target.classList.contains('ocr-split-chk')) p.splitEnabled = Boolean(e.target.checked);
+      if (e.target.classList.contains('ocr-split-chk')) {
+        p.splitEnabled = Boolean(e.target.checked);
+        if (p.splitEnabled && Array.isArray(state.favoriteSplitPeople) && state.favoriteSplitPeople.length) {
+          const hasCustom = Array.isArray(p.splitMembers) && p.splitMembers.some(nm => nm && !/^(?:我|旅伴\s*\d+|成員\s*\d+)$/.test(String(nm).trim()));
+          if (!hasCustom) {
+            p.splitCount = Math.max(2, Math.min(20, state.favoriteSplitPeople.length));
+            p.splitMembers = state.favoriteSplitPeople.slice();
+            p.splitFree = (state.favoriteSplitFreeMap && typeof state.favoriteSplitFreeMap === 'object') ? Object.assign({}, state.favoriteSplitFreeMap) : {};
+          }
+        }
+      }
       if (e.target.classList.contains('ocr-split-count')) p.splitCount = Math.max(2, Math.min(20, parseInt(e.target.value, 10) || 3));
       if (e.target.classList.contains('ocr-split-member-inp')) { const mi = parseInt(e.target.dataset.midx, 10); if (!Array.isArray(p.splitMembers)) p.splitMembers = []; if (!isNaN(mi)) p.splitMembers[mi] = e.target.value; return; }
 
@@ -10951,14 +11699,24 @@ document.addEventListener('click',function(event){
     if (e.target.id === 'txSplitCountSelect') {
       const count = Math.min(20, Math.max(2, parseInt(e.target.value, 10) || 2));
       const existingInputs = Array.from(document.querySelectorAll('.tx-split-member-inp')).map(inp => inp.value);
+      const existingFree = Array.from(document.querySelectorAll('.tx-split-free-btn')).map(btn => btn.dataset.free === '1');
       const payerSel = document.getElementById('txSplitPayerSelect');
       const prevPayer = payerSel ? Math.min(count - 1, Math.max(0, parseInt(payerSel.value, 10) || 0)) : 0;
       const grid = document.getElementById('txSplitMembersGrid');
       const names = Array.from({ length: count }, (_, i) => existingInputs[i] || (ledger.splitMembers && ledger.splitMembers[i]) || (i === 0 ? '我' : '旅伴 ' + (i + 1)));
       if (grid) {
-        grid.innerHTML = names.map((nm, i) => `
-          <input type="text" class="form-input tx-split-member-inp" data-member-idx="${i}" value="${escapeHtml(nm)}" placeholder="成員 ${i + 1}" style="height:34px;min-height:34px;padding:0 8px;font-size:11px;" />
-        `).join('');
+        grid.innerHTML = names.map((nm, i) => {
+          const isFree = Boolean(existingFree[i]);
+          return `
+            <div style="display:flex;flex-direction:column;gap:3px;">
+              <input type="text" class="form-input tx-split-member-inp" data-member-idx="${i}" value="${escapeHtml(nm)}" placeholder="成員 ${i + 1}" style="height:34px;min-height:34px;padding:0 8px;font-size:11.5px;${isFree ? 'border-color:#f472b6;background:#fdf2f8;' : ''}" />
+              <button type="button" class="tx-split-free-btn" data-action="toggle-tx-split-free" data-member-idx="${i}" data-free="${isFree ? '1' : '0'}"
+                style="border:1px solid ${isFree ? '#f472b6' : '#cbd5e1'};background:${isFree ? '#fce7f3' : '#ffffff'};color:${isFree ? '#be185d' : '#64748b'};border-radius:999px;padding:2px 6px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;">
+                ${isFree ? '🎂 生日免費 $0' : '🎂 生日免費'}
+              </button>
+            </div>
+          `;
+        }).join('');
       }
       if (payerSel) {
         payerSel.innerHTML = names.map((nm, i) => `<option value="${i}" ${i === prevPayer ? 'selected' : ''}>${escapeHtml(nm)}</option>`).join('');
@@ -11156,11 +11914,16 @@ document.addEventListener('click',function(event){
         if (memberInputs[i]) opt.textContent = memberInputs[i].value.trim() || ('成員 ' + (i + 1));
       });
     }
+    const freeBtns = Array.from(document.querySelectorAll('.tx-split-free-btn'));
+    const freeCnt = freeBtns.slice(0, count).filter(b => b.dataset.free === '1').length;
+    const payCnt = Math.max(1, count - freeCnt);
     const payerName = (memberInputs[payerIdx] && memberInputs[payerIdx].value.trim()) || '先墊付人';
-    const per = hkdAmt > 0 ? (hkdAmt / count) : 0;
+    const per = hkdAmt > 0 ? (hkdAmt / payCnt) : 0;
     prev.textContent = hkdAmt > 0
-      ? ('💡 每人應分攤：' + fmtHKD(per) + '（共 ' + count + ' 人，由 ' + payerName + ' 先付）')
-      : ('💡 已設定 ' + count + ' 人分賬，輸入金額後會自動計出每人分攤');
+      ? (freeCnt > 0
+          ? ('🎂 壽星免費 ' + freeCnt + ' 人（$0）· 其餘 ' + payCnt + ' 人每人 ' + fmtHKD(per) + '（由 ' + payerName + ' 先付）')
+          : ('💡 每人應分攤：' + fmtHKD(per) + '（共 ' + count + ' 人，由 ' + payerName + ' 先付）'))
+      : ('💡 已設定 ' + count + ' 人分賬' + (freeCnt > 0 ? '（含 ' + freeCnt + ' 位生日免費）' : '') + '，輸入金額後會自動計出每人分攤');
   }
 
   function refreshTxCurrencyPreview(syncActualHkd) {
@@ -11700,6 +12463,14 @@ document.addEventListener('click',function(event){
   });
 
   loadState();
+  await _hydrateStateFromIndexedDb();
+  if (_storageHydrationFailed) {
+    _setupSyncListeners();
+    renderAll();
+    setSyncStatus(false);
+    showToast('⚠️ 本機大容量儲存讀取失敗，請先匯入 JSON 備份，唔會覆寫原有資料');
+    return;
+  }
   if (state.defaultStartLedger1 !== false) {
     state.activeLedgerIndex = 0;
     if (state.ledgers[0] && state.ledgers[0].accounts && state.ledgers[0].accounts[0]) {
@@ -11713,6 +12484,7 @@ document.addEventListener('click',function(event){
     }
     state.activeTab = 'recurring';
   }
+  _setupSyncListeners();
   handleUrlTriggersOnLoad();
   renderAll();
   if (!window._silentImportDone) {
