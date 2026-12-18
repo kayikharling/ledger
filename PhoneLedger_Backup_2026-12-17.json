@@ -84,7 +84,7 @@
     "dataUrl": "",
     "opacity": 0.28
   },
-  "rmbToHkdRate": 1.168,
+  "rmbToHkdRate": 1.1674,
   "customIconLibrary": [],
   "dailyReminder": {
     "enabled": true,
@@ -93,8 +93,8 @@
     "lastDismissedDate": ""
   },
   "backupMeta": {
-    "lastSavedAt": "2026-12-17 07:23:55",
-    "lastExportedAt": "2026-12-17 07:23:55",
+    "lastSavedAt": "2026-12-17 22:43:06",
+    "lastExportedAt": "2026-12-17 22:43:06",
     "lastImportedAt": ""
   },
   "urlLock": {
@@ -2647,17 +2647,17 @@
   "selectedCalendarMonth": "2026-12",
   "selectedCalendarDay": "",
   "travelFxRates": {
-    "RMB": 1.168,
-    "JPY": 0.0484,
-    "TWD": 0.2367,
+    "RMB": 1.1674,
+    "JPY": 0.0483,
+    "TWD": 0.2366,
     "KRW": 0.0058,
-    "THB": 0.2306,
-    "USD": 7.8342,
-    "EUR": 8.4239,
-    "GBP": 10.059,
-    "SGD": 6.0247,
-    "AUD": 5.0442
+    "THB": 0.2305,
+    "USD": 7.8351,
+    "EUR": 8.372,
+    "GBP": 9.9976,
+    "SGD": 6.0117,
+    "AUD": 5.0091
   },
   "fxLastSyncDate": "2026-12-17",
-  "fxLastSyncAt": "2026-12-16T23:23:49.037Z"
+  "fxLastSyncAt": "2026-12-17T14:42:36.071Z"
 }

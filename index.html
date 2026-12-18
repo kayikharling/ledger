@@ -2098,132 +2098,9 @@ document.addEventListener('click',function(event){
 </div>
 
 <script>
-(async function() {
+(function() {
   const STORAGE_KEY = 'phoneledger_pro_v36_state_v1';
-  const IMPORT_QUEUE_KEY = STORAGE_KEY + '_import_queue_v1';
-  const IDB_NAME = 'phoneledger-pro-storage-v1';
-  const IDB_STORE = 'state';
-  const IDB_STATE_KEY = 'current';
-  let _lastStateRaw = '';
-  let _rawStateOverride = '';
-  let _stateStoredInIndexedDb = false;
-  let _storageHydrationFailed = false;
-  let _idbWriteChain = Promise.resolve();
-  let _idbDbPromise = null;
-  let _pendingExternalState = false;
-  let _syncChannel = null;
-  try {
-    if ('BroadcastChannel' in window) _syncChannel = new BroadcastChannel('phoneledger-sync-v1');
-  } catch (e) { _syncChannel = null; }
   const APP_BUILD_UPDATED_AT = '2026-12-14 06:30';
-
-
-  function _isIndexedDbPointer(raw) {
-    try {
-      const parsed = raw ? JSON.parse(raw) : null;
-      return Boolean(parsed && parsed.__phoneLedgerStorage === 'indexeddb-v1');
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function _openIndexedDb() {
-    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB unavailable'));
-    if (_idbDbPromise) return _idbDbPromise;
-    _idbDbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(IDB_NAME, 1);
-      request.onupgradeneeded = () => {
-        const db = request.result;
-        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
-      };
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error || new Error('IndexedDB open failed'));
-      request.onblocked = () => reject(new Error('IndexedDB blocked'));
-    }).catch(err => {
-      _idbDbPromise = null;
-      throw err;
-    });
-    return _idbDbPromise;
-  }
-
-  async function _idbGetStateRecord() {
-    const db = await _openIndexedDb();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(IDB_STORE, 'readonly');
-      const request = tx.objectStore(IDB_STORE).get(IDB_STATE_KEY);
-      request.onsuccess = () => resolve(request.result || null);
-      request.onerror = () => reject(request.error || new Error('IndexedDB read failed'));
-    });
-  }
-
-  function _idbPutStateRecord(rawState, savedAtMs) {
-    const write = async () => {
-      const db = await _openIndexedDb();
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(IDB_STORE, 'readwrite');
-        tx.objectStore(IDB_STORE).put({
-          raw: rawState,
-          savedAtMs: savedAtMs || Date.now(),
-          bytes: rawState.length
-        }, IDB_STATE_KEY);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
-        tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
-      });
-      if (navigator.storage && navigator.storage.persist) {
-        try { await navigator.storage.persist(); } catch (e) {}
-      }
-      return true;
-    };
-    _idbWriteChain = _idbWriteChain.catch(() => false).then(write);
-    return _idbWriteChain;
-  }
-
-  function _stateSavedAtMs(raw) {
-    try {
-      const parsed = raw ? JSON.parse(raw) : null;
-      const text = parsed && parsed.backupMeta && parsed.backupMeta.lastSavedAt;
-      const ms = text ? Date.parse(String(text).replace(' ', 'T')) : 0;
-      return Number.isFinite(ms) ? ms : 0;
-    } catch (e) {
-      return 0;
-    }
-  }
-
-  async function _hydrateStateFromIndexedDb() {
-    let localRaw = '';
-    try { localRaw = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) {}
-    const pointer = _isIndexedDbPointer(localRaw);
-    let record = null;
-    try {
-      record = await _idbGetStateRecord();
-    } catch (e) {
-      if (pointer) _storageHydrationFailed = true;
-      return false;
-    }
-    if (record && typeof record.raw === 'string' && record.raw) {
-      const localMs = pointer ? 0 : _stateSavedAtMs(localRaw);
-      const recordMs = Number(record.savedAtMs) || _stateSavedAtMs(record.raw);
-      if (pointer || !localRaw || recordMs > localMs) {
-        _rawStateOverride = record.raw;
-        _stateStoredInIndexedDb = true;
-        loadState();
-        _rawStateOverride = '';
-        _lastStateRaw = record.raw;
-        return true;
-      }
-    }
-    if (pointer) {
-      _storageHydrationFailed = true;
-      return false;
-    }
-    if (localRaw && !record) {
-      // First run of the storage fix: copy the existing local ledger into
-      // IndexedDB without changing any ledger content or wording.
-      try { await _idbPutStateRecord(localRaw, _stateSavedAtMs(localRaw) || Date.now()); } catch (e) {}
-    }
-    return false;
-  }
 
   const THEME_PALETTES = [
     { id: 'blue_sunset', name: '藍色夕陽', light: { bg: '#eff6ff', card: '#ffffff', text: '#0f172a', muted: '#475569', border: '#bfdbfe', primary: '#1d4ed8' }, dark: { bg: '#0b1324', card: '#141f38', text: '#f8fafc', muted: '#94a3b8', border: '#243554', primary: '#60a5fa' } },
@@ -3794,313 +3671,82 @@ document.addEventListener('click',function(event){
     );
   }
 
-  function _importFingerprint(text) {
-    let h1 = 0x811c9dc5;
-    let h2 = 0x01000193;
-    const str = String(text || '');
-    for (let i = 0; i < str.length; i++) {
-      const c = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
-      h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
-    }
-    return h1.toString(36) + '-' + h2.toString(36) + '-' + str.length;
-  }
-
-  function _readImportQueue() {
+  function handleUrlTriggersOnLoad() {
     try {
-      const raw = localStorage.getItem(IMPORT_QUEUE_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object') : [];
-    } catch (e) {
-      return [];
-    }
-  }
+      const params = new URLSearchParams(window.location.search);
+      const hash = window.location.hash;
+      const autoFlag = params.get('auto');
+      const rawText = params.get('text') || params.get('sms') || params.get('msg') || params.get('notifications') || '';
+      const paramTitle = params.get('title') || '';
+      const paramAmount = params.get('amount') || '';
+      const paramWallet = params.get('wallet') || '';
+      const paramSource = params.get('source') || 'iPhone 捷徑/短訊自動導入';
+      const paramAccount = params.get('account') || '';
+      const paramType = params.get('type') || '';
+      const paramLocation = (params.get('location') || params.get('loc') || '').trim();
+      const silentMode = params.get('silent') === '1';
+      const remindParam = params.get('remind');
 
-  function _writeImportQueue(queue) {
-    try {
-      localStorage.setItem(IMPORT_QUEUE_KEY, JSON.stringify(Array.isArray(queue) ? queue : []));
-      if (_syncChannel) {
-        try { _syncChannel.postMessage({ type: 'import-queue' }); } catch (e) {}
-      }
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function _decodeImportText(value) {
-    let text = String(value || '');
-    // Some Shortcuts setups URL-encode twice. Decode only when the value still
-    // clearly looks encoded, so ordinary percent signs in a message stay intact.
-    for (let i = 0; i < 2; i++) {
-      if (!/%[0-9A-Fa-f]{2}/.test(text)) break;
-      try {
-        const decoded = decodeURIComponent(text.replace(/\+/g, ' '));
-        if (decoded === text) break;
-        text = decoded;
-      } catch (e) {
-        break;
-      }
-    }
-    return text;
-  }
-
-  function _decodeBase64UrlText(value) {
-    try {
-      const normalized = String(value || '').replace(/-/g, '+').replace(/_/g, '/');
-      const padded = normalized + '='.repeat((4 - normalized.length % 4) % 4);
-      const binary = atob(padded);
-      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
-      return new TextDecoder('utf-8').decode(bytes);
-    } catch (e) {
-      return '';
-    }
-  }
-
-  function _readImportParams() {
-    const merged = new URLSearchParams(window.location.search || '');
-    const hash = String(window.location.hash || '').replace(/^#/, '');
-    const hashQuery = hash.startsWith('import?')
-      ? hash.slice('import?'.length)
-      : (hash.includes('=') ? hash : '');
-    if (hashQuery) {
-      const hashParams = new URLSearchParams(hashQuery);
-      hashParams.forEach((value, key) => {
-        if (!merged.has(key)) merged.set(key, value);
-      });
-    }
-    return merged;
-  }
-
-  function _enqueueImportPayload(payload) {
-    if (!payload) return null;
-    const text = _decodeImportText(payload.text || '');
-    const title = _decodeImportText(payload.title || '');
-    const amount = String(payload.amount || '').trim();
-    if (!text.trim() && !title.trim() && !amount) return null;
-
-    const item = {
-      id: 'imp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
-      fingerprint: _importFingerprint([payload.source || '', text, title, amount, payload.wallet || '', payload.account || ''].join('\n')),
-      text,
-      title,
-      amount,
-      wallet: payload.wallet || '',
-      source: payload.source || 'iPhone 捷徑/短訊自動導入',
-      account: payload.account || '',
-      type: payload.type || '',
-      location: payload.location || '',
-      silent: Boolean(payload.silent),
-      createdAt: new Date().toISOString(),
-      attempts: 0,
-      lastError: ''
-    };
-
-    const queue = _readImportQueue();
-    const existing = queue.find(q => q && q.fingerprint === item.fingerprint);
-    if (existing) return existing;
-    queue.push(item);
-    return _writeImportQueue(queue) ? item : item;
-  }
-
-  function _processImportQueue(options) {
-    const opts = options || {};
-    const queue = _readImportQueue();
-    if (!queue.length) return { importedCount: 0, mergedCount: 0, remaining: 0, importedList: [] };
-
-    const remaining = [];
-    const importedList = [];
-    let importedCount = 0;
-    let silentImportedList = [];
-    let silentMergedCount = 0;
-
-    queue.forEach(item => {
+      let importedCount = 0;
+      const importedList = [];
       const ledger = curLedger();
-      const beforeCount = importedCount;
-      const itemImported = [];
-      const rawText = String(item.text || '');
-      const paramSource = item.source || 'iPhone 捷徑/短訊自動導入';
-      const paramWallet = item.wallet || '';
 
       if (rawText.trim()) {
-        splitMultipleNotifications(rawText).reverse().forEach(line => {
+        const lines = splitMultipleNotifications(rawText);
+        lines.reverse().forEach(line => {
           const tx = parseSingleNotification(line, paramSource, paramWallet);
-          if (!tx) return;
-          if (item.account && ledger.accounts.includes(item.account)) tx.account = item.account;
-          if (item.type === 'income' || item.type === 'expense') tx.type = item.type;
-          if (item.location) tx.location = item.location;
-          const res = addOrMergePendingTx(ledger, tx);
-          itemImported.push({ tx: res.tx, merged: res.merged });
-          importedCount++;
+          if (tx) {
+            if (paramAccount && ledger.accounts.includes(paramAccount)) tx.account = paramAccount;
+            if (paramType === 'income' || paramType === 'expense') tx.type = paramType;
+            if (paramLocation) tx.location = paramLocation;
+            const res = addOrMergePendingTx(ledger, tx);
+            importedList.push({ tx: res.tx, merged: res.merged });
+            importedCount++;
+          }
         });
-      } else if (item.title || item.amount) {
-        const fallbackLine = (item.title ? item.title + ' ' : '自動導入單據 ') + (item.amount ? ('HK$' + item.amount) : '');
+      } else if (autoFlag === '1' || paramTitle || paramAmount) {
+        const fallbackLine = (paramTitle ? paramTitle + ' ' : '自動導入單據 ') + (paramAmount ? ('HK$' + paramAmount) : '');
         const tx = parseSingleNotification(fallbackLine, paramSource, paramWallet);
         if (tx) {
-          if (item.title) tx.title = item.title;
-          if (item.amount) tx.amount = parseFloat(item.amount) || tx.amount;
-          if (item.account && ledger.accounts.includes(item.account)) tx.account = item.account;
-          if (item.type === 'income' || item.type === 'expense') tx.type = item.type;
-          if (item.location) tx.location = item.location;
+          if (paramTitle) tx.title = paramTitle;
+          if (paramAmount) tx.amount = parseFloat(paramAmount) || tx.amount;
+          if (paramAccount && ledger.accounts.includes(paramAccount)) tx.account = paramAccount;
+          if (paramType === 'income' || paramType === 'expense') tx.type = paramType;
+          if (paramLocation) tx.location = paramLocation;
           const res = addOrMergePendingTx(ledger, tx);
-          itemImported.push({ tx: res.tx, merged: res.merged });
+          importedList.push({ tx: res.tx, merged: res.merged });
           importedCount++;
         }
       }
 
-      if (importedCount > beforeCount) {
-        importedList.push(...itemImported);
-        if (item.silent) {
-          silentImportedList.push(...itemImported);
-          silentMergedCount += itemImported.filter(x => x.merged).length;
-        }
-        if (!item.location && state.autoLocation !== false) {
+      if (importedCount > 0) {
+        if (!paramLocation && state.autoLocation !== false) {
           detectCurrentLocationLabel((label) => {
             let updated = false;
-            itemImported.forEach(entry => {
-              if (entry && entry.tx && !entry.tx.location) {
-                entry.tx.location = label;
+            importedList.forEach(item => {
+              if (item && item.tx && !item.tx.location) {
+                item.tx.location = label;
                 updated = true;
               }
             });
             if (updated) { saveState(); renderAll(); }
           }, true);
         }
-      } else {
-        item.attempts = (Number(item.attempts) || 0) + 1;
-        item.lastError = '未能識別訊息內容，已保留待下次開啟再試';
-        remaining.push(item);
-      }
-    });
-
-    const mergedCount = importedList.filter(x => x.merged).length;
-    if (importedCount > 0) {
-      state.activeTab = 'pending';
-      const msgText = mergedCount > 0
-        ? ('🔗 已自動導入並核對合併 ' + mergedCount + ' 筆相同金額通知')
-        : ('📥 已自動導入 ' + importedCount + ' 筆通知到待確認區');
-      const saved = saveState(msgText);
-      if (!saved) {
-        // Keep every payload if the ledger itself could not be saved.
-        _writeImportQueue(queue);
-        return { importedCount: 0, mergedCount: 0, remaining: queue.length, importedList: [] };
-      }
-      if (silentImportedList.length) {
-        window._silentImportDone = true;
-        setTimeout(() => showSilentImportBanner(silentImportedList, silentMergedCount), 80);
-      }
-    }
-
-    _writeImportQueue(remaining);
-    if (remaining.length && opts.notifyRemaining) {
-      showToast('⚠️ 有 ' + remaining.length + ' 筆訊息未能識別，已保留，唔會消失');
-    }
-    return { importedCount, mergedCount, remaining: remaining.length, importedList };
-  }
-
-  function _reloadExternalStateIfNeeded() {
-    let raw = '';
-    try { raw = localStorage.getItem(STORAGE_KEY) || ''; } catch (e) { return false; }
-    if (!raw || raw === _lastStateRaw) return false;
-    const modal = document.getElementById('modalBackdrop');
-    if (modal && modal.classList.contains('open')) {
-      _pendingExternalState = true;
-      return false;
-    }
-    _pendingExternalState = false;
-    if (_isIndexedDbPointer(raw)) {
-      _hydrateStateFromIndexedDb().then(() => {
-        renderAll();
-        _processImportQueue({ notifyRemaining: false });
-        renderAll();
-      }).catch(() => {});
-      return true;
-    }
-    loadState();
-    renderAll();
-    _processImportQueue({ notifyRemaining: false });
-    renderAll();
-    return true;
-  }
-
-  function _setupSyncListeners() {
-    window.addEventListener('storage', (event) => {
-      if (!event || event.key === IMPORT_QUEUE_KEY) {
-        _processImportQueue({ notifyRemaining: false });
-        renderAll();
-      } else if (event.key === STORAGE_KEY) {
-        _reloadExternalStateIfNeeded();
-      }
-    });
-    if (_syncChannel) {
-      _syncChannel.onmessage = (event) => {
-        const type = event && event.data && event.data.type;
-        if (type === 'import-queue') {
-          _processImportQueue({ notifyRemaining: false });
-          renderAll();
-        } else if (type === 'state') {
-          _reloadExternalStateIfNeeded();
+        state.activeTab = 'pending';
+        const mergedCount = importedList.filter(x => x.merged).length;
+        const msgText = mergedCount > 0
+          ? ('🔗 已自動導入並核對合併 ' + mergedCount + ' 筆相同金額通知')
+          : ('📥 已自動導入 ' + importedCount + ' 筆通知到待確認區');
+        saveState(msgText);
+        if (silentMode) {
+          window._silentImportDone = true;
+          setTimeout(() => showSilentImportBanner(importedList, mergedCount), 80);
         }
-      };
-    }
-    const resume = () => {
-      if (!_reloadExternalStateIfNeeded()) {
-        const result = _processImportQueue({ notifyRemaining: false });
-        if (result.importedCount > 0) renderAll();
-      }
-    };
-    window.addEventListener('pageshow', resume);
-    window.addEventListener('focus', resume);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') resume();
-    });
-  }
-
-  function handleUrlTriggersOnLoad() {
-    try {
-      const params = _readImportParams();
-      const hash = window.location.hash;
-      const autoFlag = params.get('auto');
-      const textParts = []
-        .concat(params.getAll('text'))
-        .concat(params.getAll('sms'))
-        .concat(params.getAll('msg'))
-        .concat(params.getAll('notifications'))
-        .filter(Boolean);
-      let rawText = textParts.join('\n');
-      if (!rawText && params.get('payload')) rawText = _decodeBase64UrlText(params.get('payload'));
-      const paramTitle = params.get('title') || '';
-      const paramAmount = params.get('amount') || '';
-      const hasImportPayload = Boolean(rawText.trim() || paramTitle || paramAmount);
-
-      if (hasImportPayload) {
-        _enqueueImportPayload({
-          text: rawText,
-          title: paramTitle,
-          amount: paramAmount,
-          wallet: params.get('wallet') || '',
-          source: params.get('source') || 'iPhone 捷徑/短訊自動導入',
-          account: params.get('account') || '',
-          type: params.get('type') || '',
-          location: (params.get('location') || params.get('loc') || '').trim(),
-          silent: params.get('silent') === '1'
-        });
-        // The payload is now in the local import queue, so remove it from the
-        // address bar immediately. Reloading can no longer duplicate or lose it.
         if (window.history && window.history.replaceState) {
-          const keepHash = hash === '#settings' || hash === '#daily-check' ? hash : '';
-          window.history.replaceState(null, '', window.location.pathname + keepHash);
-        }
-      } else if (autoFlag === '1') {
-        showToast('⚠️ 未收到訊息內容，請檢查捷徑有冇傳入 text');
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, '', window.location.pathname);
+          window.history.replaceState(null, '', window.location.pathname + (hash || ''));
         }
       }
 
-      _processImportQueue({ notifyRemaining: hasImportPayload });
-
-      const remindParam = params.get('remind');
       if (remindParam === '2300' || params.get('daily') === '1' || hash === '#daily-check') {
         if (window.history && window.history.replaceState) {
           window.history.replaceState(null, '', window.location.pathname);
@@ -4259,15 +3905,13 @@ document.addEventListener('click',function(event){
 
   function loadState() {
     try {
-      let raw = _rawStateOverride || localStorage.getItem(STORAGE_KEY);
-      if (_isIndexedDbPointer(raw)) raw = '';
-      _lastStateRaw = raw || '';
+      let raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
           if (k && k.toLowerCase().includes('phoneledger')) {
             raw = localStorage.getItem(k);
-            if (raw) { _lastStateRaw = raw; break; }
+            if (raw) break;
           }
         }
       }
@@ -4411,11 +4055,6 @@ document.addEventListener('click',function(event){
   }
 
   function saveState(toastMsg) {
-    if (_storageHydrationFailed) {
-      setSyncStatus(false);
-      showToast('⚠️ 本機大容量儲存讀取失敗，請先匯入 JSON 備份，唔會覆寫原有資料');
-      return false;
-    }
     if (!state.backupMeta) state.backupMeta = { lastSavedAt: '', lastExportedAt: '', lastImportedAt: '' };
     state.backupMeta.lastSavedAt = getNowFullTimeStr();
     const updateSavedLabels = () => {
@@ -4425,73 +4064,27 @@ document.addEventListener('click',function(event){
       const syncSavedLbl = document.getElementById('syncLastSavedLabel');
       if (syncSavedLbl) syncSavedLbl.textContent = state.backupMeta.lastSavedAt;
     };
-    const broadcastSaved = () => {
-      if (_syncChannel) {
-        try { _syncChannel.postMessage({ type: 'state' }); } catch (e) {}
-      }
-    };
-
-    let rawState = '';
     try {
-      rawState = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSavedLabels();
+      if (toastMsg) showToast(toastMsg);
     } catch (e) {
-      setSyncStatus(false);
-      showToast('⚠️ 資料未能儲存，請先匯出 JSON 備份');
-      return false;
-    }
-
-    const savedAtMs = Date.now();
-    const idbWrite = ('indexedDB' in window)
-      ? _idbPutStateRecord(rawState, savedAtMs)
-      : Promise.reject(new Error('IndexedDB unavailable'));
-
-    let localSaved = false;
-    if (!_stateStoredInIndexedDb) {
       try {
-        localStorage.setItem(STORAGE_KEY, rawState);
-        localSaved = true;
-      } catch (e) {
-        localSaved = false;
+        (state.ledgers || []).forEach(ld => {
+          (ld.transactions || []).forEach(tx => {
+            if (tx && Array.isArray(tx.photos)) {
+              tx.photos.forEach(ph => { if (ph && ph.dataUrl && ph.dataUrl.length > 8000) ph.dataUrl = ''; });
+            }
+          });
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        updateSavedLabels();
+        showToast((toastMsg ? toastMsg + '（已自動壓縮舊相片騰出空間）' : '⚠️ 已自動壓縮舊相片以確保紀錄完整儲存'));
+      } catch (e2) {
+        setSyncStatus(false);
+        showToast('⚠️ 瀏覽器空間已滿，請先匯出 JSON 備份');
       }
     }
-
-    if (localSaved) {
-      _lastStateRaw = rawState;
-      broadcastSaved();
-      updateSavedLabels();
-      if (toastMsg) showToast(toastMsg);
-      // Keep IndexedDB as the large-capacity copy as well. A later save that
-      // no longer fits localStorage can then switch over without deleting
-      // photos or any other ledger content.
-      idbWrite.catch(() => {});
-      return true;
-    }
-
-    if (!('indexedDB' in window)) {
-      setSyncStatus(false);
-      showToast('⚠️ 瀏覽器空間已滿，請先匯出 JSON 備份');
-      return false;
-    }
-
-    setSyncStatus(false);
-    idbWrite.then(() => {
-      _stateStoredInIndexedDb = true;
-      _lastStateRaw = rawState;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          __phoneLedgerStorage: 'indexeddb-v1',
-          savedAtMs,
-          bytes: rawState.length
-        }));
-      } catch (e) {}
-      broadcastSaved();
-      updateSavedLabels();
-      if (toastMsg) showToast(toastMsg);
-    }).catch(() => {
-      setSyncStatus(false);
-      showToast('⚠️ 瀏覽器空間已滿，請先匯出 JSON 備份');
-    });
-    return true;
   }
 
   function getBackupScheduleHelpers() {
@@ -12463,14 +12056,6 @@ document.addEventListener('click',function(event){
   });
 
   loadState();
-  await _hydrateStateFromIndexedDb();
-  if (_storageHydrationFailed) {
-    _setupSyncListeners();
-    renderAll();
-    setSyncStatus(false);
-    showToast('⚠️ 本機大容量儲存讀取失敗，請先匯入 JSON 備份，唔會覆寫原有資料');
-    return;
-  }
   if (state.defaultStartLedger1 !== false) {
     state.activeLedgerIndex = 0;
     if (state.ledgers[0] && state.ledgers[0].accounts && state.ledgers[0].accounts[0]) {
@@ -12484,7 +12069,6 @@ document.addEventListener('click',function(event){
     }
     state.activeTab = 'recurring';
   }
-  _setupSyncListeners();
   handleUrlTriggersOnLoad();
   renderAll();
   if (!window._silentImportDone) {
